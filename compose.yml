@@ -1,0 +1,35 @@
+services:
+  backend:
+    build:
+      context: backend
+    restart: unless-stopped
+    volumes:
+      - ./data:/app/data
+    develop:
+      watch:
+        - path: ./backend/package.json
+          action: rebuild
+        - path: ./backend
+          action: sync+restart
+          ignore:
+            - ./backend/node_modules
+            - ./backend/package-lock.json
+            - ./backend/package.json
+          target: /app
+  frontend:
+    build:
+      context: frontend
+    depends_on:
+      - backend
+    restart: unless-stopped
+    develop:
+      watch:
+        - path: ./frontend/package.json
+          action: rebuild
+        - path: ./frontend
+          action: sync+restart
+          ignore:
+            - ./frontend/node_modules
+            - ./frontend/package-lock.json
+            - ./frontend/package.json
+          target: /app
