@@ -5,6 +5,8 @@ services:
     restart: unless-stopped
     volumes:
       - ./data:/app/data
+    ports:
+      - 5173:5173
     develop:
       watch:
         - path: ./backend/package.json
@@ -22,6 +24,8 @@ services:
     depends_on:
       - backend
     restart: unless-stopped
+    ports:
+      - 3000:3000
     develop:
       watch:
         - path: ./frontend/package.json
