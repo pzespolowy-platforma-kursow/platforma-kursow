@@ -1,4 +1,23 @@
 services:
+  database:
+    image: postgres:alpine
+    restart: unless-stopped
+    shm_size: 128mb
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - data:/var/lib/postgresql/data
+      - ./db-entrypoint:/docker-entrypoint-initdb.d
+  adminer:
+    image: adminer
+    restart: always
+    ports:
+      - 9001:8080
+    depends_on:
+      - database
+    environment:
+      ADMINER_DEFAULT_DB_DRIVER: 
+      ADMINER_DEFAULT_SERVER: database
   backend:
     build:
       context: backend
@@ -7,6 +26,8 @@ services:
       - ./data:/app/data
     ports:
       - 3000:3000
+    depends_on:
+      - database
     develop:
       watch:
         - path: ./backend/package.json
@@ -37,3 +58,5 @@ services:
             - ./frontend/package-lock.json
             - ./frontend/package.json
           target: /app
+volumes:
+  data:
