@@ -9,7 +9,7 @@ term_handler() {
 trap 'term_handler' SIGINT SIGTERM
 
 # Uruchomienie aplikacji Node.js
-npm run preview &
+npm run dev &
 APP_PID=$!
 
 # Oczekiwanie na zakończenie aplikacji

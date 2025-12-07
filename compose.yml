@@ -31,7 +31,7 @@ services:
         - path: ./frontend/package.json
           action: rebuild
         - path: ./frontend
-          action: sync+restart
+          action: sync
           ignore:
             - ./frontend/node_modules
             - ./frontend/package-lock.json
