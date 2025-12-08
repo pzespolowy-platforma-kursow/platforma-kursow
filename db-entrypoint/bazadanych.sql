@@ -25,15 +25,15 @@ CREATE TABLE Courses (
 -- =============================
 CREATE TABLE UsersCourses (
     UniqueID SERIAL PRIMARY KEY,    
-    user INT NOT NULL,              -- FK -> Users(id)
-    course INT NOT NULL,            -- FK -> Courses(id)
+    UserID INT NOT NULL,            -- FK -> Users(id)
+    CourseID INT NOT NULL,          -- FK -> Courses(id)
 
 -- Powiązanie Foreign Key z tabelą Courses i Users
-    FOREIGN KEY (user) REFERENCES Users(id) ON DELETE CASCADE,
-    FOREIGN KEY (course) REFERENCES Courses(id) ON DELETE CASCADE,
+    FOREIGN KEY (UserID) REFERENCES Users(id) ON DELETE CASCADE,
+    FOREIGN KEY (CourseID) REFERENCES Courses(id) ON DELETE CASCADE,
 
     -- zapobiega zapisaniu użytkownika dwa razy na ten sam kurs
-    CONSTRAINT unique_user_course UNIQUE (user, course)
+    CONSTRAINT unique_UserID_CourseID UNIQUE (UserID, CourseID)
 );
 
 CREATE TABLE Checkpoints (
@@ -50,22 +50,22 @@ CREATE TABLE CourseMaterials (
     Content JSONB NOT NULL,         -- JSON materiału
     Type VARCHAR(50) NOT NULL,      -- np. "text", "video", "quiz"
     Name VARCHAR(255) NOT NULL,
-    Course INT NOT NULL,            -- FK -> Courses(id)
+    CourseID INT NOT NULL,          -- FK -> Courses(id)
 
     created_at TIMESTAMP DEFAULT NOW(),
 
 -- Powiązanie Foreign Key z tabelą Courses
-    FOREIGN KEY (Course) REFERENCES Courses(id) ON DELETE CASCADE
+    FOREIGN KEY (CourseID) REFERENCES Courses(id) ON DELETE CASCADE
 );
 
 
 -- Indeksy dla szybkiego wyszukiwania
 -- Wyszukują tylko określone kolumny zamiast całej tabeli
 -- Indeks dla wyświetlenia kursów przypisanych do użytkownika
-CREATE INDEX idx_userscourses_user ON UsersCourses(user);
+CREATE INDEX idx_userscourses_UserID ON UsersCourses(UserID);
 -- Indeks dla wyświetlenia użytkowników przypisanych do kursu
-CREATE INDEX idx_userscourses_course ON UsersCourses(course);
+CREATE INDEX idx_userscourses_CourseID ON UsersCourses(CourseID);
 -- Indeks dla wyświetlenia kursów stworzonych przez autora
 CREATE INDEX idx_courses_author ON Courses(Author);
 -- Indeks dla wyświetlenia wszystkich materiałów danego kursu
-CREATE INDEX idx_coursematerials_course ON CourseMaterials(Course);
+CREATE INDEX idx_coursematerials_CourseID ON CourseMaterials(CourseID);
