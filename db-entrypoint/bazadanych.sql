@@ -1,4 +1,4 @@
-CREATE TABLE Users (
+CREATE TABLE IF NOT EXISTS Users (
     id SERIAL PRIMARY KEY,          
     email VARCHAR(255) NOT NULL UNIQUE,
     name VARCHAR(255) NOT NULL,
@@ -7,9 +7,16 @@ CREATE TABLE Users (
 );
 
 -- Definicja typu enum dla poziomów dostępu do kursów
-CREATE TYPE AccessLevel AS ENUM ('public', 'partial', 'hidden');
+-- Używamy bezpiecznego DO-bloku, żeby uniknąć problemów z niektórymi wersjami psql
+DO $$
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = 'accesslevel') THEN
+        CREATE TYPE AccessLevel AS ENUM ('public', 'partial', 'hidden');
+    END IF;
+END
+$$;
 
-CREATE TABLE Courses (
+CREATE TABLE IF NOT EXISTS Courses (
     id SERIAL PRIMARY KEY,          
     Name VARCHAR(255) NOT NULL,
     Author INT NOT NULL,            -- FK -> Users(id)
@@ -23,7 +30,7 @@ CREATE TABLE Courses (
 -- TABLE: UsersCourses
 -- relacja zapisuje: który użytkownik zapisany do którego kursu
 -- =============================
-CREATE TABLE UsersCourses (
+CREATE TABLE IF NOT EXISTS UsersCourses (
     UniqueID SERIAL PRIMARY KEY,    
     UserID INT NOT NULL,            -- FK -> Users(id)
     CourseID INT NOT NULL,          -- FK -> Courses(id)
@@ -36,16 +43,15 @@ CREATE TABLE UsersCourses (
     CONSTRAINT unique_UserID_CourseID UNIQUE (UserID, CourseID)
 );
 
-CREATE TABLE Checkpoints (
-    UniqueID SERIAL PRIMARY KEY,    
-    UserCourseID INT NOT NULL,      -- FK -> UsersCourses(UniqueID)
+CREATE TABLE IF NOT EXISTS Checkpoints (
+    UniqueID SERIAL PRIMARY KEY,
+    user_course_id INT NOT NULL,      -- FK -> UsersCourses(UniqueID)
     Points INT NOT NULL DEFAULT 0,
 
--- Powiązanie Foreign Key z tabelą UsersCourses
-    FOREIGN KEY (UserCourseID) REFERENCES UsersCourses(UniqueID) ON DELETE CASCADE
+    FOREIGN KEY (user_course_id) REFERENCES UsersCourses(UniqueID) ON DELETE CASCADE
 );
 
-CREATE TABLE CourseMaterials (
+CREATE TABLE IF NOT EXISTS CourseMaterials (
     UniqueID SERIAL PRIMARY KEY,    
     Content JSONB NOT NULL,         -- JSON materiału
     Type VARCHAR(50) NOT NULL,      -- np. "text", "video", "quiz"
@@ -62,10 +68,10 @@ CREATE TABLE CourseMaterials (
 -- Indeksy dla szybkiego wyszukiwania
 -- Wyszukują tylko określone kolumny zamiast całej tabeli
 -- Indeks dla wyświetlenia kursów przypisanych do użytkownika
-CREATE INDEX idx_userscourses_UserID ON UsersCourses(UserID);
+CREATE INDEX IF NOT EXISTS idx_userscourses_UserID ON UsersCourses(UserID);
 -- Indeks dla wyświetlenia użytkowników przypisanych do kursu
-CREATE INDEX idx_userscourses_CourseID ON UsersCourses(CourseID);
+CREATE INDEX IF NOT EXISTS idx_userscourses_CourseID ON UsersCourses(CourseID);
 -- Indeks dla wyświetlenia kursów stworzonych przez autora
-CREATE INDEX idx_courses_author ON Courses(Author);
+CREATE INDEX IF NOT EXISTS idx_courses_author ON Courses(Author);
 -- Indeks dla wyświetlenia wszystkich materiałów danego kursu
-CREATE INDEX idx_coursematerials_CourseID ON CourseMaterials(CourseID);
+CREATE INDEX IF NOT EXISTS idx_coursematerials_CourseID ON CourseMaterials(CourseID);
