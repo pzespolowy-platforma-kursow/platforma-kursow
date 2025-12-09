@@ -1,4 +1,14 @@
-CREATE TABLE IF NOT EXISTS Users (
+$loginBody = @{
+    email = "test@example.com"
+    password = "haslo123"
+} | ConvertTo-Json
+
+$response = Invoke-WebRequest -Uri "http://localhost:3000/auth/login" `
+  -Method POST `
+  -Headers @{"Content-Type"="application/json"} `
+  -Body $loginBody
+
+$response.Content | ConvertFrom-JsonCREATE TABLE IF NOT EXISTS Users (
     id SERIAL PRIMARY KEY,          
     email VARCHAR(255) NOT NULL UNIQUE,
     name VARCHAR(255) NOT NULL,

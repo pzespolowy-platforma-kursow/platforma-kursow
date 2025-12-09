@@ -9,8 +9,7 @@ EXPOSE 5173
 RUN npm install
 
 COPY . . 
-
-RUN chmod +x ./entrypoint.sh
 RUN npm run build
 
-ENTRYPOINT [ "./entrypoint.sh" ]
+# Run dev server directly inside the container (Vite binds to 0.0.0.0)
+CMD ["npm", "run", "dev"]

@@ -13,19 +13,41 @@ import { Navigate, Route, BrowserRouter as Router, Routes } from "react-router-d
 import UserDashboard from "./components/UserDashboard";
 const App = () =>{
   const dispatch =useDispatch();
-  const [username,setUsername] =useState('')
-  const [password,setPassword] = useState('')
+  const [email, setEmail] = useState('')
+  const [name, setName] = useState('')
+  const [password, setPassword] = useState('')
+  const [isRegistering, setIsRegistering] = useState(false)
   const user = useSelector(state=>state.user)
+
+  const handleRegister = async (event) => {
+    event.preventDefault()
+    try {
+      const res = await loginService.register({ email, name, password })
+      // res = { user, token }
+      dispatch(setNewUser(res.user))
+      setEmail('')
+      setName('')
+      setPassword('')
+      window.localStorage.setItem('OpenKnowUser', JSON.stringify(res.user))
+      if (res.token) window.localStorage.setItem('OpenKnowToken', res.token)
+      setIsRegistering(false)
+    } catch (error) {
+      dispatch(displayErrorMessage(error.message, 5))
+      console.log(error)
+    }
+  }
 
   const handleLogin = async (event) => {
     event.preventDefault()
      
     try {
-      const user = await loginService.login({ username, password })
-      dispatch(setNewUser(user))
-      setUsername('')
+      const res = await loginService.login({ email, password })
+      // res = { user, token }
+      dispatch(setNewUser(res.user))
+      setEmail('')
       setPassword('')
-      window.localStorage.setItem('OpenKnowUser', JSON.stringify(user))
+      window.localStorage.setItem('OpenKnowUser', JSON.stringify(res.user))
+      if (res.token) window.localStorage.setItem('OpenKnowToken', res.token)
     } catch (error) {
       dispatch(displayErrorMessage(error.message, 5))
       console.log(error)
@@ -38,11 +60,13 @@ const App = () =>{
   
   useEffect(() =>{
     async function setCourses(user){
-      const courses= await coursesService.getAllCourses(user)
+      const token = window.localStorage.getItem('OpenKnowToken')
+      const courses= await coursesService.getAllCourses({ user, token })
       dispatch(setNewCourses(courses))
     }
-    dispatch(setNewUser(JSON.parse(window.localStorage.getItem('OpenKnowUser'))))
-    setCourses(null)
+    const storedUser = JSON.parse(window.localStorage.getItem('OpenKnowUser'))
+    dispatch(setNewUser(storedUser))
+    setCourses(storedUser)
   },[])
   return (
     <div>
@@ -55,9 +79,25 @@ const App = () =>{
             <LoginForm
             handleSubmit={handleLogin}
             password={password}
-            username={username}
+            email={email}
             handlePasswordChange={({ target }) => setPassword(target.value)}
-            handleUsernameChange={({ target }) => setUsername(target.value)}
+            handleEmailChange={({ target }) => setEmail(target.value)}
+            isRegistering={false}
+          />
+          :
+          <Navigate replace to='/dashboard' />
+          }/>
+          <Route path='/register' element={
+            user===null?
+            <LoginForm
+            handleSubmit={handleRegister}
+            password={password}
+            email={email}
+            name={name}
+            handlePasswordChange={({ target }) => setPassword(target.value)}
+            handleEmailChange={({ target }) => setEmail(target.value)}
+            handleNameChange={({ target }) => setName(target.value)}
+            isRegistering={true}
           />
           :
           <Navigate replace to='/dashboard' />

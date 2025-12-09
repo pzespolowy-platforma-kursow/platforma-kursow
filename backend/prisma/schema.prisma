@@ -1,0 +1,64 @@
+// Prisma schema for platforma-kursow
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+enum AccessLevel {
+  public
+  partial
+  hidden
+}
+
+model User {
+  id        Int             @id @default(autoincrement())
+  email     String          @unique
+  name      String
+  password  String
+  createdAt DateTime        @default(now())
+  courses   UsersCourses[]
+  authored  Course[]        @relation("AuthorRelation")
+}
+
+model Course {
+  id        Int               @id @default(autoincrement())
+  name      String
+  author    Int
+  access    AccessLevel
+  createdAt DateTime          @default(now())
+  materials CourseMaterial[]
+  users     UsersCourses[]
+  authorRel User              @relation("AuthorRelation", fields: [author], references: [id])
+}
+
+model UsersCourses {
+  UniqueID Int     @id @default(autoincrement())
+  userId   Int
+  courseId Int
+  user     User    @relation(fields: [userId], references: [id])
+  course   Course  @relation(fields: [courseId], references: [id])
+  checkpoints Checkpoint[]
+
+  @@unique([userId, courseId])
+}
+
+model Checkpoint {
+  UniqueID     Int @id @default(autoincrement())
+  userCourseId Int
+  points       Int @default(0)
+  userCourse   UsersCourses @relation(fields: [userCourseId], references: [UniqueID])
+}
+
+model CourseMaterial {
+  UniqueID Int    @id @default(autoincrement())
+  content  Json
+  type     String
+  name     String
+  courseId Int
+  createdAt DateTime @default(now())
+  course   Course  @relation(fields: [courseId], references: [id])
+}

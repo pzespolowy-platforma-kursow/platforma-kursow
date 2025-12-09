@@ -6,6 +6,7 @@ import PrimaryButton from "./PrimaryButton";
 const coursesTableHeaders = ['Nazwa kursu','Data utworzenia','Kategoria','Liczba uczestników']
 const MyCourses = () =>{
     const user = useSelector(state=>state.user)
+    const courses = useSelector(state=>state.courses) || []
     return (
         <div>
            
@@ -44,7 +45,7 @@ const MyCourses = () =>{
                 }
                 </tr>
                 {
-                    user.courses.map(course=>
+                    (courses).map(course=>
                         <tr key={course.id}>
                             <td className="px-2.5 py-2  outline outline-open-know-tertiary">{course.title}</td>
                             <td className="px-2.5 py-2  outline outline-open-know-tertiary">{course.datetime}</td>
@@ -88,13 +89,13 @@ const ActiveCourses = (props) => {
     const user = useSelector(state=>state.user)
     return (
         <div className="text-gray-700">
-            <h1 className="text-xl font-medium">Miło Cię widzieć, {user.username}</h1>
+            <h1 className="text-xl font-medium">Miło Cię widzieć, {user.name || user.email}</h1>
             <div className="my-4 text-black ">
                 Mogą Cię zainteresować:
             <div className="flex gap-x-2 p-4" >
                 
                 {
-                    user.courses.map(course =>
+                    (courses).map(course =>
                         <div 
                         key={course.id}
                         className="rounded-full bg-open-know-primary text-white px-4 py-2"
@@ -108,7 +109,7 @@ const ActiveCourses = (props) => {
             </div>
             <div className="grid gap-4 grid-cols-3 items-stretch my-8 max-h-80 overflow-y-auto">
                 {
-                    user.courses.map(course =><ActiveCourseBlock key={course.id} course={course} />)
+                    (courses).map(course =><ActiveCourseBlock key={course.id} course={course} />)
                 }
             </div>
            

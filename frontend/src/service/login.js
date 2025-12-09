@@ -1,17 +1,19 @@
 import axios from "axios"
 const PORT='3000'
-const baseUrl=`localhost:${PORT}`
-import {user} from '../data'
-const login = async ({username,password}) => {
-    //docelowo zapytanie do api /login
-    // pobieranie 
-    //const user = await axios.get(`${baseUrl}/login`,{username,password})
-    if(username!==user.username)
-        throw new Error("Nieprawidłowy login")
-    if (password!==user.password)
-        throw new Error("Niepoprawne hasło")
-    console.log(user)
-    return user
+const baseUrl=`http://localhost:${PORT}`
+
+const register = async ({email, name, password}) => {
+    // send to backend auth/register
+    const res = await axios.post(`${baseUrl}/auth/register`, { email, name, password }).catch(e=>{ throw new Error(e.response?.data?.error || e.message) })
+    // res.data -> { user, token }
+    return res.data
 }
 
-export default {login}
+const login = async ({email, password}) => {
+    // send to backend auth/login
+    const res = await axios.post(`${baseUrl}/auth/login`, { email, password }).catch(e=>{ throw new Error(e.response?.data?.error || e.message) })
+    // res.data -> { user, token }
+    return res.data
+}
+
+export default { register, login }
