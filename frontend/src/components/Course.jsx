@@ -1,44 +1,39 @@
+import { useParams } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { getCourseMaterials, enrollInCourse, setCheckpoint } from "../service/materials";
+
 const Course = ({course}) => {
-    if (course==null) return null
+    const { id } = useParams();
+    const [materials, setMaterials] = useState([]);
+    const [enrolled, setEnrolled] = useState(false);
+    const [expanded, setExpanded] = useState(null);
+
+    useEffect(() => {
+        async function load() {
+            if (!id && !course) return;
+            const courseId = course?.id || Number(id);
+            const mats = await getCourseMaterials(courseId);
+            setMaterials(mats);
+        }
+        load();
+    }, [id, course]);
+
+    const handleEnroll = async () => {
+        const user = JSON.parse(window.localStorage.getItem('OpenKnowUser'));
+        const userId = user?.id || 1;
+        const res = await enrollInCourse(course?.id || Number(id), userId);
+        if (res && res.ok) setEnrolled(true);
+    };
+
+    const handleCheckpoint = async (materialId) => {
+        const res = await setCheckpoint(course?.id || Number(id), 1);
+        if (res && res.ok) {
+            setExpanded(materialId);
+        }
+    };
+
+    if (course==null && !id) return null;
     return(<>
-    import { useParams } from "react-router-dom"
-    import { useEffect, useState } from "react"
-    import { getCourseMaterials, enrollInCourse, setCheckpoint } from "../service/materials"
-
-    const Course = ({course}) => {
-        const { id } = useParams()
-        const [materials, setMaterials] = useState([])
-        const [enrolled, setEnrolled] = useState(false)
-        const [expanded, setExpanded] = useState(null)
-
-        useEffect(() => {
-            async function load() {
-                if (!id && !course) return
-                const courseId = course?.id || Number(id)
-                const mats = await getCourseMaterials(courseId)
-                setMaterials(mats)
-            }
-            load()
-        }, [id, course])
-
-        const handleEnroll = async () => {
-            const user = JSON.parse(window.localStorage.getItem('OpenKnowUser'))
-            const userId = user?.id || 1
-            const res = await enrollInCourse(course?.id || Number(id), userId)
-            if (res && res.ok) setEnrolled(true)
-        }
-
-        const handleCheckpoint = async (materialId) => {
-            const res = await setCheckpoint(course?.id || Number(id), 1)
-            // naive: add +1 point per material marked
-            if (res && res.ok) {
-                // optimistic UI; mark expanded material as done
-                setExpanded(materialId)
-            }
-        }
-
-        if (course==null && !id) return null
-        return(<>
     {/* blue boxes variant
     <article key={course.id} className="flex max-w-xl flex-col items-start bg-open-know-secondary py-4 px-2 rounded-md justify-between"> */}
     <article key={course.id} className="flex max-w-xl flex-col items-start justify-between"> 
