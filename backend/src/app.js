@@ -73,7 +73,8 @@ app.get('/api/courses/:id', async (req, res) => {
 	if (!Number.isFinite(id)) return res.status(400).json({ error: 'Invalid id' });
 	try {
 		const courseRes = await query(
-			`SELECT c."id", c."Name" AS title, u.name AS author_name, c."Access" AS access
+			`SELECT c."id", c."Name" AS title, u.name AS author_name, c."Access" AS access,
+					COALESCE((SELECT COUNT(*) FROM "UsersCourses" uc WHERE uc."CourseID" = c.id), 0) AS members_count
 			 FROM "Courses" c
 			 LEFT JOIN "Users" u ON u.id = c."Author"
 			 WHERE c."id" = $1`,
@@ -94,7 +95,7 @@ app.get('/api/courses/:id', async (req, res) => {
 			id: course.id,
 			title: course.title,
 			href: '#',
-			description: '',
+			description: 'Opis kursu niedostępny — demo.',
 			date: '',
 			datetime: '',
 			category: { title: course.access || 'public', href: '#' },
@@ -104,8 +105,8 @@ app.get('/api/courses/:id', async (req, res) => {
 				href: '#',
 				imageUrl: 'src/assets/Profile_avatar_placeholder_large.png',
 			},
-			membersCount: 0,
-			tags: ['#course'],
+			membersCount: Number(course.members_count) || 0,
+			tags: ['#course', `#${course.access || 'public'}`],
 			materials: materialsRes.rows,
 		};
 
