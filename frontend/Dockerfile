@@ -3,14 +3,13 @@ FROM node:alpine
 WORKDIR /app
 
 COPY package*.json ./
+RUN npm install
+
+COPY . .
+
+RUN npm run build
 
 EXPOSE 4173
 EXPOSE 5173
-RUN npm install
 
-COPY . . 
-
-RUN chmod +x ./entrypoint.sh
-RUN npm run build
-
-ENTRYPOINT [ "./entrypoint.sh" ]
+CMD ["npm", "run", "dev"]
