@@ -13,7 +13,7 @@ docker compose up --build
 ```
 
 - DB: Postgres 15 at `localhost:5432` with `devuser/devpass`, database `devdb`.
-- Backend: `http://localhost:4000/api`
+- Backend: `http://localhost:3000/api`
 - Frontend: `http://localhost:5173`
 
 Schema is loaded from [db-entrypoint/bazadanych.sql](db-entrypoint/bazadanych.sql), and sample data from [db/data_seed.sql](db/data_seed.sql) on first container create.
@@ -47,7 +47,7 @@ localStorage.setItem('token', 'dev-token')
 - `GET /api/courses` returns the seeded 4 courses.
 - `GET /api/courses/1` returns course details with `materials`.
 - `GET /api/users/1/courses` returns courses enrolled for user 1.
-- Backend logs show `Backend listening on port 4000` and Postgres connection ok.
+- Backend logs show `Backend listening on port 3000` and Postgres connection ok.
 # Projekt zespołowy
 
 2025

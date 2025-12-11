@@ -1,7 +1,7 @@
 // Minimal sanity check using global fetch (Node >=18)
 (async () => {
   try {
-    const res = await fetch('http://localhost:4000/api/courses', {
+    const res = await fetch('http://localhost:3000/api/courses', {
       headers: { Authorization: 'Bearer dev-token' },
     });
     if (res.ok) {

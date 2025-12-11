@@ -3,7 +3,7 @@ const morgan = require('morgan');
 const cors = require('cors');
 const { query } = require('./db');
 
-const PORT = process.env.PORT ? Number(process.env.PORT) : 4000;
+const PORT = process.env.PORT ? Number(process.env.PORT) : 3000;
 
 const app = express();
 app.use(cors());
