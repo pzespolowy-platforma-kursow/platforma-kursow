@@ -1,12 +1,46 @@
-import axios from "axios"
-import {courses} from "../data"
-const PORT='3000'
-const baseUrl=`localhost:${PORT}`
-const getAllCourses = async (user) => {
-    //docelowo zapytanie chyba do api /user/courses
-    // pobieranie 
-    //const coursesData = await axios.get(`${baseUrl}/courses`,/*w body pewnie jakiś identyfikator usera i inne paramtery, np. wzorzec filtrujący */)
-    return courses
+import axios from 'axios';
+import { courses as mockCourses } from '../data';
+
+const base = import.meta.env.VITE_API_BASE_URL || '/api';
+const useMock = import.meta.env.VITE_USE_MOCK === 'true';
+
+function authHeaders() {
+    const token = window.localStorage.getItem('token');
+    const headers = {};
+    if (token) headers['Authorization'] = `Bearer ${token}`;
+    return headers;
 }
 
-export default {getAllCourses}
+function mapCourseForUI(c) {
+    // Ensure fields required by components exist with safe defaults
+    return {
+        id: c.id,
+        title: c.title || c.Name || 'Kurs',
+        href: c.href || '#',
+        description: c.description || '',
+        date: c.date || '',
+        datetime: c.datetime || '',
+        category: c.category || { title: 'public', href: '#' },
+        author: c.author || { name: 'Autor', role: 'Autor', href: '#', imageUrl: 'src/assets/Profile_avatar_placeholder_large.png' },
+        membersCount: typeof c.membersCount === 'number' ? c.membersCount : 0,
+        tags: Array.isArray(c.tags) ? c.tags : ['#course'],
+    };
+}
+
+const getAllCourses = async (userId) => {
+    if (useMock) return mockCourses.map(mapCourseForUI);
+    const url = `${base}/courses`;
+    const res = await axios.get(url, { headers: authHeaders() });
+    const data = res.data;
+    return Array.isArray(data) ? data.map(mapCourseForUI) : [];
+};
+
+const getUserCourses = async (userId) => {
+    if (useMock) return mockCourses.map(mapCourseForUI);
+    const url = `${base}/users/${userId}/courses`;
+    const res = await axios.get(url, { headers: authHeaders() });
+    const data = res.data;
+    return Array.isArray(data) ? data.map(mapCourseForUI) : [];
+};
+
+export default { getAllCourses, getUserCourses };

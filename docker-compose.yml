@@ -1,0 +1,37 @@
+version: '3.9'
+services:
+  db:
+    image: postgres:15
+    environment:
+      POSTGRES_USER: devuser
+      POSTGRES_PASSWORD: devpass
+      POSTGRES_DB: devdb
+    ports:
+      - '5432:5432'
+    volumes:
+      - ./db-entrypoint/bazadanych.sql:/docker-entrypoint-initdb.d/001_schema.sql:ro
+      - ./db/data_seed.sql:/docker-entrypoint-initdb.d/data_seed.sql:ro
+      - pgdata:/var/lib/postgresql/data
+
+  backend:
+    build: ./backend
+    environment:
+      DATABASE_URL: postgres://devuser:devpass@db:5432/devdb
+      PORT: 4000
+    depends_on:
+      - db
+    ports:
+      - '4000:4000'
+
+  frontend:
+    build: ./frontend
+    environment:
+      VITE_API_BASE_URL: http://localhost:4000/api
+      VITE_USE_MOCK: 'false'
+    depends_on:
+      - backend
+    ports:
+      - '5173:5173'
+
+volumes:
+  pgdata:

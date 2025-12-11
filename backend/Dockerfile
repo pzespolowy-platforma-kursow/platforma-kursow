@@ -2,11 +2,11 @@ FROM node:alpine
 
 WORKDIR /app
 
-COPY . /app
+COPY package*.json ./
+RUN npm install --production
 
+COPY . .
 RUN chmod +x ./entrypoint.sh
 
-RUN npm install
-
-EXPOSE 3000
+EXPOSE 4000
 ENTRYPOINT [ "./entrypoint.sh" ]
