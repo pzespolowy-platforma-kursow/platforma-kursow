@@ -1,19 +1,30 @@
 import { useParams } from "react-router-dom";
 import { useEffect, useState } from "react";
 import { getCourseMaterials, enrollInCourse, setCheckpoint } from "../service/materials";
+import coursesService from '../service/courses'
 
 const Course = ({course}) => {
     const { id } = useParams();
     const [materials, setMaterials] = useState([]);
     const [enrolled, setEnrolled] = useState(false);
     const [expanded, setExpanded] = useState(null);
+    const [courseState, setCourseState] = useState(null);
 
     useEffect(() => {
         async function load() {
             if (!id && !course) return;
             const courseId = course?.id || Number(id);
-            const mats = await getCourseMaterials(courseId);
-            setMaterials(mats);
+            try {
+                // Fetch course details when not provided
+                if (!course) {
+                    const c = await coursesService.getCourseById(courseId);
+                    if (c) setCourseState(c);
+                }
+                const mats = await getCourseMaterials(courseId);
+                setMaterials(mats);
+            } catch (err) {
+                console.error('Failed to load course or materials', err);
+            }
         }
         load();
     }, [id, course]);
@@ -21,18 +32,19 @@ const Course = ({course}) => {
     const handleEnroll = async () => {
         const user = JSON.parse(window.localStorage.getItem('OpenKnowUser'));
         const userId = user?.id || 1;
-        const res = await enrollInCourse(course?.id || Number(id), userId);
+        const res = await enrollInCourse(displayCourse?.id || Number(id), userId);
         if (res && res.ok) setEnrolled(true);
     };
 
     const handleCheckpoint = async (materialId) => {
-        const res = await setCheckpoint(course?.id || Number(id), 1);
+        const res = await setCheckpoint(displayCourse?.id || Number(id), 1);
         if (res && res.ok) {
             setExpanded(materialId);
         }
     };
 
-    if (course==null && !id) return null;
+    const displayCourse = course || courseState
+    if (displayCourse==null && !id) return null;
     return(<>
     {/* blue boxes variant
     <article key={course.id} className="flex max-w-xl flex-col items-start bg-open-know-secondary py-4 px-2 rounded-md justify-between"> */}
@@ -52,23 +64,20 @@ const Course = ({course}) => {
                 </div>
                 <div className="group relative grow">
                     <h3 className="mt-3 text-lg/6 font-semibold text-black group-hover:text-open-know-secondary">
-                    <a href={course.href}>
-                        <span className="absolute inset-0" />
-                        {course.title}
-                    </a>
+                    <span>{displayCourse?.title}</span>
                     </h3>
-                    <p className="mt-5 line-clamp-3 text-sm/6 text-black">{course.description}</p>
+                    <p className="mt-5 line-clamp-3 text-sm/6 text-black">{displayCourse.description}</p>
                 </div>
                 <div className="relative mt-8 flex items-center gap-x-4 justify-self-end">
-                    <img alt="" src={course.author.imageUrl} className="size-10 rounded-full bg-gray-800" />
+                    <img alt="" src={displayCourse.author.imageUrl} className="size-10 rounded-full bg-gray-800" />
                     <div className="text-sm/6">
                     <p className="font-semibold text-black">
-                        <a href={course.author.href}>
+                        <a href={displayCourse.author.href}>
                         <span className="absolute inset-0" />
-                        {course.author.name}
+                        {displayCourse.author.name}
                         </a>
                     </p>
-                    <p className="text-gray-400">{course.author.role}</p>
+                    <p className="text-gray-400">{displayCourse.author.role}</p>
                     </div>
                                         <button className="ml-auto rounded-md bg-open-know-secondary text-white px-3 py-1.5" onClick={handleEnroll}>
                                             {enrolled? 'Zapisano' : 'Zapisz się'}

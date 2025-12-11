@@ -3,10 +3,24 @@ import { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
 import PrimaryButton from "./PrimaryButton";
 import { getUserProgress } from "../service/materials";
+import { useNavigate } from 'react-router-dom'
+import coursesService from '../service/courses'
 
 const coursesTableHeaders = ['Nazwa kursu','Data utworzenia','Kategoria','Liczba uczestników']
 const MyCourses = () =>{
     const user = useSelector(state=>state.user)
+    const navigate = useNavigate()
+    const handleCreate = () => {
+        // permission check: allow if user has isAuthor or role 'author' or username 'Testowy'
+        const local = JSON.parse(window.localStorage.getItem('OpenKnowUser'))
+        const allowed = local && (local.isAuthor || local.role === 'author' || local.username === 'Testowy')
+        if (allowed) {
+            navigate('/course-editor')
+        } else {
+            // simple UI error
+            alert('Nie masz uprawnień do tworzenia kursów.')
+        }
+    }
     return (
         <div>
            
@@ -23,7 +37,7 @@ const MyCourses = () =>{
 
                 </div>
                 <div className="px-5 flex justify-end">
-                    <PrimaryButton ariaCurent={undefined} href='/dashboard/#'>Utwórz kurs</PrimaryButton>
+                    <PrimaryButton ariaCurent={undefined} onClick={handleCreate}>Utwórz kurs</PrimaryButton>
                 </div>
             </div>
 
@@ -70,7 +84,6 @@ const MyCourses = () =>{
 }
 
 const ActiveCourseBlock = (props) => {
-
     return (
         <div className="">
             <div className="h-full flex flex-col bg-open-know-secondary text-white px-3 py-6 rounded-md font-medium" >
@@ -79,7 +92,7 @@ const ActiveCourseBlock = (props) => {
                     <hr className="my-4"/>
                     <div className="my-2.5 text-center">Ukończono: 60%</div>
                     <div className="my-2.5 text-center">Liczba punktów: 15</div>
-                    <div className="flex justify-center"><PrimaryButton >Kontynuuj naukę</PrimaryButton></div>
+                    <div className="flex justify-center">{props.children}</div>
                 </div>
             </div>
         </div>
@@ -96,6 +109,26 @@ const ActiveCourses = (props) => {
         }
         load()
     }, [user])
+    const navigate = useNavigate()
+    const handleContinue = async () => {
+        const local = JSON.parse(window.localStorage.getItem('OpenKnowUser'))
+        const userId = local?.id || 1
+        try {
+            const userCourses = await coursesService.getUserCourses(userId)
+            if (Array.isArray(userCourses) && userCourses.length>0) {
+                const next = userCourses[0]
+                navigate(`/course/${next.id}`)
+            } else if (user && user.courses && user.courses.length>0) {
+                navigate(`/course/${user.courses[0].id}`)
+            } else {
+                alert('Brak kursów do kontynuowania')
+            }
+        } catch (err) {
+            console.error('Continue learning failed', err)
+            alert('Nie można załadować kursów użytkownika')
+        }
+    }
+
     return (
         <div className="text-gray-700">
             <h1 className="text-xl font-medium">Miło Cię widzieć, {user.username}</h1>
@@ -120,7 +153,11 @@ const ActiveCourses = (props) => {
                 {
                     user.courses.map(course =>{
                         const p = progress.find(x => x.courseId === course.id)
-                        return <ActiveCourseBlock key={course.id} course={course} />
+                        return (
+                            <ActiveCourseBlock key={course.id} course={course}>
+                                <PrimaryButton onClick={handleContinue}>Kontynuuj naukę</PrimaryButton>
+                            </ActiveCourseBlock>
+                        )
                     })
                 }
             </div>

@@ -43,4 +43,14 @@ const getUserCourses = async (userId) => {
     return Array.isArray(data) ? data.map(mapCourseForUI) : [];
 };
 
-export default { getAllCourses, getUserCourses };
+const getCourseById = async (id) => {
+    if (useMock) {
+        const found = mockCourses.find(c => c.id === Number(id));
+        return found ? mapCourseForUI(found) : null;
+    }
+    const url = `${base}/courses/${id}`;
+    const res = await axios.get(url, { headers: authHeaders() });
+    return res.data ? mapCourseForUI(res.data) : null;
+};
+
+export default { getAllCourses, getUserCourses, getCourseById };

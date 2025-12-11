@@ -73,10 +73,10 @@ app.get('/api/courses/:id', async (req, res) => {
 	if (!Number.isFinite(id)) return res.status(400).json({ error: 'Invalid id' });
 	try {
 		const courseRes = await query(
-			`SELECT c.id, c."Name" AS title, u.name AS author_name, c."Access" AS access
+			`SELECT c."id", c."Name" AS title, u.name AS author_name, c."Access" AS access
 			 FROM "Courses" c
 			 LEFT JOIN "Users" u ON u.id = c."Author"
-			 WHERE c.id = $1`,
+			 WHERE c."id" = $1`,
 			[id]
 		);
 		if (courseRes.rowCount === 0) return res.status(404).json({ error: 'Not found' });
@@ -111,7 +111,7 @@ app.get('/api/courses/:id', async (req, res) => {
 
 		res.json(mapped);
 	} catch (err) {
-		console.error('GET /api/courses/:id error', err);
+		console.error(`GET /api/courses/:id error (id=${id})`, err && err.stack ? err.stack : err);
 		res.status(500).json({ error: 'Failed to load course' });
 	}
 });
