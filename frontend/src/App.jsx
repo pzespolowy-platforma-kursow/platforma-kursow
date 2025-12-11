@@ -7,6 +7,7 @@ import coursesService from "./service/courses";
 import { setNewUser,deleteUser } from "./reducers/userReducer";
 import AppNavbar from "./components/AppNavbar";
 import Courses from "./components/Courses";
+import Course from "./components/Course";
 import './App.css'
 import { setNewCourses } from "./reducers/coursesReducer";
 import { Navigate, Route, BrowserRouter as Router, Routes } from "react-router-dom";
@@ -63,6 +64,7 @@ const App = () =>{
           <Navigate replace to='/dashboard' />
           }/>
           <Route path='/' element={<Courses />} />
+          <Route path='/course/:id' element={<Course />} />
           <Route path='/dashboard' element={user && <UserDashboard/>} />
           <Route path='/logout' 
             element={<Navigate replace to='/' />}

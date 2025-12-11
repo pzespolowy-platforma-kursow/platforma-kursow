@@ -1,6 +1,44 @@
 const Course = ({course}) => {
     if (course==null) return null
     return(<>
+    import { useParams } from "react-router-dom"
+    import { useEffect, useState } from "react"
+    import { getCourseMaterials, enrollInCourse, setCheckpoint } from "../service/materials"
+
+    const Course = ({course}) => {
+        const { id } = useParams()
+        const [materials, setMaterials] = useState([])
+        const [enrolled, setEnrolled] = useState(false)
+        const [expanded, setExpanded] = useState(null)
+
+        useEffect(() => {
+            async function load() {
+                if (!id && !course) return
+                const courseId = course?.id || Number(id)
+                const mats = await getCourseMaterials(courseId)
+                setMaterials(mats)
+            }
+            load()
+        }, [id, course])
+
+        const handleEnroll = async () => {
+            const user = JSON.parse(window.localStorage.getItem('OpenKnowUser'))
+            const userId = user?.id || 1
+            const res = await enrollInCourse(course?.id || Number(id), userId)
+            if (res && res.ok) setEnrolled(true)
+        }
+
+        const handleCheckpoint = async (materialId) => {
+            const res = await setCheckpoint(course?.id || Number(id), 1)
+            // naive: add +1 point per material marked
+            if (res && res.ok) {
+                // optimistic UI; mark expanded material as done
+                setExpanded(materialId)
+            }
+        }
+
+        if (course==null && !id) return null
+        return(<>
     {/* blue boxes variant
     <article key={course.id} className="flex max-w-xl flex-col items-start bg-open-know-secondary py-4 px-2 rounded-md justify-between"> */}
     <article key={course.id} className="flex max-w-xl flex-col items-start justify-between"> 
@@ -37,7 +75,27 @@ const Course = ({course}) => {
                     </p>
                     <p className="text-gray-400">{course.author.role}</p>
                     </div>
+                                        <button className="ml-auto rounded-md bg-open-know-secondary text-white px-3 py-1.5" onClick={handleEnroll}>
+                                            {enrolled? 'Zapisano' : 'Zapisz się'}
+                                        </button>
             </div>
+                        <div className="mt-6">
+                            <h4 className="font-semibold">Materiały</h4>
+                            <ul className="mt-2">
+                                {materials.map(m => (
+                                    <li key={m.id} className="mb-2">
+                                        <div className="flex items-center gap-2">
+                                            <span className="px-2 py-1 bg-open-know-tertiary rounded-md">{m.type}</span>
+                                            <button className="underline" onClick={() => setExpanded(expanded === m.id ? null : m.id)}>{m.name}</button>
+                                            <button className="ml-auto rounded-md bg-open-know-secondary text-white px-2 py-1" onClick={() => handleCheckpoint(m.id)}>Oznacz ukończone</button>
+                                        </div>
+                                        {expanded === m.id && (
+                                            <pre className="bg-black/5 p-3 rounded-md mt-2 overflow-x-auto text-sm">{typeof m.content === 'object' ? JSON.stringify(m.content, null, 2) : String(m.content)}</pre>
+                                        )}
+                                    </li>
+                                ))}
+                            </ul>
+                        </div>
     </article>    
    </> )
 }

@@ -1,7 +1,8 @@
 import { AcademicCapIcon,CircleStackIcon,ChartBarIcon,TrashIcon,PencilIcon } from "@heroicons/react/24/outline";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
 import PrimaryButton from "./PrimaryButton";
+import { getUserProgress } from "../service/materials";
 
 const coursesTableHeaders = ['Nazwa kursu','Data utworzenia','Kategoria','Liczba uczestników']
 const MyCourses = () =>{
@@ -86,6 +87,15 @@ const ActiveCourseBlock = (props) => {
 }
 const ActiveCourses = (props) => {
     const user = useSelector(state=>state.user)
+    const [progress, setProgress] = useState([])
+    useEffect(() => {
+        async function load() {
+            if (!user) return
+            const p = await getUserProgress(user.id || 1)
+            setProgress(p)
+        }
+        load()
+    }, [user])
     return (
         <div className="text-gray-700">
             <h1 className="text-xl font-medium">Miło Cię widzieć, {user.username}</h1>
@@ -108,7 +118,10 @@ const ActiveCourses = (props) => {
             </div>
             <div className="grid gap-4 grid-cols-3 items-stretch my-8 max-h-80 overflow-y-auto">
                 {
-                    user.courses.map(course =><ActiveCourseBlock key={course.id} course={course} />)
+                    user.courses.map(course =>{
+                        const p = progress.find(x => x.courseId === course.id)
+                        return <ActiveCourseBlock key={course.id} course={course} />
+                    })
                 }
             </div>
            
