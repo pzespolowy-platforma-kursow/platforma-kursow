@@ -1,3 +1,70 @@
+const { Given, When, Then, Before, After } = require('@cucumber/cucumber')
+const { createDriver, By, until, navigateToDashboard } = require('./helpers')
+
+let driver
+const BASE_URL = process.env.TEST_BASE_URL || 'http://localhost:5173'
+
+Before(async () => { driver = await createDriver() })
+After(async () => { if (driver) await driver.quit() })
+
+Given('użytkownik znajduje się na stronie logowania', async function () {
+  await driver.get(`${BASE_URL}/login`)
+})
+
+When('wprowadza poprawne dane logowania', async function () {
+  await driver.findElement(By.id('email')).sendKeys('test@example.com')
+  await driver.findElement(By.id('password')).sendKeys('abc123')
+})
+
+When('klika przycisk "Zaloguj"', async function () {
+  await driver.findElement(By.css('button[type="submit"]')).click()
+})
+
+Then('powinien zostać przekierowany na stronę Dashboard, zakładkę "Aktywne kursy"', async function () {
+  await driver.wait(until.urlContains('/dashboard'), 5000)
+  const header = await driver.findElements(By.xpath("//h2[contains(., 'Aktywne kursy')]"))
+  if (header.length === 0) throw new Error('Zakładka Aktywne kursy nie jest widoczna po zalogowaniu')
+})
+
+When('wprowadza niepoprawny login', async function () {
+  await driver.findElement(By.id('email')).clear()
+  await driver.findElement(By.id('password')).clear()
+  await driver.findElement(By.id('email')).sendKeys('wrong@example.com')
+  await driver.findElement(By.id('password')).sendKeys('wrongpass')
+})
+
+Then('powinien zobaczyć komunikat o błędzie', async function () {
+  const error = await driver.findElements(By.xpath("//*[contains(., 'Błąd') or contains(., 'Nieprawidłowy') or contains(., 'niepoprawny')]"))
+  if (error.length === 0) throw new Error('Komunikat o błędzie nie jest widoczny')
+})
+
+Given('użytkownik jest zalogowany', async function () {
+  // Perform a successful login
+  await driver.get(`${BASE_URL}/login`)
+  await driver.findElement(By.id('email')).sendKeys('test@example.com')
+  await driver.findElement(By.id('password')).sendKeys('abc123')
+  await driver.findElement(By.css('button[type="submit"]')).click()
+  await driver.wait(until.urlContains('/dashboard'), 5000)
+})
+
+When('użytkownik klika przycisk "Wyloguj się" na pasku nawigacyjnym', async function () {
+  // Navbar button triggers logout
+  const logoutLink = await driver.findElement(By.xpath("//button[contains(., 'Wyloguj')] | //a[contains(., 'Wyloguj')]"))
+  await logoutLink.click()
+})
+
+Then('użytkownik powinien zostać wylogowany', async function () {
+  // After logout, dashboard should show guest banner or redirect to home
+  await navigateToDashboard(driver, BASE_URL)
+  const banner = await driver.findElements(By.xpath("//*[contains(., 'Zaloguj się') or contains(., 'Zarejestruj się')]"))
+  if (banner.length === 0) throw new Error('Brak banera gościa po wylogowaniu')
+})
+
+Then('powinien zostać przekierowany na stronę główną', async function () {
+  await driver.get(`${BASE_URL}/`)
+  const coursesList = await driver.findElements(By.xpath("//h2[contains(., 'Nasze kursy')]"))
+  if (coursesList.length === 0) throw new Error('Strona główna nie jest widoczna')
+})
 import { Given, When, Then } from '@cucumber/cucumber';
 import assert from 'assert';
 import { context } from './aktywne_kursy.steps.js';

@@ -1,3 +1,50 @@
+const { Given, When, Then, Before, After } = require('@cucumber/cucumber')
+const { createDriver, login, navigateToDashboard, clickSidebarTab, By, until } = require('./helpers')
+
+let driver
+const BASE_URL = process.env.TEST_BASE_URL || 'http://localhost:5173'
+
+Before(async () => { driver = await createDriver() })
+After(async () => { if (driver) await driver.quit() })
+
+Given('użytkownik nie jest zalogowany.', async function () {
+  // Ensure we start without user session
+  await navigateToDashboard(driver, BASE_URL)
+})
+
+When('użytkownik przechodzi do dashboardu', async function () {
+  await navigateToDashboard(driver, BASE_URL)
+})
+
+Then('powinien zobaczyć interfejs dashboardu z banerem informującym o konieczności logowania', async function () {
+  const banner = await driver.findElements(By.xpath("//*[contains(., 'Jesteś niezalogowany') or contains(., 'Zaloguj się lub zarejestruj')]"))
+  if (banner.length === 0) throw new Error('Baner gościa nie jest widoczny')
+})
+
+Then('powinien widzieć przyciski "Zaloguj się" i "Zarejestruj się"', async function () {
+  const loginBtn = await driver.findElements(By.xpath("//a[contains(., 'Zaloguj')]"))
+  const registerBtn = await driver.findElements(By.xpath("//a[contains(., 'Zarejestruj')]"))
+  if (loginBtn.length === 0 || registerBtn.length === 0) throw new Error('Brak przycisków logowania/rejestracji')
+})
+
+Given('użytkownik jest zalogowany do dashboardu.', async function () {
+  await login(driver, BASE_URL, 'test@example.com', 'abc123')
+})
+
+When('użytkownik klika na zakładkę w panelu bocznym', async function () {
+  await clickSidebarTab(driver, 'Moje kursy')
+})
+
+Then('powinien przełączyć widok do odpowiedniej sekcji dashboardu', async function () {
+  const header = await driver.findElements(By.xpath("//h2[contains(., 'Moje kursy')]"))
+  if (header.length === 0) throw new Error('Nie przełączono do sekcji Moje kursy')
+})
+
+Then('powinien zobaczyć domyślną zakładkę "Aktywne kursy"', async function () {
+  await navigateToDashboard(driver, BASE_URL)
+  const header = await driver.findElements(By.xpath("//h2[contains(., 'Aktywne kursy')]"))
+  if (header.length === 0) throw new Error('Domyślna zakładka Aktywne kursy nie jest widoczna')
+})
 import { Given, When, Then } from '@cucumber/cucumber';
 import { context } from './aktywne_kursy.steps.js';
 import assert from 'assert';

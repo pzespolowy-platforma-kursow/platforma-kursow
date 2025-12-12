@@ -1,3 +1,45 @@
+const { Given, When, Then, Before, After } = require('@cucumber/cucumber')
+const { createDriver, By, until, loginAs } = require('./helpers')
+
+let driver
+const BASE_URL = process.env.TEST_BASE_URL || 'http://localhost:5173'
+
+Before(async () => { driver = await createDriver() })
+After(async () => { if (driver) await driver.quit() })
+
+Given('użytkownik jest zalogowany i na Dashboard', async function () {
+  await driver.get(`${BASE_URL}/login`)
+  await loginAs(driver, 'test@example.com', 'abc123')
+  await driver.wait(until.urlContains('/dashboard'), 5000)
+})
+
+When('przechodzi do zakładki Moje kursy', async function () {
+  const tab = await driver.findElement(By.xpath("//aside//a[contains(., 'Moje kursy')]"))
+  await tab.click()
+})
+
+Then('powinien zobaczyć listę swoich kursów lub pusty komunikat', async function () {
+  // Either table rows with courses or the empty-state row
+  const rows = await driver.findElements(By.css('table tbody tr'))
+  const emptyState = await driver.findElements(By.xpath("//table//td[contains(., 'Nie masz jeszcze żadnych kursów')]"))
+  if (rows.length === 0 && emptyState.length === 0) {
+    throw new Error('Brak listy kursów i brak pustego komunikatu')
+  }
+})
+
+Then('każdy kurs powinien mieć akcję przejdź do kursu', async function () {
+  const buttons = await driver.findElements(By.xpath("//table//a[contains(., 'Przejdź')] | //table//button[contains(., 'Przejdź')]"))
+  if (buttons.length === 0) throw new Error('Brak akcji przejścia do kursu')
+})
+
+When('kliknie przejdź do kursu dla pierwszego wpisu', async function () {
+  const btn = await driver.findElement(By.xpath("(//table//a[contains(., 'Przejdź')] | //table//button[contains(., 'Przejdź')])[1]"))
+  await btn.click()
+})
+
+Then('powinien przejść na stronę szczegółów kursu', async function () {
+  await driver.wait(until.urlContains('/course/'), 5000)
+})
 import { Given, When, Then } from '@cucumber/cucumber';
 import assert from 'assert';
 import { context } from './aktywne_kursy.steps.js';

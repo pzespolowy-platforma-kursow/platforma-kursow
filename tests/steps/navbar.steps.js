@@ -1,3 +1,48 @@
+const { Given, When, Then, Before, After } = require('@cucumber/cucumber')
+const { createDriver, By } = require('./helpers')
+
+let driver
+const BASE_URL = process.env.TEST_BASE_URL || 'http://localhost:5173'
+
+Before(async () => { driver = await createDriver() })
+After(async () => { if (driver) await driver.quit() })
+
+Given('użytkownik nie jest zalogowany.', async function () {
+  await driver.get(`${BASE_URL}/`)
+})
+
+When('użytkownik patrzy na pasek nawigacyjny', async function () {
+  // No-op: navbar is visible on all pages
+})
+
+Then('powinien zobaczyć link do "Kursy"', async function () {
+  const link = await driver.findElements(By.xpath("//a[contains(., 'Kursy')]"))
+  if (link.length === 0) throw new Error('Brak linku Kursy')
+})
+
+Then('powinien widzieć przycisk "Zaloguj"', async function () {
+  const btn = await driver.findElements(By.xpath("//a[contains(., 'Zaloguj')] | //button[contains(., 'Zaloguj')]"))
+  if (btn.length === 0) throw new Error('Brak przycisku Zaloguj')
+})
+
+Then('ikona profilu użytkownika nie powinna być widoczna.', async function () {
+  const icon = await driver.findElements(By.css('img[alt="profile"], .profile-icon'))
+  if (icon.length > 0) throw new Error('Ikona profilu jest widoczna dla gościa')
+})
+
+Given('użytkownik jest na dowolnej stronie aplikacji.', async function () {
+  await driver.get(`${BASE_URL}/course/1`)
+})
+
+When('użytkownik klika przycisk "Zaloguj" na pasku nawigacyjnym', async function () {
+  const btn = await driver.findElement(By.xpath("//a[contains(., 'Zaloguj')] | //button[contains(., 'Zaloguj')]"))
+  await btn.click()
+})
+
+Then('powinien zostać przekierowany na stronę logowania.', async function () {
+  const heading = await driver.findElements(By.xpath("//h2[contains(., 'Zaloguj się do OpenKnow')]"))
+  if (heading.length === 0) throw new Error('Strona logowania nie jest widoczna')
+})
 import { Given, When, Then } from '@cucumber/cucumber';
 import assert from 'assert';
 import { context } from './aktywne_kursy.steps.js';

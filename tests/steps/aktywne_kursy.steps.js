@@ -1,3 +1,58 @@
+const { Given, When, Then, After, Before } = require('@cucumber/cucumber')
+const { createDriver, login, navigateToDashboard, clickSidebarTab, By, until } = require('./helpers')
+
+let driver
+const BASE_URL = process.env.TEST_BASE_URL || 'http://localhost:5173'
+
+Before(async function() {
+  driver = await createDriver()
+})
+
+After(async function() {
+  if (driver) await driver.quit()
+})
+
+Given('użytkownik jest zalogowany i posiada aktywne kursy.', async function () {
+  // Assumes a test user exists and has at least one enrolled course.
+  // If not, you can add API calls to enroll the user before UI checks.
+  await login(driver, BASE_URL, 'test@example.com', 'abc123')
+})
+
+Given('użytkownik jest zalogowany i nie ma żadnych aktywnych kursów.', async function () {
+  await login(driver, BASE_URL, 'test2@example.com', 'abc1234')
+  // Ensure user has zero courses; alternatively validate empty state after navigation.
+})
+
+When('użytkownik przechodzi do zakładki "Aktywne kursy" na dashboardzie', async function () {
+  await navigateToDashboard(driver, BASE_URL)
+  await clickSidebarTab(driver, 'Aktywne kursy')
+})
+
+Then('powinien zobaczyć listę swoich aktywnych kursów', async function () {
+  const grid = await driver.findElements(By.css('div.grid.grid-cols-3'))
+  if (grid.length === 0) throw new Error('Brak siatki aktywnych kursów')
+})
+
+Then('każdy kurs powinien zawierać tytuł', async function () {
+  const titles = await driver.findElements(By.css('div.h-full div.text-center'))
+  if (titles.length === 0) throw new Error('Nie znaleziono tytułów kursów')
+})
+
+Then('przycisk "Kontynuuj naukę"', async function () {
+  const buttons = await driver.findElements(By.xpath("//button[contains(., 'Kontynuuj naukę')]"))
+  if (buttons.length === 0) throw new Error('Brak przycisków Kontynuuj naukę')
+})
+
+Then('powinien zobaczyć komunikat "Brak aktywnych kursów"', async function () {
+  const empty = await driver.findElements(By.xpath("//*[contains(., 'Brak aktywnych kursów')]"))
+  if (empty.length === 0) throw new Error('Komunikat Brak aktywnych kursów nie jest widoczny')
+})
+
+Then('powinien zobaczyć powitanie z jego nazwą użytkownika', async function () {
+  const greeting = await driver.findElements(By.xpath("//h1[contains(., 'Miło Cię widzieć')]"))
+  if (greeting.length === 0) throw new Error('Brak powitania użytkownika')
+})
+
 import { Given, When, Then } from '@cucumber/cucumber';
 import assert from 'assert';
 

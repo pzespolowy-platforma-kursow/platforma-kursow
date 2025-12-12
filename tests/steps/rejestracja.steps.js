@@ -1,3 +1,53 @@
+const { Given, When, Then, Before, After } = require('@cucumber/cucumber')
+const { createDriver, By, until } = require('./helpers')
+
+let driver
+const BASE_URL = process.env.TEST_BASE_URL || 'http://localhost:5173'
+
+Before(async () => { driver = await createDriver() })
+After(async () => { if (driver) await driver.quit() })
+
+Given('użytkownik znajduje się na stronie rejestracji', async function () {
+  await driver.get(`${BASE_URL}/register`)
+})
+
+When('wprowadza poprawne dane rejestracyjne', async function () {
+  // Use randomized email to avoid collisions
+  const rand = Date.now()
+  await driver.findElement(By.css('input[type="text"]')).sendKeys('Test User')
+  await driver.findElement(By.css('input[type="email"]')).sendKeys(`test${rand}@example.com`)
+  const passInputs = await driver.findElements(By.css('input[type="password"]'))
+  await passInputs[0].sendKeys('Abc123!@#')
+  await passInputs[1].sendKeys('Abc123!@#')
+})
+
+When('klika przycisk "Zarejestruj się"', async function () {
+  const btn = await driver.findElement(By.xpath("//button[contains(., 'Zarejestruj się')]"))
+  await btn.click()
+})
+
+Then('powinien zostać przekierowany na stronę Dashboard', async function () {
+  await driver.wait(until.urlContains('/dashboard'), 5000)
+})
+
+Then('powinien być zalogowany (widoczny baner użytkownika lub jego imię)', async function () {
+  const greeting = await driver.findElements(By.xpath("//h1[contains(., 'Miło Cię widzieć')]"))
+  if (greeting.length === 0) throw new Error('Brak powitania po rejestracji')
+})
+
+When('wprowadza dane rejestracyjne z już istniejącym loginem', async function () {
+  await driver.get(`${BASE_URL}/register`)
+  await driver.findElement(By.css('input[type="text"]')).sendKeys('Test User')
+  await driver.findElement(By.css('input[type="email"]')).sendKeys('test@example.com')
+  const passInputs = await driver.findElements(By.css('input[type="password"]'))
+  await passInputs[0].sendKeys('abc123')
+  await passInputs[1].sendKeys('abc123')
+})
+
+Then('powinien zobaczyć komunikat o błędzie', async function () {
+  const error = await driver.findElements(By.xpath("//*[contains(., 'Błąd') or contains(., 'już istnieje') or contains(., 'Password already in use')]"))
+  if (error.length === 0) throw new Error('Brak komunikatu o błędzie rejestracji')
+})
 import { Given, When, Then } from '@cucumber/cucumber';
 import assert from 'assert';
 

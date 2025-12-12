@@ -2,5 +2,31 @@
   "devDependencies": {
     "@cucumber/cucumber": "^12.3.0",
     "node-fetch": "^3.3.2"
+  },
+  "name": "platforma-kursow",
+  "version": "1.0.0",
+  "description": "This repository now includes a minimal end-to-end setup:",
+  "main": "index.js",
+  "directories": {
+    "test": "tests"
+  },
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/pzespolowy-platforma-kursow/platforma-kursow.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/pzespolowy-platforma-kursow/platforma-kursow/issues"
+  },
+  "homepage": "https://github.com/pzespolowy-platforma-kursow/platforma-kursow#readme",
+  "dependencies": {
+    "chromedriver": "^143.0.1",
+    "selenium-webdriver": "^4.39.0"
   }
 }

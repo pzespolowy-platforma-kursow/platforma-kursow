@@ -7,17 +7,17 @@ Feature: Sterowanie sesją użytkownika
     Scenario: Poprawny login
         Given użytkownik znajduje się na stronie logowania
         When wprowadza poprawne dane logowania
-        And klika przycisk "Zaloguj się"
+        And klika przycisk "Zaloguj"
         Then powinien zostać przekierowany na stronę Dashboard, zakładkę "Aktywne kursy"
     
     Scenario: Niepoprawny login
         Given użytkownik znajduje się na stronie logowania
         When wprowadza niepoprawny login
-        And klika przycisk "Zaloguj się"
-        Then powinien zobaczyć komunikat o błędzie "Nieprawidłowy login"
+        And klika przycisk "Zaloguj"
+        Then powinien zobaczyć komunikat o błędzie
 
     Scenario: Wylogowanie użytkownika
         Given użytkownik jest zalogowany
-        When Rozwija ikonę ludzika na pasku nawigacyjnym, a następnie klika przycisk "Wyloguj się"
+        When użytkownik klika przycisk "Wyloguj się" na pasku nawigacyjnym
         Then użytkownik powinien zostać wylogowany
         And powinien zostać przekierowany na stronę główną

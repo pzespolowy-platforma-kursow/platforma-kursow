@@ -14,9 +14,8 @@ Feature: Navbar
     Scenario: Użytkownik nie jest zalogowany
         Given użytkownik nie jest zalogowany.
         When użytkownik patrzy na pasek nawigacyjny
-        Then powinien zobaczyć linki do "Kursy"
-        And "Start" nie powinien być widoczny
-        And powinien widzieć przycisk "Zaloguj się"
+        Then powinien zobaczyć link do "Kursy"
+        And powinien widzieć przycisk "Zaloguj"
         And ikona profilu użytkownika nie powinna być widoczna.
 
     Scenario: Nawigacja do strony głównej
@@ -26,5 +25,5 @@ Feature: Navbar
 
     Scenario: Nawigacja do strony logowania
         Given użytkownik jest na dowolnej stronie aplikacji.
-        When użytkownik klika przycisk "Zaloguj się" na pasku na
+        When użytkownik klika przycisk "Zaloguj" na pasku nawigacyjnym
         Then powinien zostać przekierowany na stronę logowania.

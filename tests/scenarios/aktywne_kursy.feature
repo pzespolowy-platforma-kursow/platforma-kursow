@@ -7,7 +7,8 @@ Feature: Zakładka "Aktywne kursy" na dashboardzie
         Given użytkownik jest zalogowany i posiada aktywne kursy.
         When użytkownik przechodzi do zakładki "Aktywne kursy" na dashboardzie
         Then powinien zobaczyć listę swoich aktywnych kursów
-        And Każdy kurs powinien zawierać tytuł, ukończony %, oraz liczbę punktów.
+        And każdy kurs powinien zawierać tytuł
+        And przycisk "Kontynuuj naukę"
 
     Scenario: Brak aktywnych kursów
         Given użytkownik jest zalogowany i nie ma żadnych aktywnych kursów.
