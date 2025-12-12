@@ -81,6 +81,8 @@ const Course = ({course}) => {
     }
 
     const displayCourse = course || courseState
+    const localUser = JSON.parse(window.localStorage.getItem('OpenKnowUser') || 'null')
+    const isGuest = !localUser
     if (displayCourse==null && !id) return null;
     return(<>
     {toast && (
@@ -118,7 +120,11 @@ const Course = ({course}) => {
                     </p>
                     <p className="text-gray-400">{displayCourse?.author?.role}</p>
                     </div>
-                                        {enrolled ? (
+                                        {isGuest ? (
+                                            <Link to={`/login`} className={`ml-auto inline-block rounded-md px-3 py-1.5 bg-open-know-secondary text-white`}>
+                                                Zaloguj, aby zapisać się
+                                            </Link>
+                                        ) : enrolled ? (
                                             <Link to={`/course/${displayCourse?.id || id}/confirm-unenroll`} className={`ml-auto inline-block rounded-md px-3 py-1.5 bg-green-600 text-white`}>
                                                 Wypisz się
                                             </Link>

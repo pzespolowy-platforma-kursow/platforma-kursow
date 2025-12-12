@@ -10,12 +10,17 @@ app.use(cors());
 app.use(express.json());
 app.use(morgan('dev'));
 
-// Dev auth stub: maps Authorization: Bearer dev-token => userId 1
+// Auth: dev-token => userId=1; user-<id> => userId=<id>
 app.use((req, res, next) => {
 	const auth = req.headers.authorization || '';
 	const token = auth.startsWith('Bearer ') ? auth.slice(7) : null;
-	if (token === 'dev-token') {
-		req.userId = 1; // fixed user for development
+	if (token) {
+		if (token === 'dev-token') {
+			req.userId = 1;
+		} else if (token.startsWith('user-')) {
+			const id = Number(token.slice(5));
+			if (Number.isFinite(id)) req.userId = id;
+		}
 	}
 	next();
 });
@@ -23,6 +28,39 @@ app.use((req, res, next) => {
 // Health
 app.get('/api/health', (req, res) => {
 	res.json({ ok: true });
+});
+
+// POST /api/register — create a new user
+app.post('/api/register', async (req, res) => {
+	try {
+		const { name, email, password } = req.body || {};
+		const errors = [];
+		if (!name || !name.toString().trim()) errors.push('Name is required');
+		if (!email || !email.toString().trim()) errors.push('Email is required');
+		if (!password || !password.toString().trim()) errors.push('Password is required');
+		const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+		if (email && !emailRegex.test(String(email))) errors.push('Invalid email format');
+		if (errors.length) return res.status(400).json({ error: errors.join(', ') });
+
+		// Check if email exists
+		const exists = await query(`SELECT id FROM users WHERE email = $1 LIMIT 1`, [email]);
+		if (exists.rowCount > 0) return res.status(409).json({ error: 'Email already registered' });
+
+		// Determine next id explicitly to bypass broken sequence state
+		const nextIdRes = await query(`SELECT COALESCE(MAX(id), 0) + 1 AS next FROM users`);
+		const nextId = nextIdRes.rows[0].next;
+		// Insert user (plaintext password for now; can be replaced with hash later)
+		const ins = await query(
+			`INSERT INTO users (id, name, email, password) VALUES ($1, $2, $3, $4) RETURNING id, name, email`,
+			[nextId, String(name).trim(), String(email).toLowerCase().trim(), String(password)]
+		);
+		const user = ins.rows[0];
+		// Issue a user-specific token so actions apply to the correct user
+		res.status(201).json({ userId: user.id, name: user.name, email: user.email, token: `user-${user.id}` });
+	} catch (err) {
+		console.error('POST /api/register error', err);
+		res.status(500).json({ error: 'Registration failed' });
+	}
 });
 
 // POST /api/login — simple credential check against users table
@@ -36,7 +74,8 @@ app.post('/api/login', async (req, res) => {
 		);
 		if (userRes.rowCount === 0) return res.status(401).json({ error: 'Invalid email or password' });
 		const user = userRes.rows[0];
-		res.json({ userId: user.id, name: user.name, email: user.email, token: 'dev-token' });
+		// Issue a user-specific token
+		res.json({ userId: user.id, name: user.name, email: user.email, token: `user-${user.id}` });
 	} catch (err) {
 		console.error('POST /api/login error', err);
 		res.status(500).json({ error: 'Login failed' });

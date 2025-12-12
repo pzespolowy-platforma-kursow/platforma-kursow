@@ -93,7 +93,7 @@ const LoginForm = ({
 
           <p className="mt-10 text-center text-sm/6 text-gray-400">
             Nie masz konta?{' '}
-            <a href="#" className="font-semibold text-open-know-secondary hover:text-open-know-secondary">
+            <a href="/register" className="font-semibold text-open-know-secondary hover:text-open-know-secondary">
               Zarejestruj się 
             </a>
           </p>
