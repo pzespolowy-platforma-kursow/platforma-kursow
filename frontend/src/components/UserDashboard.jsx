@@ -134,9 +134,14 @@ const ActiveCourses = (props) => {
     }, [user])
     const navigate = useNavigate()
 
+    const displayName = user?.name || 'Użytkowniku'
+    const showDefaultWelcome = !user || !user.name
     return (
         <div className="text-gray-700">
-            <h1 className="text-xl font-medium">Miło Cię widzieć, {user?.name || 'Użytkowniku'}</h1>
+            <h1 className="text-xl font-medium">Miło Cię widzieć, {displayName}</h1>
+            {showDefaultWelcome && (
+                <p className="mt-2 text-sm text-gray-600">Witaj w OpenKnow! Zaloguj się, aby zobaczyć i zarządzać swoimi kursami.</p>
+            )}
             <div className="my-4 text-black ">
                 Mogą Cię zainteresować:
             <div className="flex gap-x-2 p-4" >

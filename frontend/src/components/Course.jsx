@@ -113,16 +113,15 @@ const Course = ({course}) => {
                     <div className="text-sm/6">
                     <p className="font-semibold text-black">
                         <a href={displayCourse?.author?.href}>
-                        <span className="absolute inset-0" />
                         {displayCourse?.author?.name}
                         </a>
                     </p>
                     <p className="text-gray-400">{displayCourse?.author?.role}</p>
                     </div>
                                         {enrolled ? (
-                                            <button type="button" className={`ml-auto rounded-md px-3 py-1.5 bg-green-600 text-white`} onClick={handleUnenroll}>
+                                            <Link to={`/course/${displayCourse?.id || id}/confirm-unenroll`} className={`ml-auto inline-block rounded-md px-3 py-1.5 bg-green-600 text-white`}>
                                                 Wypisz się
-                                            </button>
+                                            </Link>
                                         ) : (
                                             <Link to={`/course/${displayCourse?.id || id}/confirm-enroll`} className={`ml-auto inline-block rounded-md px-3 py-1.5 bg-open-know-secondary text-white`}>
                                                 Zapisz się

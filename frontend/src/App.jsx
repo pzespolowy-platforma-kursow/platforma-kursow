@@ -11,6 +11,7 @@ import Course from "./components/Course";
 import CourseEditor from './components/CourseEditor'
 import CreateCourse from './components/CreateCourse'
 import ConfirmEnroll from './components/ConfirmEnroll'
+import ConfirmUnenroll from './components/ConfirmUnenroll'
 import './App.css'
 import { setNewCourses } from "./reducers/coursesReducer";
 import { Navigate, Route, BrowserRouter as Router, Routes } from "react-router-dom";
@@ -70,6 +71,7 @@ const App = () =>{
           <Route path='/course/:id' element={<Course />} />
           <Route path='/course-editor' element={<CourseEditor />} />
           <Route path='/course/:id/confirm-enroll' element={<ConfirmEnroll />} />
+          <Route path='/course/:id/confirm-unenroll' element={<ConfirmUnenroll />} />
           <Route path='/create-course' element={user ? <CreateCourse /> : <Navigate replace to='/login' />} />
           <Route path='/dashboard' element={user && <UserDashboard/>} />
           <Route path='/logout' 
