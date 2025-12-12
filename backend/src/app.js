@@ -212,10 +212,28 @@ app.post('/api/courses/:id/enroll', async (req, res) => {
 			 ON CONFLICT (userid, courseid) DO NOTHING`,
 			[userId, courseId]
 		);
-		res.status(200).json({ success: true, userId, courseId, status: 'enrolled' });
+		res.status(200).json({ success: true, enrolled: true, courseId });
 	} catch (err) {
 		console.error('POST /api/courses/:id/enroll error', err);
 		res.status(500).json({ error: 'Failed to enroll' });
+	}
+});
+
+// POST /api/courses/:id/unenroll — remove enrollment
+app.post('/api/courses/:id/unenroll', async (req, res) => {
+	const courseId = Number(req.params.id);
+	const userId = req.userId || Number(req.body.userId);
+	if (!Number.isFinite(courseId)) return res.status(400).json({ error: 'Invalid course id' });
+	if (!Number.isFinite(userId)) return res.status(401).json({ error: 'Unauthorized or missing user' });
+	try {
+		await query(
+			`DELETE FROM userscourses WHERE userid = $1 AND courseid = $2`,
+			[userId, courseId]
+		);
+		res.status(200).json({ success: true, enrolled: false, courseId });
+	} catch (err) {
+		console.error('POST /api/courses/:id/unenroll error', err);
+		res.status(500).json({ error: 'Failed to unenroll' });
 	}
 });
 

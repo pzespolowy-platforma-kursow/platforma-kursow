@@ -24,6 +24,13 @@ export async function enrollInCourse(courseId, userId) {
   return res.data;
 }
 
+export async function unenrollFromCourse(courseId, userId) {
+  if (useMock) return { success: true, enrolled: false };
+  const url = `${base}/courses/${courseId}/unenroll`;
+  const res = await axios.post(url, { userId }, { headers: authHeaders() });
+  return res.data;
+}
+
 export async function setCheckpoint(courseId, points, userId) {
   if (useMock) return { ok: true, courseId, points };
   const url = `${base}/courses/${courseId}/checkpoint`;

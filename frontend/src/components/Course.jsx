@@ -1,6 +1,6 @@
 import { useParams } from "react-router-dom";
 import { useEffect, useState } from "react";
-import { getCourseMaterials, enrollInCourse, setCheckpoint, completeCourse, getCourseProgress } from "../service/materials";
+import { getCourseMaterials, enrollInCourse, unenrollFromCourse, setCheckpoint, completeCourse, getCourseProgress } from "../service/materials";
 import coursesService from '../service/courses'
 
 const Course = ({course}) => {
@@ -44,8 +44,20 @@ const Course = ({course}) => {
         if (e && e.stopPropagation) e.stopPropagation();
         const user = JSON.parse(window.localStorage.getItem('OpenKnowUser'));
         const userId = user?.id || 1;
-        const res = await enrollInCourse(displayCourse?.id || Number(id), userId);
-        if (res && res.success) setEnrolled(true);
+        const courseId = displayCourse?.id || Number(id)
+        let res;
+        if (!enrolled) {
+            res = await enrollInCourse(courseId, userId);
+            if (res && res.success) setEnrolled(true);
+        } else {
+            res = await unenrollFromCourse(courseId, userId);
+            if (res && res.success) setEnrolled(false);
+        }
+        // Optionally refresh user courses to reflect changes elsewhere
+        try {
+            const list = await coursesService.getUserCourses(userId)
+            // No global dispatch here; components relying on service will re-fetch on mount
+        } catch {}
     };
 
     const handleCheckpoint = async (materialId, e) => {
