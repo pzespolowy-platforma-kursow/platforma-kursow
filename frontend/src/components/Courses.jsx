@@ -21,7 +21,7 @@ const Courses = () => {
           </p>
           </div>
           <div className="lg:mx-0 py-6">
-            <div className="flex mx-auto justify-center lg:justify-end">
+             <div className="flex mx-auto justify-center lg:justify-end">
               <input 
                 placeholder="Szukaj kursów"
                 className="block w-6/10 outline-1 rounded-md outline-white/10 px-3 py-1.5 -outline-offset-1 bg-open-know-tertiary text-gray-700 focus:text-black"
@@ -33,6 +33,11 @@ const Courses = () => {
                   className="ml-3 bg-open-know-primary text-white rounded-md px-3 py-1.5"
                   onClick={() => navigate('/create-course')}
                 >Utwórz kurs</button>
+                <button
+                  type="button"
+                  className="ml-3 bg-open-know-secondary text-white rounded-md px-3 py-1.5"
+                  onClick={() => navigate('/dashboard')}
+                >Dashboard</button>
                 
             </div>
           </div>

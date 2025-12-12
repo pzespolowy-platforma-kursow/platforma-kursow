@@ -99,12 +99,15 @@ app.post('/api/courses', async (req, res) => {
 
 		if (!title) return res.status(400).json({ error: 'Title is required' });
 
-		// Insert course
+		// Determine next id to avoid broken sequences in DB
+		const nextIdRes = await query(`SELECT COALESCE(MAX(id), 0) + 1 AS next FROM courses`);
+		const nextId = nextIdRes.rows[0].next;
+		// Insert course with explicit id to bypass sequence issues
 		const courseRes = await query(
-			`INSERT INTO courses (name, author, access)
-			 VALUES ($1, $2, $3)
+			`INSERT INTO courses (id, name, author, access)
+			 VALUES ($1, $2, $3, $4)
 			 RETURNING id`,
-			[title, userId, access]
+			[nextId, title, userId, access]
 		);
 		const courseId = courseRes.rows[0].id;
 
