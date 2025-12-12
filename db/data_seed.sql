@@ -4,7 +4,7 @@
 BEGIN;
 
 -- Users
-INSERT INTO "Users" (id, name, email, password)
+INSERT INTO users (id, name, email, password)
 VALUES
   (1, 'Alice Lee', 'alice@example.com', 'password1'),
   (2, 'Bob Martin', 'bob@example.com', 'password2'),
@@ -19,7 +19,7 @@ VALUES
 ON CONFLICT DO NOTHING;
 
 -- Courses
-INSERT INTO "Courses" (id, "Name", "Author", "Access")
+INSERT INTO courses (id, name, author, access)
 VALUES
   (1, 'React Basics', 1, 'public'),
   (2, 'Node.js API Development', 2, 'public'),
@@ -34,7 +34,7 @@ VALUES
 ON CONFLICT DO NOTHING;
 
 -- UsersCourses
-INSERT INTO "UsersCourses" ("UserID", "CourseID")
+INSERT INTO userscourses (userid, courseid)
 VALUES
   (1, 1), (1, 4), (1, 5),
   (2, 2), (2, 6),
@@ -51,21 +51,21 @@ ON CONFLICT DO NOTHING;
 -- Checkpoints
 -- Using auto-generated UniqueID, so omit it
 -- Seed varied checkpoints (0-100) for enrolled users
-INSERT INTO "Checkpoints" (user_course_id, "Points")
-SELECT uc."UniqueID", CASE 
-  WHEN uc."CourseID" IN (1,2) THEN 25
-  WHEN uc."CourseID" IN (3,8) THEN 40
-  WHEN uc."CourseID" IN (4,10) THEN 10
-  WHEN uc."CourseID" IN (5,9) THEN 60
-  WHEN uc."CourseID" IN (6) THEN 50
-  WHEN uc."CourseID" IN (7) THEN 30
+INSERT INTO checkpoints (user_course_id, points)
+SELECT uc.uniqueid, CASE 
+  WHEN uc.courseid IN (1,2) THEN 25
+  WHEN uc.courseid IN (3,8) THEN 40
+  WHEN uc.courseid IN (4,10) THEN 10
+  WHEN uc.courseid IN (5,9) THEN 60
+  WHEN uc.courseid IN (6) THEN 50
+  WHEN uc.courseid IN (7) THEN 30
   ELSE 0
 END
-FROM "UsersCourses" uc;
+FROM userscourses uc;
 
 -- Course Materials (JSONB content)
 -- CourseMaterials: 3–5 per course, realistic JSONB content with types text, video, quiz
-INSERT INTO "CourseMaterials" ("Content", "Type", "Name", "CourseID") VALUES
+INSERT INTO coursematerials (content, type, name, courseid) VALUES
   -- Course 1: React Basics
   ('{"type":"text","difficulty":"beginner","topics":["components","jsx"],"body":"Wprowadzenie do komponentów i JSX."}', 'text', 'Wstęp do React', 1),
   ('{"type":"video","difficulty":"beginner","duration":780,"url":"https://videos.example.com/react-basics-1.mp4"}', 'video', 'Renderowanie i Props', 1),

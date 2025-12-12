@@ -29,16 +29,16 @@ app.get('/api/health', (req, res) => {
 app.get('/api/courses', async (req, res) => {
 	try {
 		const coursesRes = await query(
-			`SELECT 
-					c.id,
-					c."Name" AS title,
-					u.name AS author_name,
-					COALESCE((SELECT COUNT(*) FROM "UsersCourses" uc WHERE uc."CourseID" = c.id), 0) AS members_count,
-					COALESCE((SELECT COUNT(*) FROM "CourseMaterials" cm WHERE cm."CourseID" = c.id), 0) AS materials_count,
-					c."Access" AS access
-			 FROM "Courses" c
-			 LEFT JOIN "Users" u ON u.id = c."Author"
-			 ORDER BY c.id`
+		    `SELECT 
+			    c.id,
+			    c.name AS title,
+			    u.name AS author_name,
+			    COALESCE((SELECT COUNT(*) FROM userscourses uc WHERE uc.courseid = c.id), 0) AS members_count,
+			    COALESCE((SELECT COUNT(*) FROM coursematerials cm WHERE cm.courseid = c.id), 0) AS materials_count,
+			    c.access AS access
+		     FROM courses c
+		     LEFT JOIN users u ON u.id = c.author
+		     ORDER BY c.id`
 		);
 
 		// Map to frontend shape with sensible defaults for missing fields
@@ -73,21 +73,21 @@ app.get('/api/courses/:id', async (req, res) => {
 	if (!Number.isFinite(id)) return res.status(400).json({ error: 'Invalid id' });
 	try {
 		const courseRes = await query(
-			`SELECT c."id", c."Name" AS title, u.name AS author_name, c."Access" AS access,
-					COALESCE((SELECT COUNT(*) FROM "UsersCourses" uc WHERE uc."CourseID" = c.id), 0) AS members_count
-			 FROM "Courses" c
-			 LEFT JOIN "Users" u ON u.id = c."Author"
-			 WHERE c."id" = $1`,
+			`SELECT c.id, c.name AS title, u.name AS author_name, c.access AS access,
+					COALESCE((SELECT COUNT(*) FROM userscourses uc WHERE uc.courseid = c.id), 0) AS members_count
+			 FROM courses c
+			 LEFT JOIN users u ON u.id = c.author
+			 WHERE c.id = $1`,
 			[id]
 		);
 		if (courseRes.rowCount === 0) return res.status(404).json({ error: 'Not found' });
 		const course = courseRes.rows[0];
 
 		const materialsRes = await query(
-			`SELECT "UniqueID" AS id, "CourseID" AS course_id, "Content" AS content, "Type" AS type, "Name" AS name
-			 FROM "CourseMaterials"
-			 WHERE "CourseID" = $1
-			 ORDER BY "UniqueID"`,
+			`SELECT uniqueid AS id, courseid AS course_id, content AS content, type AS type, name AS name
+			 FROM coursematerials
+			 WHERE courseid = $1
+			 ORDER BY uniqueid`,
 			[id]
 		);
 
@@ -125,14 +125,14 @@ app.get('/api/users/:id/courses', async (req, res) => {
 		const enrolledRes = await query(
 			`SELECT 
 				 c.id,
-				 c."Name" AS title,
+				 c.name AS title,
 				 u2.name AS author_name,
-				 c."Access" AS access,
-				 COALESCE((SELECT COUNT(*) FROM "UsersCourses" uc2 WHERE uc2."CourseID" = c.id), 0) AS members_count
-			 FROM "UsersCourses" uc
-			 JOIN "Courses" c ON c.id = uc."CourseID"
-			 LEFT JOIN "Users" u2 ON u2.id = c."Author"
-			 WHERE uc."UserID" = $1
+				 c.access AS access,
+				 COALESCE((SELECT COUNT(*) FROM userscourses uc2 WHERE uc2.courseid = c.id), 0) AS members_count
+			 FROM userscourses uc
+			 JOIN courses c ON c.id = uc.courseid
+			 LEFT JOIN users u2 ON u2.id = c.author
+			 WHERE uc.userid = $1
 			 ORDER BY c.id`,
 			[id]
 		);
@@ -168,10 +168,10 @@ app.get('/api/courses/:id/materials', async (req, res) => {
 	if (!Number.isFinite(id)) return res.status(400).json({ error: 'Invalid id' });
 	try {
 		const materialsRes = await query(
-			`SELECT "UniqueID" AS id, "Name" AS name, "Type" AS type, "Content" AS content
-			 FROM "CourseMaterials"
-			 WHERE "CourseID" = $1
-			 ORDER BY "UniqueID"`,
+			`SELECT uniqueid AS id, name AS name, type AS type, content AS content
+			 FROM coursematerials
+			 WHERE courseid = $1
+			 ORDER BY uniqueid`,
 			[id]
 		);
 		res.json(materialsRes.rows);
@@ -189,8 +189,8 @@ app.post('/api/courses/:id/enroll', async (req, res) => {
 	if (!Number.isFinite(userId)) return res.status(401).json({ error: 'Unauthorized or missing user' });
 	try {
 		await query(
-			`INSERT INTO "UsersCourses" ("UserID", "CourseID") VALUES ($1, $2)
-			 ON CONFLICT ("UserID", "CourseID") DO NOTHING`,
+			`INSERT INTO userscourses (userid, courseid) VALUES ($1, $2)
+			 ON CONFLICT (userid, courseid) DO NOTHING`,
 			[userId, courseId]
 		);
 		res.status(200).json({ ok: true, enrolled: true });
@@ -210,7 +210,7 @@ app.post('/api/courses/:id/checkpoint', async (req, res) => {
 	try {
 		// Find UsersCourses.UniqueID for (user, course)
 		const ucRes = await query(
-			`SELECT "UniqueID" FROM "UsersCourses" WHERE "UserID" = $1 AND "CourseID" = $2`,
+			`SELECT uniqueid FROM userscourses WHERE userid = $1 AND courseid = $2`,
 			[userId, courseId]
 		);
 		if (ucRes.rowCount === 0) return res.status(400).json({ error: 'User not enrolled in course' });
@@ -218,17 +218,17 @@ app.post('/api/courses/:id/checkpoint', async (req, res) => {
 
 		// Upsert checkpoint: if exists for this user_course_id, update points; else insert
 		const existing = await query(
-			`SELECT "UniqueID" FROM "Checkpoints" WHERE user_course_id = $1`,
+			`SELECT uniqueid FROM checkpoints WHERE user_course_id = $1`,
 			[userCourseId]
 		);
 		if (existing.rowCount > 0) {
 			await query(
-				`UPDATE "Checkpoints" SET "Points" = $2 WHERE user_course_id = $1`,
+				`UPDATE checkpoints SET points = $2 WHERE user_course_id = $1`,
 				[userCourseId, points]
 			);
 		} else {
 			await query(
-				`INSERT INTO "Checkpoints" (user_course_id, "Points") VALUES ($1, $2)`,
+				`INSERT INTO checkpoints (user_course_id, points) VALUES ($1, $2)`,
 				[userCourseId, points]
 			);
 		}
@@ -245,11 +245,11 @@ app.get('/api/users/:id/progress', async (req, res) => {
 	if (!Number.isFinite(userId)) return res.status(400).json({ error: 'Invalid user id' });
 	try {
 		const progressRes = await query(
-			`SELECT uc."CourseID" AS course_id, cp."Points" AS points
-			 FROM "UsersCourses" uc
-			 LEFT JOIN "Checkpoints" cp ON cp.user_course_id = uc."UniqueID"
-			 WHERE uc."UserID" = $1
-			 ORDER BY uc."CourseID"`,
+			`SELECT uc.courseid AS course_id, cp.points AS points
+			 FROM userscourses uc
+			 LEFT JOIN checkpoints cp ON cp.user_course_id = uc.uniqueid
+			 WHERE uc.userid = $1
+			 ORDER BY uc.courseid`,
 			[userId]
 		);
 		res.json(progressRes.rows.map(r => ({ courseId: r.course_id, points: Number(r.points) || 0 })));

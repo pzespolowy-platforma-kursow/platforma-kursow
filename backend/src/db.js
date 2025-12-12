@@ -33,14 +33,21 @@ const pool = new Pool(
 			}
 );
 
-async function testConnection() {
-	try {
-		const res = await pool.query('SELECT 1 as ok');
-		// eslint-disable-next-line no-console
-		console.log('Postgres: connection ok', res.rows && res.rows[0]);
-	} catch (err) {
-		// eslint-disable-next-line no-console
-		console.error('Postgres: connection test failed', err.message || err);
+async function testConnection(retries = 5, delayMs = 500) {
+	for (let attempt = 1; attempt <= retries; attempt++) {
+		try {
+			const res = await pool.query('SELECT 1 as ok');
+			// eslint-disable-next-line no-console
+			console.log('Postgres: connection ok', res.rows && res.rows[0]);
+			return;
+		} catch (err) {
+			if (attempt === retries) {
+				// eslint-disable-next-line no-console
+				console.error('Postgres: connection test failed', err.message || err);
+				return;
+			}
+			await new Promise((r) => setTimeout(r, delayMs));
+		}
 	}
 }
 
