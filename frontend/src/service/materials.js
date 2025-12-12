@@ -31,6 +31,20 @@ export async function setCheckpoint(courseId, points, userId) {
   return res.data;
 }
 
+export async function completeCourse(courseId, userId) {
+  if (useMock) return { success: true, completed: true };
+  const url = `${base}/courses/${courseId}/complete`;
+  const res = await axios.post(url, { userId }, { headers: authHeaders() });
+  return res.data;
+}
+
+export async function getCourseProgress(courseId, userId) {
+  if (useMock) return { courseId, points: 0, completed: false };
+  const url = `${base}/courses/${courseId}/progress`;
+  const res = await axios.get(url, { headers: authHeaders(), params: { userId } });
+  return res.data;
+}
+
 export async function getUserProgress(userId) {
   if (useMock) return [];
   const url = `${base}/users/${userId}/progress`;

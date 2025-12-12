@@ -25,6 +25,24 @@ app.get('/api/health', (req, res) => {
 	res.json({ ok: true });
 });
 
+// POST /api/login — simple credential check against users table
+app.post('/api/login', async (req, res) => {
+	try {
+		const { email, password } = req.body || {};
+		if (!email || !password) return res.status(400).json({ error: 'Missing credentials' });
+		const userRes = await query(
+			`SELECT id, name, email FROM users WHERE email = $1 AND password = $2 LIMIT 1`,
+			[email, password]
+		);
+		if (userRes.rowCount === 0) return res.status(401).json({ error: 'Invalid email or password' });
+		const user = userRes.rows[0];
+		res.json({ userId: user.id, name: user.name, email: user.email, token: 'dev-token' });
+	} catch (err) {
+		console.error('POST /api/login error', err);
+		res.status(500).json({ error: 'Login failed' });
+	}
+});
+
 // GET /api/courses — list with author name and members/materials counts, mapped for frontend
 app.get('/api/courses', async (req, res) => {
 	try {
@@ -36,9 +54,10 @@ app.get('/api/courses', async (req, res) => {
 			    COALESCE((SELECT COUNT(*) FROM userscourses uc WHERE uc.courseid = c.id), 0) AS members_count,
 			    COALESCE((SELECT COUNT(*) FROM coursematerials cm WHERE cm.courseid = c.id), 0) AS materials_count,
 			    c.access AS access
-		     FROM courses c
+			 FROM courses c
 		     LEFT JOIN users u ON u.id = c.author
-		     ORDER BY c.id`
+			 WHERE c.access <> 'hidden'
+			 ORDER BY c.id`
 		);
 
 		// Map to frontend shape with sensible defaults for missing fields
@@ -193,10 +212,71 @@ app.post('/api/courses/:id/enroll', async (req, res) => {
 			 ON CONFLICT (userid, courseid) DO NOTHING`,
 			[userId, courseId]
 		);
-		res.status(200).json({ ok: true, enrolled: true });
+		res.status(200).json({ success: true, userId, courseId, status: 'enrolled' });
 	} catch (err) {
 		console.error('POST /api/courses/:id/enroll error', err);
 		res.status(500).json({ error: 'Failed to enroll' });
+	}
+});
+
+// POST /api/courses/:id/complete — mark as completed (points = 100)
+app.post('/api/courses/:id/complete', async (req, res) => {
+	const courseId = Number(req.params.id);
+	const userId = req.userId || Number(req.body.userId);
+	if (!Number.isFinite(courseId)) return res.status(400).json({ error: 'Invalid course id' });
+	if (!Number.isFinite(userId)) return res.status(401).json({ error: 'Unauthorized or missing user' });
+	try {
+		const ucRes = await query(
+			`SELECT uniqueid FROM userscourses WHERE userid = $1 AND courseid = $2`,
+			[userId, courseId]
+		);
+		if (ucRes.rowCount === 0) return res.status(400).json({ error: 'User not enrolled in course' });
+		const userCourseId = ucRes.rows[0].uniqueid;
+
+		const existing = await query(
+			`SELECT uniqueid FROM checkpoints WHERE user_course_id = $1`,
+			[userCourseId]
+		);
+		if (existing.rowCount > 0) {
+			await query(
+				`UPDATE checkpoints SET points = 100 WHERE user_course_id = $1`,
+				[userCourseId]
+			);
+		} else {
+			await query(
+				`INSERT INTO checkpoints (user_course_id, points) VALUES ($1, 100)`,
+				[userCourseId]
+			);
+		}
+		res.json({ success: true, completed: true });
+	} catch (err) {
+		console.error('POST /api/courses/:id/complete error', err);
+		res.status(500).json({ error: 'Failed to mark as completed' });
+	}
+});
+
+// GET /api/courses/:id/progress — get completion/progress for a course by current user
+app.get('/api/courses/:id/progress', async (req, res) => {
+	const courseId = Number(req.params.id);
+	const userId = req.userId || Number(req.query.userId);
+	if (!Number.isFinite(courseId)) return res.status(400).json({ error: 'Invalid course id' });
+	if (!Number.isFinite(userId)) return res.status(401).json({ error: 'Unauthorized or missing user' });
+	try {
+		const ucRes = await query(
+			`SELECT uniqueid FROM userscourses WHERE userid = $1 AND courseid = $2`,
+			[userId, courseId]
+		);
+		if (ucRes.rowCount === 0) return res.json({ courseId, points: 0, completed: false });
+		const userCourseId = ucRes.rows[0].uniqueid;
+		const cpRes = await query(
+			`SELECT points FROM checkpoints WHERE user_course_id = $1`,
+			[userCourseId]
+		);
+		const points = cpRes.rowCount > 0 ? Number(cpRes.rows[0].points) || 0 : 0;
+		res.json({ courseId, points, completed: points >= 100 });
+	} catch (err) {
+		console.error('GET /api/courses/:id/progress error', err);
+		res.status(500).json({ error: 'Failed to load progress' });
 	}
 });
 
@@ -214,7 +294,7 @@ app.post('/api/courses/:id/checkpoint', async (req, res) => {
 			[userId, courseId]
 		);
 		if (ucRes.rowCount === 0) return res.status(400).json({ error: 'User not enrolled in course' });
-		const userCourseId = ucRes.rows[0].UniqueID;
+		const userCourseId = ucRes.rows[0].uniqueid;
 
 		// Upsert checkpoint: if exists for this user_course_id, update points; else insert
 		const existing = await query(

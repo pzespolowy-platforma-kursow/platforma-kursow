@@ -9,7 +9,22 @@ import coursesService from '../service/courses'
 const coursesTableHeaders = ['Nazwa kursu','Data utworzenia','Kategoria','Liczba uczestników']
 const MyCourses = () =>{
     const user = useSelector(state=>state.user)
+    const [myCourses, setMyCourses] = useState([])
     const navigate = useNavigate()
+    useEffect(() => {
+        async function load() {
+            const local = JSON.parse(window.localStorage.getItem('OpenKnowUser'))
+            const userId = (user?.id) || (local?.id) || 1
+            try {
+                const list = await coursesService.getUserCourses(userId)
+                setMyCourses(Array.isArray(list) ? list : [])
+            } catch (err) {
+                console.error('Nie udało się pobrać kursów użytkownika', err)
+                setMyCourses([])
+            }
+        }
+        load()
+    }, [user])
     const handleCreate = () => {
         // permission check: allow if user has isAuthor or role 'author' or username 'Testowy'
         const local = JSON.parse(window.localStorage.getItem('OpenKnowUser'))
@@ -59,7 +74,7 @@ const MyCourses = () =>{
                 }
                 </tr>
                 {
-                    user.courses.map(course=>
+                    myCourses.map(course=>
                         <tr key={course.id}>
                             <td className="px-2.5 py-2  outline outline-open-know-tertiary">{course.title}</td>
                             <td className="px-2.5 py-2  outline outline-open-know-tertiary">{course.datetime}</td>
@@ -101,25 +116,35 @@ const ActiveCourseBlock = (props) => {
 const ActiveCourses = (props) => {
     const user = useSelector(state=>state.user)
     const [progress, setProgress] = useState([])
+    const [userCourses, setUserCourses] = useState([])
     useEffect(() => {
         async function load() {
-            if (!user) return
-            const p = await getUserProgress(user.id || 1)
-            setProgress(p)
+            const local = JSON.parse(window.localStorage.getItem('OpenKnowUser'))
+            const userId = (user?.id) || (local?.id) || 1
+            if (!userId) return
+            const p = await getUserProgress(userId)
+            setProgress(Array.isArray(p) ? p : [])
+            try {
+                const list = await coursesService.getUserCourses(userId)
+                setUserCourses(Array.isArray(list) ? list : [])
+            } catch (err) {
+                console.error('Nie udało się pobrać kursów użytkownika', err)
+                setUserCourses([])
+            }
         }
         load()
     }, [user])
     const navigate = useNavigate()
     const handleContinue = async () => {
-        const local = JSON.parse(window.localStorage.getItem('OpenKnowUser'))
-        const userId = local?.id || 1
+            const local = JSON.parse(window.localStorage.getItem('OpenKnowUser'))
+            const userId = (user?.id) || (local?.id) || 1
         try {
-            const userCourses = await coursesService.getUserCourses(userId)
-            if (Array.isArray(userCourses) && userCourses.length>0) {
-                const next = userCourses[0]
+            const list = await coursesService.getUserCourses(userId)
+            if (Array.isArray(list) && list.length>0) {
+                const next = list[0]
                 navigate(`/course/${next.id}`)
-            } else if (user && user.courses && user.courses.length>0) {
-                navigate(`/course/${user.courses[0].id}`)
+            } else if (userCourses && userCourses.length>0) {
+                navigate(`/course/${userCourses[0].id}`)
             } else {
                 alert('Brak kursów do kontynuowania')
             }
@@ -131,13 +156,13 @@ const ActiveCourses = (props) => {
 
     return (
         <div className="text-gray-700">
-            <h1 className="text-xl font-medium">Miło Cię widzieć, {user.username}</h1>
+            <h1 className="text-xl font-medium">Miło Cię widzieć, {user?.name || 'Użytkowniku'}</h1>
             <div className="my-4 text-black ">
                 Mogą Cię zainteresować:
             <div className="flex gap-x-2 p-4" >
                 
                 {
-                    user.courses.map(course =>
+                    userCourses.map(course =>
                         <div 
                         key={course.id}
                         className="rounded-full bg-open-know-primary text-white px-4 py-2"
@@ -151,7 +176,7 @@ const ActiveCourses = (props) => {
             </div>
             <div className="grid gap-4 grid-cols-3 items-stretch my-8 max-h-80 overflow-y-auto">
                 {
-                    user.courses.map(course =>{
+                    userCourses.map(course =>{
                         const p = progress.find(x => x.courseId === course.id)
                         return (
                             <ActiveCourseBlock key={course.id} course={course}>

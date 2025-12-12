@@ -1,17 +1,24 @@
-import axios from "axios"
-const PORT='3000'
-const baseUrl=`localhost:${PORT}`
-import {user} from '../data'
-const login = async ({username,password}) => {
-    //docelowo zapytanie do api /login
-    // pobieranie 
-    //const user = await axios.get(`${baseUrl}/login`,{username,password})
-    if(username!==user.username)
-        throw new Error("Nieprawidłowy login")
-    if (password!==user.password)
-        throw new Error("Niepoprawne hasło")
-    console.log(user)
-    return user
-}
+import axios from 'axios';
 
-export default {login}
+const base = import.meta.env.VITE_API_BASE_URL || '/api';
+
+const login = async ({ username, password }) => {
+    try {
+        const payload = { email: username, password };
+        const res = await axios.post(`${base}/login`, payload);
+        const data = res.data;
+        if (!data || !data.token) throw new Error('Brak tokenu w odpowiedzi');
+
+        // Store token and user in localStorage using existing keys
+        window.localStorage.setItem('token', data.token);
+        const user = { id: data.userId, name: data.name, email: data.email, token: data.token };
+        window.localStorage.setItem('OpenKnowUser', JSON.stringify(user));
+
+        return user;
+    } catch (err) {
+        const msg = err?.response?.data?.error || err?.message || 'Błąd logowania';
+        throw new Error(msg);
+    }
+};
+
+export default { login };
