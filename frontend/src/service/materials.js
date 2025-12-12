@@ -17,19 +17,7 @@ export async function getCourseMaterials(courseId) {
   return Array.isArray(res.data) ? res.data : [];
 }
 
-export async function enrollInCourse(courseId, userId) {
-  if (useMock) return { ok: true, enrolled: true };
-  const url = `${base}/courses/${courseId}/enroll`;
-  const res = await axios.post(url, { userId }, { headers: authHeaders() });
-  return res.data;
-}
-
-export async function unenrollFromCourse(courseId, userId) {
-  if (useMock) return { success: true, enrolled: false };
-  const url = `${base}/courses/${courseId}/unenroll`;
-  const res = await axios.post(url, { userId }, { headers: authHeaders() });
-  return res.data;
-}
+  // Enrollment is handled in courses.js: remove duplicates to avoid divergence.
 
 export async function setCheckpoint(courseId, points, userId) {
   if (useMock) return { ok: true, courseId, points };

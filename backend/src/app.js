@@ -114,7 +114,8 @@ app.post('/api/courses', async (req, res) => {
 		// Insert materials with safe defaults
 		for (const m of materials) {
 			const mName = (m?.name || '').toString();
-			const mType = (m?.type || 'text').toString();
+			const mTypeRaw = (m?.type || 'text').toString();
+			const mType = ['text','video','quiz'].includes(mTypeRaw) ? mTypeRaw : 'text';
 			let mContent = m?.content;
 			if (mContent == null || mContent === '') {
 				mContent = '{}';
@@ -125,9 +126,15 @@ app.post('/api/courses', async (req, res) => {
 					mContent = '{}';
 				}
 			}
+			// Validate JSON string; fallback to '{}'
+			try {
+				JSON.parse(mContent);
+			} catch {
+				mContent = '{}';
+			}
 			await query(
 				`INSERT INTO coursematerials (courseid, name, type, content)
-				 VALUES ($1, $2, $3, $4)`,
+				 VALUES ($1, $2, $3, $4::jsonb)`,
 				[courseId, mName, mType, mContent]
 			);
 		}

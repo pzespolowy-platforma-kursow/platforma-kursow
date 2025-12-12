@@ -8,6 +8,7 @@ const Course = ({course}) => {
     const [materials, setMaterials] = useState([]);
     const [enrolled, setEnrolled] = useState(false);
     const [completed, setCompleted] = useState(false);
+    const [toast, setToast] = useState('');
     const [expanded, setExpanded] = useState(null);
     const [courseState, setCourseState] = useState(null);
 
@@ -47,12 +48,12 @@ const Course = ({course}) => {
         if (!enrolled) {
             try {
                 const ok = await coursesService.enroll(courseId);
-                if (ok) { setEnrolled(true); changed = true; }
+                if (ok) { setEnrolled(true); changed = true; setToast('Zapisano do kursu'); }
             } catch (err) { console.error('Enroll failed', err); }
         } else {
             try {
                 const ok = await coursesService.unenroll(courseId);
-                if (ok) { setEnrolled(false); changed = true; }
+                if (ok) { setEnrolled(false); changed = true; setToast('Wypisano z kursu'); }
             } catch (err) { console.error('Unenroll failed', err); }
         }
         // Optionally refresh user courses to reflect changes elsewhere
@@ -85,6 +86,9 @@ const Course = ({course}) => {
     const displayCourse = course || courseState
     if (displayCourse==null && !id) return null;
     return(<>
+    {toast && (
+        <div className="fixed top-4 right-4 bg-black/80 text-white px-3 py-2 rounded" onAnimationEnd={() => setToast('')}>{toast}</div>
+    )}
     {/* blue boxes variant
     <article key={course.id} className="flex max-w-xl flex-col items-start bg-open-know-secondary py-4 px-2 rounded-md justify-between"> */}
     <article key={displayCourse?.id || id} className="flex max-w-xl flex-col items-start justify-between"> 

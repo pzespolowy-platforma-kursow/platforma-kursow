@@ -127,24 +127,6 @@ const ActiveCourses = (props) => {
         load()
     }, [user])
     const navigate = useNavigate()
-    const handleContinue = async () => {
-            const local = JSON.parse(window.localStorage.getItem('OpenKnowUser'))
-            const userId = (user?.id) || (local?.id) || 1
-        try {
-            const list = await coursesService.getUserCourses(userId)
-            if (Array.isArray(list) && list.length>0) {
-                const next = list[0]
-                navigate(`/course/${next.id}`)
-            } else if (userCourses && userCourses.length>0) {
-                navigate(`/course/${userCourses[0].id}`)
-            } else {
-                alert('Brak kursów do kontynuowania')
-            }
-        } catch (err) {
-            console.error('Continue learning failed', err)
-            alert('Nie można załadować kursów użytkownika')
-        }
-    }
 
     return (
         <div className="text-gray-700">
@@ -172,7 +154,7 @@ const ActiveCourses = (props) => {
                         const p = progress.find(x => x.courseId === course.id)
                         return (
                             <ActiveCourseBlock key={course.id} course={course}>
-                                <PrimaryButton onClick={handleContinue}>Kontynuuj naukę</PrimaryButton>
+                                <PrimaryButton onClick={() => navigate(`/course/${course.id}`)}>Kontynuuj naukę</PrimaryButton>
                             </ActiveCourseBlock>
                         )
                     })
