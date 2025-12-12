@@ -26,15 +26,7 @@ const MyCourses = () =>{
         load()
     }, [user])
     const handleCreate = () => {
-        // permission check: allow if user has isAuthor or role 'author' or username 'Testowy'
-        const local = JSON.parse(window.localStorage.getItem('OpenKnowUser'))
-        const allowed = local && (local.isAuthor || local.role === 'author' || local.username === 'Testowy')
-        if (allowed) {
-            navigate('/course-editor')
-        } else {
-            // simple UI error
-            alert('Nie masz uprawnień do tworzenia kursów.')
-        }
+        navigate('/create-course')
     }
     return (
         <div>

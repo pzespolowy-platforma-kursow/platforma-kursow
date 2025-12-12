@@ -53,4 +53,27 @@ const getCourseById = async (id) => {
     return res.data ? mapCourseForUI(res.data) : null;
 };
 
-export default { getAllCourses, getUserCourses, getCourseById };
+const createCourse = async (courseData) => {
+    const url = `${base}/courses`;
+    try {
+        const res = await axios.post(url, courseData, { headers: authHeaders() });
+        return res.data;
+    } catch (err) {
+        console.error('createCourse error', err);
+        throw err.response?.data || { error: 'Failed to create course' };
+    }
+};
+
+const enroll = async (courseId) => {
+    const url = `${base}/courses/${courseId}/enroll`;
+    const res = await axios.post(url, {}, { headers: authHeaders() });
+    return !!res.data?.enrolled;
+};
+
+const unenroll = async (courseId) => {
+    const url = `${base}/courses/${courseId}/enroll`;
+    const res = await axios.delete(url, { headers: authHeaders() });
+    return !!res.data?.enrolled === false;
+};
+
+export default { getAllCourses, getUserCourses, getCourseById, createCourse, enroll, unenroll };

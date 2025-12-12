@@ -1,6 +1,6 @@
 import { useParams } from "react-router-dom";
 import { useEffect, useState } from "react";
-import { getCourseMaterials, enrollInCourse, unenrollFromCourse, setCheckpoint, completeCourse, getCourseProgress, completeMaterial } from "../service/materials";
+import { getCourseMaterials, setCheckpoint, completeCourse, getCourseProgress, completeMaterial } from "../service/materials";
 import coursesService from '../service/courses'
 
 const Course = ({course}) => {
@@ -42,19 +42,23 @@ const Course = ({course}) => {
     const handleEnroll = async (e) => {
         if (e && e.preventDefault) e.preventDefault();
         if (e && e.stopPropagation) e.stopPropagation();
-        const user = JSON.parse(window.localStorage.getItem('OpenKnowUser'));
-        const userId = user?.id || 1;
-        const courseId = displayCourse?.id || Number(id)
-        let res;
+        const courseId = displayCourse?.id || Number(id);
+        let changed = false;
         if (!enrolled) {
-            res = await enrollInCourse(courseId, userId);
-            if (res && res.success) setEnrolled(true);
+            try {
+                const ok = await coursesService.enroll(courseId);
+                if (ok) { setEnrolled(true); changed = true; }
+            } catch (err) { console.error('Enroll failed', err); }
         } else {
-            res = await unenrollFromCourse(courseId, userId);
-            if (res && res.success) setEnrolled(false);
+            try {
+                const ok = await coursesService.unenroll(courseId);
+                if (ok) { setEnrolled(false); changed = true; }
+            } catch (err) { console.error('Unenroll failed', err); }
         }
         // Optionally refresh user courses to reflect changes elsewhere
         try {
+            const local = JSON.parse(window.localStorage.getItem('OpenKnowUser'))
+            const userId = local?.id || 1
             const list = await coursesService.getUserCourses(userId)
             // No global dispatch here; components relying on service will re-fetch on mount
         } catch {}
@@ -99,7 +103,7 @@ const Course = ({course}) => {
                 </div>
                 <div className="group relative grow">
                     <h3 className="mt-3 text-lg/6 font-semibold text-black group-hover:text-open-know-secondary">
-                    <span>{displayCourse?.title}</span>
+                    <a href={`/course/${displayCourse?.id || id}`}>{displayCourse?.title}</a>
                     </h3>
                     <p className="mt-5 line-clamp-3 text-sm/6 text-black">{displayCourse?.description}</p>
                 </div>
@@ -114,8 +118,8 @@ const Course = ({course}) => {
                     </p>
                     <p className="text-gray-400">{displayCourse?.author?.role}</p>
                     </div>
-                                        <button type="button" className={`ml-auto rounded-md px-3 py-1.5 ${enrolled ? 'bg-green-600 text-white' : 'bg-open-know-secondary text-white'}`} onClick={handleEnroll} disabled={enrolled}>
-                                            {enrolled? 'Zapisano' : 'Zapisz się'}
+                                        <button type="button" className={`ml-auto rounded-md px-3 py-1.5 ${enrolled ? 'bg-green-600 text-white' : 'bg-open-know-secondary text-white'}`} onClick={handleEnroll}>
+                                            {enrolled? 'Wypisz się' : 'Zapisz się'}
                                         </button>
             </div>
                         <div className="mt-6">

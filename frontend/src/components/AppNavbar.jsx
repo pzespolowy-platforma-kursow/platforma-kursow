@@ -106,20 +106,16 @@ const AppNavbar = (props) => {
             </div>
             <div className="hidden sm:ml-6 sm:block">
               <div className="flex space-x-4">
-                {
-                  user && userLoggedInNavigation.map(item=>
+                { user && userLoggedInNavigation.map(item => (
                   <a
-                    key={item}
-                    href='/dashboard'
+                    key={item.name}
+                    href={item.href}
                     className={classNames([
-                     'text-white hover:bg-white/5 hover:text-white rounded-md px-3 py-2 text-sm font-medium'
+                      'text-white hover:bg-white/5 hover:text-white rounded-md px-3 py-2 text-sm font-medium'
                     ])}
-                    onClick={()=>{
-                      
-                      setSelectedNavElem(item)}}
+                    onClick={() => setSelectedNavElem(item)}
                   >{item.name}</a>
-                  )
-                }
+                )) }
                 {navigation.map((item) => (
                   <a
                     key={item.name}

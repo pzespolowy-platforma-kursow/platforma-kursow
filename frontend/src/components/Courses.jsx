@@ -2,10 +2,12 @@ import { useSelector } from "react-redux"
 import Course from "./Course"
 import { Link } from 'react-router-dom'
 import { useState } from "react"
+import { useNavigate } from 'react-router-dom'
 
 const Courses = () => {
   const courses = useSelector(state=>state.courses)
   const [filter,setFilter] =useState('')
+  const navigate = useNavigate()
   return (
     <div className="py-24 sm:py-16">
       <div className="mx-auto max-w-7xl px-6 lg:px-8">
@@ -26,6 +28,11 @@ const Courses = () => {
                 value={filter}
                 onChange={(e)=>setFilter(e.target.value)}
                 />
+                <button
+                  type="button"
+                  className="ml-3 bg-open-know-primary text-white rounded-md px-3 py-1.5"
+                  onClick={() => navigate('/create-course')}
+                >Utwórz kurs</button>
                 
             </div>
           </div>
@@ -34,20 +41,9 @@ const Courses = () => {
         </div>
         <div className="mx-auto mt-10 grid max-w-2xl grid-cols-1 gap-x-8 gap-y-16 border-t border-gray-700 pt-10 sm:mt-16 sm:pt-16 lg:mx-0 lg:max-w-none lg:grid-cols-3">
           {courses.filter(course=>course.title.startsWith(filter)).map((course) => (
-            <Link
-              key={course.id}
-              to={`/course/${course.id}`}
-              onClick={(e) => {
-                // Prevent navigation when inner buttons are clicked
-                const isButton = e.target.closest && e.target.closest('button');
-                if (isButton) {
-                  e.preventDefault();
-                  e.stopPropagation();
-                }
-              }}
-            >
+            <div key={course.id}>
               <Course course={course}/>
-            </Link>
+            </div>
           ))}
         </div>
       </div>

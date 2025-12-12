@@ -86,6 +86,64 @@ app.get('/api/courses', async (req, res) => {
 	}
 });
 
+// POST /api/courses — create a new course with materials
+app.post('/api/courses', async (req, res) => {
+	try {
+		const userId = req.userId;
+		if (!Number.isFinite(userId)) return res.status(401).json({ error: 'Unauthorized' });
+
+		const body = req.body || {};
+		const title = (body.title || body.name || '').toString().trim();
+		const access = (body.access || 'public').toString().trim();
+		const materials = Array.isArray(body.materials) ? body.materials : [];
+
+		if (!title) return res.status(400).json({ error: 'Title is required' });
+
+		// Insert course
+		const courseRes = await query(
+			`INSERT INTO courses (name, author, access)
+			 VALUES ($1, $2, $3)
+			 RETURNING id`,
+			[title, userId, access]
+		);
+		const courseId = courseRes.rows[0].id;
+
+		// Insert materials with safe defaults
+		for (const m of materials) {
+			const mName = (m?.name || '').toString();
+			const mType = (m?.type || 'text').toString();
+			let mContent = m?.content;
+			if (mContent == null || mContent === '') {
+				mContent = '{}';
+			} else if (typeof mContent !== 'string') {
+				try {
+					mContent = JSON.stringify(mContent);
+				} catch {
+					mContent = '{}';
+				}
+			}
+			await query(
+				`INSERT INTO coursematerials (courseid, name, type, content)
+				 VALUES ($1, $2, $3, $4)`,
+				[courseId, mName, mType, mContent]
+			);
+		}
+
+		// Auto-enroll author so it appears in user's courses
+		await query(
+			`INSERT INTO userscourses (userid, courseid)
+			 VALUES ($1, $2)
+			 ON CONFLICT (userid, courseid) DO NOTHING`,
+			[userId, courseId]
+		);
+
+		res.status(201).json({ success: true, courseId });
+	} catch (err) {
+		console.error('POST /api/courses error', err);
+		res.status(500).json({ error: 'Failed to create course' });
+	}
+});
+
 // GET /api/courses/:id — single course with materials
 app.get('/api/courses/:id', async (req, res) => {
 	const id = Number(req.params.id);
@@ -266,7 +324,7 @@ app.post('/api/courses/:id/enroll', async (req, res) => {
 			 ON CONFLICT (userid, courseid) DO NOTHING`,
 			[userId, courseId]
 		);
-		res.status(200).json({ success: true, enrolled: true, courseId });
+		res.status(200).json({ enrolled: true });
 	} catch (err) {
 		console.error('POST /api/courses/:id/enroll error', err);
 		res.status(500).json({ error: 'Failed to enroll' });
@@ -274,9 +332,10 @@ app.post('/api/courses/:id/enroll', async (req, res) => {
 });
 
 // POST /api/courses/:id/unenroll — remove enrollment
-app.post('/api/courses/:id/unenroll', async (req, res) => {
+// DELETE /api/courses/:id/enroll — unenroll current user
+app.delete('/api/courses/:id/enroll', async (req, res) => {
 	const courseId = Number(req.params.id);
-	const userId = req.userId || Number(req.body.userId);
+	const userId = req.userId || Number(req.body?.userId);
 	if (!Number.isFinite(courseId)) return res.status(400).json({ error: 'Invalid course id' });
 	if (!Number.isFinite(userId)) return res.status(401).json({ error: 'Unauthorized or missing user' });
 	try {
@@ -284,9 +343,9 @@ app.post('/api/courses/:id/unenroll', async (req, res) => {
 			`DELETE FROM userscourses WHERE userid = $1 AND courseid = $2`,
 			[userId, courseId]
 		);
-		res.status(200).json({ success: true, enrolled: false, courseId });
+		res.status(200).json({ enrolled: false });
 	} catch (err) {
-		console.error('POST /api/courses/:id/unenroll error', err);
+		console.error('DELETE /api/courses/:id/enroll error', err);
 		res.status(500).json({ error: 'Failed to unenroll' });
 	}
 });
