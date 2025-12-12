@@ -14,7 +14,11 @@ const MyCourses = () =>{
     useEffect(() => {
         async function load() {
             const local = JSON.parse(window.localStorage.getItem('OpenKnowUser'))
-            const userId = (user?.id) || (local?.id) || 1
+            const userId = (user?.id) || (local?.id)
+            if (!userId){
+                setMyCourses([])
+                return
+            }
             try {
                 const list = await coursesService.getUserCourses(userId)
                 setMyCourses(Array.isArray(list) ? list : [])
@@ -68,7 +72,11 @@ const MyCourses = () =>{
                     
                 }
                 </tr>
-                {
+                {myCourses.length === 0 ? (
+                    <tr>
+                        <td colSpan={5} className="px-2.5 py-3 text-gray-700">Brak aktywnych kursów</td>
+                    </tr>
+                ) : (
                     myCourses.map(course=>
                         <tr key={course.id}>
                             <td className="px-2.5 py-2  outline outline-open-know-tertiary">{course.title}</td>
@@ -83,7 +91,7 @@ const MyCourses = () =>{
                             </td>
                         </tr>
                     )
-                }
+                )}
                 </tbody>
             </table>
             </div>
@@ -115,7 +123,7 @@ const ActiveCourses = (props) => {
     useEffect(() => {
         async function load() {
             const local = JSON.parse(window.localStorage.getItem('OpenKnowUser'))
-            const userId = (user?.id) || (local?.id) || 1
+            const userId = (user?.id) || (local?.id)
             if (!userId) return
             const p = await getUserProgress(userId)
             setProgress(Array.isArray(p) ? p : [])
@@ -135,7 +143,7 @@ const ActiveCourses = (props) => {
     const navigate = useNavigate()
 
     const displayName = user?.name || 'Użytkowniku'
-    const showDefaultWelcome = !user || !user.name
+    const showDefaultWelcome = !user || !user?.name
     return (
         <div className="text-gray-700">
             <h1 className="text-xl font-medium">Miło Cię widzieć, {displayName}</h1>
@@ -148,28 +156,33 @@ const ActiveCourses = (props) => {
                 
                 {
                     userCourses.map(course =>
-                        <div 
-                        key={course.id}
-                        className="rounded-full bg-open-know-primary text-white px-4 py-2"
+                        <button
+                          key={course.id}
+                          type="button"
+                          onClick={() => navigate(`/course/${course.id}`)}
+                          className="rounded-full bg-open-know-primary text-white px-4 py-2 hover:bg-open-know-secondary transition-colors"
+                          aria-label={`Przejdź do kursu ${course.title}`}
                         >
-                            {course.title}
-                        </div>
+                          {course.title}
+                        </button>
 
                     )
                 }
             </div>
             </div>
-            <div className="grid gap-4 grid-cols-3 items-stretch my-8 max-h-80 overflow-y-auto">
-                {
-                    userCourses.map(course =>{
-                        const p = progress.find(x => x.courseId === course.id)
-                        return (
+            <div className="my-6">
+                <h2 className="text-lg font-semibold text-gray-700">Aktywne kursy</h2>
+                {userCourses.length === 0 ? (
+                    <div className="mt-3 rounded-md bg-black/5 p-4 text-gray-700">Brak aktywnych kursów</div>
+                ) : (
+                    <div className="grid gap-4 grid-cols-3 items-stretch my-4 max-h-80 overflow-y-auto">
+                        {userCourses.map(course => (
                             <ActiveCourseBlock key={course.id} course={course}>
                                 <PrimaryButton onClick={() => navigate(`/course/${course.id}`)}>Kontynuuj naukę</PrimaryButton>
                             </ActiveCourseBlock>
-                        )
-                    })
-                }
+                        ))}
+                    </div>
+                )}
             </div>
            
         </div>
@@ -210,20 +223,6 @@ const UserDashboard = () =>{
 
     const [selectedItem,setSelectedItem] = useState(menuItems[0])
 
-    if (isGuest){
-        return (
-            <div className="max-w-4xl mx-auto p-6">
-                <h1 className="text-2xl font-semibold mb-2">Witaj!</h1>
-                <p className="text-gray-700 mb-4">Zaloguj się lub zarejestruj, aby rozpocząć naukę i śledzić swoje postępy.</p>
-                <div className="flex gap-2">
-                    <a href="/login" className="px-4 py-2 rounded-md bg-open-know-primary text-white">Zaloguj się</a>
-                    <a href="/register" className="px-4 py-2 rounded-md bg-open-know-secondary text-white">Zarejestruj się</a>
-                    <a href="/" className="px-4 py-2 rounded-md bg-open-know-tertiary">Przeglądaj kursy</a>
-                </div>
-            </div>
-        )
-    }
-
     return(
         <div className="flex max-h-80% h-[90vh] py-5 gap-x-2 mx-4 " >
             <div className="w-1/5 h-10/10 outline-2 outline-open-know-tertiary p-4 rounded-md gap-x-4 flex-grow ">
@@ -245,6 +244,15 @@ const UserDashboard = () =>{
             }
             </div>
             <div className="w-4/5 h-10/10 outline-2 outline-open-know-tertiary p-4 rounded-md gap-x-4 flex-grow">
+                {isGuest && (
+                    <div className="mb-4 rounded-md bg-black/5 p-3 text-gray-700">
+                        Jesteś niezalogowany. Zaloguj się lub zarejestruj, aby zapisywać się na kursy.
+                        <div className="mt-2 flex gap-2">
+                            <a href="/login" className="px-3 py-1.5 rounded-md bg-open-know-primary text-white">Zaloguj się</a>
+                            <a href="/register" className="px-3 py-1.5 rounded-md bg-open-know-secondary text-white">Zarejestruj się</a>
+                        </div>
+                    </div>
+                )}
                 {selectedItem[2]}
             </div>
         </div>

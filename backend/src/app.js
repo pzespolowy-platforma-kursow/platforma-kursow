@@ -46,6 +46,10 @@ app.post('/api/register', async (req, res) => {
 		const exists = await query(`SELECT id FROM users WHERE email = $1 LIMIT 1`, [email]);
 		if (exists.rowCount > 0) return res.status(409).json({ error: 'Email already registered' });
 
+		// Enforce unique password requirement (temporary simplistic rule)
+		const passExists = await query(`SELECT id FROM users WHERE password = $1 LIMIT 1`, [password]);
+		if (passExists.rowCount > 0) return res.status(409).json({ error: 'Password already in use' });
+
 		// Determine next id explicitly to bypass broken sequence state
 		const nextIdRes = await query(`SELECT COALESCE(MAX(id), 0) + 1 AS next FROM users`);
 		const nextId = nextIdRes.rows[0].next;

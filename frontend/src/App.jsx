@@ -75,7 +75,7 @@ const App = () =>{
           <Route path='/course/:id/confirm-enroll' element={<ConfirmEnroll />} />
           <Route path='/course/:id/confirm-unenroll' element={<ConfirmUnenroll />} />
           <Route path='/create-course' element={user ? <CreateCourse /> : <Navigate replace to='/login' />} />
-          <Route path='/dashboard' element={user && <UserDashboard/>} />
+          <Route path='/dashboard' element={<UserDashboard/>} />
           <Route path='/logout' 
             element={<Navigate replace to='/' />}
           />

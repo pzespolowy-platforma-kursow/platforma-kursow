@@ -76,6 +76,9 @@ CREATE INDEX IF NOT EXISTS idx_courses_author ON Courses(Author);
 -- Indeks dla wyświetlenia wszystkich materiałów danego kursu
 CREATE INDEX IF NOT EXISTS idx_coursematerials_CourseID ON CourseMaterials(CourseID);
 
+-- Wymuszenie unikalności hasła użytkownika (zgodnie z wymaganiem)
+CREATE UNIQUE INDEX IF NOT EXISTS idx_users_password_unique ON Users(password);
+
 -- Track per-material completion per user
 CREATE TABLE IF NOT EXISTS MaterialProgress (
     id SERIAL PRIMARY KEY,

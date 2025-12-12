@@ -17,22 +17,26 @@ const Course = ({course}) => {
             if (!id && !course) return;
             const courseId = course?.id || Number(id);
             try {
-                // Fetch course details when not provided
-                if (!course) {
-                    const c = await coursesService.getCourseById(courseId);
-                    if (c) setCourseState(c);
+                // Always fetch course details to get materials with completion flags
+                const c = course || await coursesService.getCourseById(courseId);
+                if (c) {
+                    setCourseState(c);
+                    if (Array.isArray(c.materials)) setMaterials(c.materials);
                 }
-                const mats = await getCourseMaterials(courseId);
-                setMaterials(mats);
                 const local = JSON.parse(window.localStorage.getItem('OpenKnowUser'))
-                const userId = local?.id || 1
-                // enrollment check
-                const userCourses = await coursesService.getUserCourses(userId)
-                const isEnrolled = Array.isArray(userCourses) && userCourses.some(c => c.id === courseId)
-                setEnrolled(isEnrolled)
-                // progress check
-                const progress = await getCourseProgress(courseId, userId)
-                setCompleted(!!progress?.completed)
+                const userId = local?.id
+                // enrollment check only when logged in
+                if (userId) {
+                    const userCourses = await coursesService.getUserCourses(userId)
+                    const isEnrolled = Array.isArray(userCourses) && userCourses.some(cu => cu.id === courseId)
+                    setEnrolled(isEnrolled)
+                    // progress check
+                    const progress = await getCourseProgress(courseId, userId)
+                    setCompleted(!!progress?.completed)
+                } else {
+                    setEnrolled(false)
+                    setCompleted(false)
+                }
             } catch (err) {
                 console.error('Failed to load course or materials', err);
             }
