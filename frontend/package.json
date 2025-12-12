@@ -7,7 +7,8 @@
     "dev": "vite --host 0.0.0.0",
     "build": "vite build",
     "lint": "eslint .",
-    "preview": "vite preview --host 0.0.0.0"
+    "preview": "vite preview --host 0.0.0.0",
+    "test:cucumber": "cucumber-js --require tests/steps/**/*.js tests/scenarios/**/*.feature"
   },
   "dependencies": {
     "@headlessui/react": "^2.2.9",
@@ -18,6 +19,7 @@
     "axios": "^1.13.2",
     "clsx": "^2.1.1",
     "motion": "^12.23.24",
+    "node-fetch": "^3.3.2",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
     "react-redux": "^9.2.0",
@@ -25,6 +27,7 @@
     "tailwindcss": "^4.1.17"
   },
   "devDependencies": {
+    "@cucumber/cucumber": "^12.3.0",
     "@eslint/js": "^9.39.1",
     "@types/react": "^19.2.2",
     "@types/react-dom": "^19.2.2",
@@ -35,4 +38,7 @@
     "globals": "^16.5.0",
     "vite": "^7.2.2"
   }
+  
 }
+
+

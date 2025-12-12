@@ -1,0 +1,6 @@
+{
+  "devDependencies": {
+    "@cucumber/cucumber": "^12.3.0",
+    "node-fetch": "^3.3.2"
+  }
+}

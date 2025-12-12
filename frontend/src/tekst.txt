@@ -1,0 +1,222 @@
+Poniżej masz kompletny, kopiowalny zestaw plików i poleceń — wszystko w jednej wiadomości. Skopiuj/umiestnij pliki i komendy w swoim repo. Pod każdym fragmentem krótkie wyjaśnienie „dlaczego TY to musisz zrobić".
+
+UWAGA: to rozwiązanie używa WYŁĄCZNIE Cucumber.js + fetch (HTTP) — nie używa żadnego narzędzia do automatyzacji przeglądarki. Musisz dopasować endpointy i pola odpowiedzi do swojego backendu.
+
+----- START: kopiowalny blok -----
+
+1) Instalacja (wykonaj w katalogu, w którym chcesz uruchamiać Cucumber; jeśli instalowałeś już, możesz pominąć)
+```powershell
+npm install -D @cucumber/cucumber
+# Jeśli twoje Node < 18, zainstaluj fetch:
+npm install node-fetch
+```
+Dlaczego: instalujesz runner Cucumber; `node-fetch` zapewnia `fetch` w starszych Node.
+
+2) Dodaj do `package.json` (sekcja `scripts`) skrypt uruchamiający Cucumber:
+```json
+"scripts": {
+  "test:cucumber": "cucumber-js --require tests/steps/**/*.js tests/scenarios/**/*.feature"
+}
+```
+Dlaczego: ułatwia uruchamianie testów jednym poleceniem.
+
+3) Plik kroków: `tests/steps/aktywne_kursy.steps.js` (utwórz plik i wklej dokładnie poniżej)
+```js
+// tests/steps/aktywne_kursy.steps.js
+import { Given, When, Then, Before, After } from '@cucumber/cucumber';
+import assert from 'assert';
+
+let fetchFn;
+
+/**
+ * getFetch() - ładuje globalny fetch albo importuje node-fetch (jeśli potrzeba).
+ * Dlaczego: nie zakładamy Node>=18; jeśli masz starszą wersję, node-fetch umożliwia HTTP calls.
+ */
+async function getFetch() {
+  if (fetchFn) return fetchFn;
+  if (typeof global.fetch === 'function') {
+    fetchFn = global.fetch;
+    return fetchFn;
+  }
+  try {
+    const mod = await import('node-fetch');
+    fetchFn = mod.default;
+    return fetchFn;
+  } catch (err) {
+    throw new Error('fetch not available. Install node-fetch or use Node 18+: npm install node-fetch');
+  }
+}
+
+/**
+ * Konfiguracja:
+ * - API_BASE: endpoint backendu; ustaw jako env var `API_BASE` lub dopasuj poniżej.
+ * - Dostosuj ścieżki endpointów i pola odpowiedzi do rzeczywistego backendu.
+ */
+const API_BASE = process.env.API_BASE || 'http://localhost:3001';
+
+const ctx = {}; // kontekst między krokami (user, token, course ids, response)
+
+Before(function () {
+  // Before hook jest tu dostępny, ale nie musisz nic robić przed każdym scenariuszem.
+});
+
+After(async function () {
+  // Cleanup: usuń testowe rekordy jeśli masz endpointy testowe.
+  // Dlaczego: izolacja testów — zapobiega zaśmieceniu DB i flakiness.
+  try {
+    const fetch = await getFetch();
+    if (ctx.createdCourseIds && ctx.createdCourseIds.length) {
+      for (const id of ctx.createdCourseIds) {
+        // Dopasuj endpoint do usuwania kursu w backendzie.
+        await fetch(`${API_BASE}/test/course/${id}`, {
+          method: 'DELETE',
+          headers: { 'Content-Type': 'application/json' }
+        });
+      }
+    }
+    if (ctx.createdUserId) {
+      await fetch(`${API_BASE}/test/user/${ctx.createdUserId}`, {
+        method: 'DELETE',
+        headers: { 'Content-Type': 'application/json' }
+      });
+    }
+  } catch (e) {
+    // Nie przerywaj testów jeśli cleanup się nie powiedzie; jedynie loguj.
+    // Możesz tu dopasować zachowanie wg swoich potrzeb.
+    // console.warn('Cleanup error:', e);
+  }
+});
+
+Given('użytkownik jest zalogowany i posiada aktywne kursy.', async function () {
+  const fetch = await getFetch();
+
+  // 1) Utwórz użytkownika testowego (dostosuj payload/endpoint)
+  // Dlaczego: przygotowujemy deterministyczny stan testowy.
+  let res = await fetch(`${API_BASE}/test/create-user`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ username: 'cuke_user', password: 'cuke_pwd' })
+  });
+  if (!res.ok) throw new Error(`create-user failed: ${res.status} ${await res.text()}`);
+  const user = await res.json();
+  ctx.createdUserId = user.id || user.userId || user._id || user.id; // zachowaj id do cleanupu
+  ctx.user = user;
+
+  // 2) Utwórz 2 aktywne kursy dla tego użytkownika (dostosuj pola i endpoint)
+  // Dlaczego: potrzebujemy kursów, które frontend/API uzna za "aktywne".
+  ctx.createdCourseIds = [];
+  const coursePayloads = [
+    { userId: ctx.createdUserId, title: 'Kurs A', completedPercent: 20, points: 10, status: 'active' },
+    { userId: ctx.createdUserId, title: 'Kurs B', completedPercent: 50, points: 25, status: 'active' }
+  ];
+  for (const p of coursePayloads) {
+    res = await fetch(`${API_BASE}/test/create-course`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(p)
+    });
+    if (!res.ok) throw new Error(`create-course failed: ${res.status} ${await res.text()}`);
+    const course = await res.json();
+    // Zakładamy, że backend zwraca obiekt z id kursu.
+    const cid = course.id || course.courseId || course._id;
+    if (cid) ctx.createdCourseIds.push(cid);
+  }
+
+  // 3) Zaloguj się aby otrzymać token/autoryzację (dostosuj endpoint)
+  // Dlaczego: uwierzytelnienie jest potrzebne do fetchowania prywatnych danych użytkownika.
+  res = await fetch(`${API_BASE}/auth/login`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ username: 'cuke_user', password: 'cuke_pwd' })
+  });
+  if (!res.ok) throw new Error(`login failed: ${res.status} ${await res.text()}`);
+  const login = await res.json();
+  // Dopasuj pole tokenu: może to być `token`, `accessToken`, `jwt` itp.
+  ctx.token = login.token || login.accessToken || login.jwt;
+  if (!ctx.token) throw new Error('Brak tokenu w odpowiedzi logowania. Dostosuj pole zwracane przez backend.');
+});
+
+When('użytkownik przechodzi do zakładki "Aktywne kursy" na dashboardzie', async function () {
+  const fetch = await getFetch();
+
+  // W tej wersji (bez UI) symulujemy "przejście do zakładki" przez pobranie endpointu,
+  // którego frontend użyje do wyświetlenia aktywnych kursów.
+  // Dostosuj endpoint do realnego backendu (np. GET /users/:id/courses?status=active).
+  const url = `${API_BASE}/users/${ctx.createdUserId}/active-courses`; // <- dopasuj
+  const res = await fetch(url, {
+    method: 'GET',
+    headers: { 'Authorization': `Bearer ${ctx.token}`, 'Content-Type': 'application/json' }
+  });
+  if (!res.ok) throw new Error(`fetch active-courses failed: ${res.status} ${await res.text()}`);
+  ctx.activeCourses = await res.json();
+  // ctx.activeCourses powinno być tablicą obiektów kursów.
+});
+
+Then('powinien zobaczyć listę swoich aktywnych kursów', function () {
+  // Sprawdzamy strukturę otrzymanej odpowiedzi.
+  assert(Array.isArray(ctx.activeCourses), 'Oczekiwano tablicy kursów');
+  assert(ctx.activeCourses.length > 0, 'Oczekiwano co najmniej jednego aktywnego kursu');
+});
+
+Then('Każdy kurs powinien zawierać tytuł, ukończony %, oraz liczbę punktów.', function () {
+  for (const c of ctx.activeCourses) {
+    // Dostosuj pola do tego co zwraca backend: poniżej przykładowo `title`, `completedPercent`, `points`.
+    assert(typeof c.title === 'string' && c.title.trim().length > 0, 'Każdy kurs musi mieć tytuł');
+    // completedPercent: może być number lub string z procentem; obsługujemy obie opcje
+    if (typeof c.completedPercent === 'number') {
+      assert(c.completedPercent >= 0 && c.completedPercent <= 100, 'completedPercent musi być 0-100');
+    } else if (typeof c.completedPercent === 'string') {
+      assert(/\d+%/.test(c.completedPercent), 'completedPercent string musi zawierać % (np. "50%")');
+    } else {
+      throw new Error('completedPercent powinien być number lub string z %');
+    }
+    assert(Number.isInteger(c.points) || (typeof c.points === 'number' && Number.isFinite(c.points)), 'points musi być liczbą');
+    assert(Number(c.points) >= 0, 'points musi być >= 0');
+  }
+});
+```
+
+Dlaczego TY MUSISZ DOPASOWAĆ ten plik:
+- Endpointy `/test/create-user`, `/test/create-course`, `/auth/login`, `/users/:id/active-courses` są przykładowe — Twoje API może mieć inne ścieżki i pola odpowiedzi. Musisz podmienić adresy i nazwy pól na te, które są w Twoim backendzie.
+- `ctx` służy do przechowywania danych między krokami (nie używamy globalnych zmiennych poza tym kontekstem).
+
+4) Przykładowy `tests/scenarios/aktywne_kursy.feature` (powinien już u Ciebie być, ale dla kompletności)
+```gherkin
+Feature: Zakładka "Aktywne kursy" na dashboardzie
+  Scenario: Wyświetlanie aktywnych kursów
+    Given użytkownik jest zalogowany i posiada aktywne kursy.
+    When użytkownik przechodzi do zakładki "Aktywne kursy" na dashboardzie
+    Then powinien zobaczyć listę swoich aktywnych kursów
+    And Każdy kurs powinien zawierać tytuł, ukończony %, oraz liczbę punktów.
+```
+
+5) Uruchamianie testów
+- W konsoli (katalog z `package.json` w którym dodałeś skrypt):
+```powershell
+# jeśli używasz domyślnego API_BASE
+npm run test:cucumber
+
+# lub z podanym backendem
+$env:API_BASE="http://localhost:3001"; npm run test:cucumber
+```
+Dlaczego: ustawienie `API_BASE` jest przydatne do wskazania środowiska (lokalny backend, dev, CI).
+
+6) Debug i typowe problemy (co TY masz zrobić jeśli coś nie działa)
+- Błąd `fetch not available`: zainstaluj `node-fetch` i spróbuj ponownie.
+- Błąd połączenia do backendu: upewnij się, że backend jest uruchomiony i właściwy port/host (dostosuj `API_BASE`).
+- Nieprawidłowe pole w asercji: sprawdź JSON, które backend zwraca (np. `console.log(ctx.activeCourses)` w kroku When tymczasowo).
+- Jeśli endpointy testowe `/test/*` nie istnieją: porozmawiaj z backend devem albo użyj mechanizmu bezpośredniego seedowania bazy (musisz wtedy sam przygotować hedera / skrypt seed).
+
+----- END: kopiowalny blok -----
+
+Krótkie przypomnienie kroków które TOBIE pozostają:
+- Utwórz `tests/steps/aktywne_kursy.steps.js` i wklej powyższy kod.
+- Dostosuj `API_BASE` i endpointy/pola (to musisz zrobić, bo tylko Ty znasz realne URL/e i struktury odpowiedzi).
+- Dodaj skrypt `test:cucumber` do `package.json`.
+- Uruchom test `npm run test:cucumber` i debuguj według wskazówek.
+
+Chcesz, żebym teraz:
+- 1) wygenerował dokładny patch (apply_patch) tworzący plik `tests/steps/aktywne_kursy.steps.js` w repo — mogę to zrobić za Ciebie, albo
+- 2) pozostawić to Tobie, bo prosiłeś wcześniej, żeby niczego nie zmieniać samemu?
+
+Wybierz 1 (utworzę plik automatycznie) albo 2 (Ty wkleisz ręcznie).

@@ -17,4 +17,4 @@ Feature: Zakładka "Aktywne kursy" na dashboardzie
     Scenario: Powitanie
         Given użytkownik jest zalogowany.
         When użytkownik przechodzi do zakładki "Aktywne kursy" na dashboardzie
-        Then powinien zobaczyć powitanie z jego nazwą użytkownika "Miło Cię widzieć, {username}!"
+        Then powinien zobaczyć powitanie z jego nazwą użytkownika

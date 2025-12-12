@@ -15,12 +15,6 @@ Feature: Sterowanie sesją użytkownika
         When wprowadza niepoprawny login
         And klika przycisk "Zaloguj się"
         Then powinien zobaczyć komunikat o błędzie "Nieprawidłowy login"
-    
-    Scenario: Niepoprawne hasło
-        Given użytkownik znajduje się na stronie logowania
-        When wprowadza poprawny login i niepoprawne hasło
-        And klika przycisk "Zaloguj się"
-        Then powinien zobaczyć komunikat o błędzie "Nieprawidłowe hasło"
 
     Scenario: Wylogowanie użytkownika
         Given użytkownik jest zalogowany

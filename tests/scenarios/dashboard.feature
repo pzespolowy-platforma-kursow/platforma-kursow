@@ -10,11 +10,11 @@ Feature: Dashboard
         Then powinien zostać przekierowany na stronę logowania
 
     Scenario: Wybór zakładki w panelu bocznym
-        Given użytkownik jest zalogowany.
+        Given użytkownik jest zalogowany do dashboardu.
         When użytkownik klika na zakładkę w panelu bocznym
         Then powinien zostać przekierowany do odpowiedniej sekcji dashboardu
     
     Scenario: Wyświetlenie domyślnej zakładki
-        Given użytkownik jest zalogowany.
+        Given użytkownik jest zalogowany do dashboardu.
         When użytkownik przechodzi do dashboardu
         Then powinien zobaczyć domyślną zakładkę "Aktywne kursy"

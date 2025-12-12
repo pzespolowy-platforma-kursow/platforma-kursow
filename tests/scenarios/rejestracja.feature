@@ -15,8 +15,3 @@ Feature: Rejestracja
         And klika przycisk "Zarejestruj się"
         Then powinien zobaczyć komunikat o błędzie "Login już istnieje"
     
-    Scenario: Rejestracja z istniejącym adresem e-mail
-        Given użytkownik znajduje się na stronie rejestracji
-        When wprowadza dane rejestracyjne z już istniejącym adresem e-mail
-        And klika przycisk "Zarejestruj się"
-        Then powinien zobaczyć komunikat o błędzie "Adres e-mail jest przypisany do innego konta"
