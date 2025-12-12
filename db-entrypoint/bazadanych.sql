@@ -75,3 +75,17 @@ CREATE INDEX IF NOT EXISTS idx_userscourses_CourseID ON UsersCourses(CourseID);
 CREATE INDEX IF NOT EXISTS idx_courses_author ON Courses(Author);
 -- Indeks dla wyświetlenia wszystkich materiałów danego kursu
 CREATE INDEX IF NOT EXISTS idx_coursematerials_CourseID ON CourseMaterials(CourseID);
+
+-- Track per-material completion per user
+CREATE TABLE IF NOT EXISTS MaterialProgress (
+    id SERIAL PRIMARY KEY,
+    userId INT NOT NULL,
+    courseId INT NOT NULL,
+    materialId INT NOT NULL,
+    completed BOOLEAN NOT NULL DEFAULT FALSE,
+    completed_at TIMESTAMP,
+    FOREIGN KEY (userId) REFERENCES Users(id) ON DELETE CASCADE,
+    FOREIGN KEY (courseId) REFERENCES Courses(id) ON DELETE CASCADE,
+    FOREIGN KEY (materialId) REFERENCES CourseMaterials(UniqueID) ON DELETE CASCADE,
+    CONSTRAINT unique_user_material UNIQUE (userId, materialId)
+);

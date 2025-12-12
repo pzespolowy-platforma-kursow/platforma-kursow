@@ -1,6 +1,6 @@
 import { useParams } from "react-router-dom";
 import { useEffect, useState } from "react";
-import { getCourseMaterials, enrollInCourse, unenrollFromCourse, setCheckpoint, completeCourse, getCourseProgress } from "../service/materials";
+import { getCourseMaterials, enrollInCourse, unenrollFromCourse, setCheckpoint, completeCourse, getCourseProgress, completeMaterial } from "../service/materials";
 import coursesService from '../service/courses'
 
 const Course = ({course}) => {
@@ -126,7 +126,21 @@ const Course = ({course}) => {
                                         <div className="flex items-center gap-2">
                                             <span className="px-2 py-1 bg-open-know-tertiary rounded-md">{m.type}</span>
                                             <button type="button" className="underline" onClick={(e) => { e.preventDefault(); e.stopPropagation(); setExpanded(expanded === m.id ? null : m.id); }}>{m.name}</button>
-                                            <button type="button" className={`ml-auto rounded-md px-2 py-1 ${completed ? 'bg-green-600 text-white' : 'bg-open-know-secondary text-white'}`} onClick={handleComplete}>Oznacz ukończone</button>
+                                                                                        <button
+                                                                                            type="button"
+                                                                                            className={`ml-auto rounded-md px-2 py-1 ${m.completed ? 'bg-green-600 text-white' : 'bg-open-know-secondary text-white'}`}
+                                                                                            onClick={async (e) => {
+                                                                                                e.preventDefault();
+                                                                                                e.stopPropagation();
+                                                                                                const local = JSON.parse(window.localStorage.getItem('OpenKnowUser'))
+                                                                                                const userId = local?.id || 1
+                                                                                                const res = await completeMaterial(displayCourse?.id || Number(id), m.id, userId)
+                                                                                                if (res && typeof res.progressPercent === 'number') {
+                                                                                                    setMaterials(prev => prev.map(x => x.id === m.id ? { ...x, completed: true } : x))
+                                                                                                    setCompleted(res.progressPercent >= 100)
+                                                                                                }
+                                                                                            }}
+                                                                                        >Oznacz ukończone</button>
                                         </div>
                                         {expanded === m.id && (
                                             <pre className="bg-black/5 p-3 rounded-md mt-2 overflow-x-auto text-sm">{typeof m.content === 'object' ? JSON.stringify(m.content, null, 2) : String(m.content)}</pre>

@@ -52,6 +52,13 @@ export async function getCourseProgress(courseId, userId) {
   return res.data;
 }
 
+export async function completeMaterial(courseId, materialId, userId) {
+  if (useMock) return { userId, courseId, materialsTotal: 0, materialsCompleted: 0, progressPercent: 0 };
+  const url = `${base}/courses/${courseId}/materials/${materialId}/complete`;
+  const res = await axios.post(url, { userId }, { headers: authHeaders() });
+  return res.data;
+}
+
 export async function getUserProgress(userId) {
   if (useMock) return [];
   const url = `${base}/users/${userId}/progress`;

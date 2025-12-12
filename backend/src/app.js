@@ -103,11 +103,13 @@ app.get('/api/courses/:id', async (req, res) => {
 		const course = courseRes.rows[0];
 
 		const materialsRes = await query(
-			`SELECT uniqueid AS id, courseid AS course_id, content AS content, type AS type, name AS name
-			 FROM coursematerials
-			 WHERE courseid = $1
-			 ORDER BY uniqueid`,
-			[id]
+			`SELECT cm.uniqueid AS id, cm.courseid AS course_id, cm.content AS content, cm.type AS type, cm.name AS name,
+					COALESCE(mp.completed, FALSE) AS completed
+			 FROM coursematerials cm
+			 LEFT JOIN materialprogress mp ON mp.materialid = cm.uniqueid AND mp.userid = $2
+			 WHERE cm.courseid = $1
+			 ORDER BY cm.uniqueid`,
+			[id, req.userId || null]
 		);
 
 		const mapped = {
@@ -133,6 +135,58 @@ app.get('/api/courses/:id', async (req, res) => {
 	} catch (err) {
 		console.error(`GET /api/courses/:id error (id=${id})`, err && err.stack ? err.stack : err);
 		res.status(500).json({ error: 'Failed to load course' });
+	}
+});
+// GET per-course progress summary
+app.get('/api/courses/:id/progress', async (req, res) => {
+	const courseId = Number(req.params.id);
+	const userId = req.userId || Number(req.query.userId);
+	if (!Number.isFinite(courseId)) return res.status(400).json({ error: 'Invalid course id' });
+	if (!Number.isFinite(userId)) return res.status(401).json({ error: 'Unauthorized or missing user' });
+	try {
+		const totalRes = await query(
+			`SELECT COUNT(*)::int AS total FROM coursematerials WHERE courseid = $1`,
+			[courseId]
+		);
+		const compRes = await query(
+			`SELECT COUNT(*)::int AS done FROM materialprogress WHERE courseid = $1 AND userid = $2 AND completed = TRUE`,
+			[courseId, userId]
+		);
+		const materialsTotal = totalRes.rows[0].total || 0;
+		const materialsCompleted = compRes.rows[0].done || 0;
+		const progressPercent = materialsTotal > 0 ? Math.floor((materialsCompleted / materialsTotal) * 100) : 0;
+		res.json({ userId, courseId, materialsTotal, materialsCompleted, progressPercent });
+	} catch (err) {
+		console.error('GET /api/courses/:id/progress error', err);
+		res.status(500).json({ error: 'Failed to load progress' });
+	}
+});
+
+// POST mark a material completed for current user
+app.post('/api/courses/:id/materials/:materialId/complete', async (req, res) => {
+	const courseId = Number(req.params.id);
+	const materialId = Number(req.params.materialId);
+	const userId = req.userId || Number(req.body.userId);
+	if (!Number.isFinite(courseId) || !Number.isFinite(materialId)) return res.status(400).json({ error: 'Invalid ids' });
+	if (!Number.isFinite(userId)) return res.status(401).json({ error: 'Unauthorized or missing user' });
+	try {
+		await query(
+			`INSERT INTO materialprogress (userid, courseid, materialid, completed, completed_at)
+			 VALUES ($1, $2, $3, TRUE, NOW())
+			 ON CONFLICT (userid, materialid)
+			 DO UPDATE SET completed = TRUE, completed_at = EXCLUDED.completed_at`,
+			[userId, courseId, materialId]
+		);
+		// return updated course progress
+		const totalRes = await query(`SELECT COUNT(*)::int AS total FROM coursematerials WHERE courseid = $1`, [courseId]);
+		const compRes = await query(`SELECT COUNT(*)::int AS done FROM materialprogress WHERE courseid = $1 AND userid = $2 AND completed = TRUE`, [courseId, userId]);
+		const materialsTotal = totalRes.rows[0].total || 0;
+		const materialsCompleted = compRes.rows[0].done || 0;
+		const progressPercent = materialsTotal > 0 ? Math.floor((materialsCompleted / materialsTotal) * 100) : 0;
+		res.json({ userId, courseId, materialsTotal, materialsCompleted, progressPercent });
+	} catch (err) {
+		console.error('POST /api/courses/:id/materials/:materialId/complete error', err);
+		res.status(500).json({ error: 'Failed to complete material' });
 	}
 });
 
