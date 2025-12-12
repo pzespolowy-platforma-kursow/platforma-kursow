@@ -24,6 +24,9 @@ const MyCourses = () =>{
             }
         }
         load()
+        const onEnroll = () => { load(); }
+        window.addEventListener('enrollment-changed', onEnroll)
+        return () => window.removeEventListener('enrollment-changed', onEnroll)
     }, [user])
     const handleCreate = () => {
         navigate('/create-course')
@@ -125,6 +128,9 @@ const ActiveCourses = (props) => {
             }
         }
         load()
+        const onEnroll = () => { load(); }
+        window.addEventListener('enrollment-changed', onEnroll)
+        return () => window.removeEventListener('enrollment-changed', onEnroll)
     }, [user])
     const navigate = useNavigate()
 

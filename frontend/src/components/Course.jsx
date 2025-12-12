@@ -1,4 +1,4 @@
-import { useParams } from "react-router-dom";
+import { useParams, Link } from "react-router-dom";
 import { useEffect, useState } from "react";
 import { getCourseMaterials, setCheckpoint, completeCourse, getCourseProgress, completeMaterial } from "../service/materials";
 import coursesService from '../service/courses'
@@ -40,28 +40,25 @@ const Course = ({course}) => {
         load();
     }, [id, course]);
 
-    const handleEnroll = async (e) => {
+    const handleUnenroll = async (e) => {
         if (e && e.preventDefault) e.preventDefault();
         if (e && e.stopPropagation) e.stopPropagation();
         const courseId = displayCourse?.id || Number(id);
-        let changed = false;
-        if (!enrolled) {
-            try {
-                const ok = await coursesService.enroll(courseId);
-                if (ok) { setEnrolled(true); changed = true; setToast('Zapisano do kursu'); }
-            } catch (err) { console.error('Enroll failed', err); }
-        } else {
-            try {
-                const ok = await coursesService.unenroll(courseId);
-                if (ok) { setEnrolled(false); changed = true; setToast('Wypisano z kursu'); }
-            } catch (err) { console.error('Unenroll failed', err); }
-        }
-        // Optionally refresh user courses to reflect changes elsewhere
         try {
-            const local = JSON.parse(window.localStorage.getItem('OpenKnowUser'))
-            const userId = local?.id || 1
-            const list = await coursesService.getUserCourses(userId)
-            // No global dispatch here; components relying on service will re-fetch on mount
+            const ok = await coursesService.unenroll(courseId);
+            if (ok) {
+                setEnrolled(false);
+                setToast('Wypisano z kursu');
+                try { window.dispatchEvent(new CustomEvent('enrollment-changed', { detail: { courseId, enrolled: false } })); } catch(e){}
+            }
+        } catch (err) {
+            console.error('Unenroll failed', err);
+            setToast('Błąd podczas wypisania');
+        }
+        try {
+            const local = JSON.parse(window.localStorage.getItem('OpenKnowUser'));
+            const userId = local?.id || 1;
+            await coursesService.getUserCourses(userId);
         } catch {}
     };
 
@@ -122,9 +119,15 @@ const Course = ({course}) => {
                     </p>
                     <p className="text-gray-400">{displayCourse?.author?.role}</p>
                     </div>
-                                        <button type="button" className={`ml-auto rounded-md px-3 py-1.5 ${enrolled ? 'bg-green-600 text-white' : 'bg-open-know-secondary text-white'}`} onClick={handleEnroll}>
-                                            {enrolled? 'Wypisz się' : 'Zapisz się'}
-                                        </button>
+                                        {enrolled ? (
+                                            <button type="button" className={`ml-auto rounded-md px-3 py-1.5 bg-green-600 text-white`} onClick={handleUnenroll}>
+                                                Wypisz się
+                                            </button>
+                                        ) : (
+                                            <Link to={`/course/${displayCourse?.id || id}/confirm-enroll`} className={`ml-auto inline-block rounded-md px-3 py-1.5 bg-open-know-secondary text-white`}>
+                                                Zapisz się
+                                            </Link>
+                                        )}
             </div>
                         <div className="mt-6">
                             <h4 className="font-semibold">Materiały</h4>
