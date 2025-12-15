@@ -1,9 +1,9 @@
 import { AcademicCapIcon,CircleStackIcon,ChartBarIcon,TrashIcon,PencilIcon } from "@heroicons/react/24/outline";
 import { useState } from "react";
 import { useSelector } from "react-redux";
-import PrimaryButton from "./PrimaryButton";
-import SecondaryButton from "./SecondaryButton"
-import { Route,Navigate,Routes,Link, useNavigate, useParams } from "react-router-dom";
+import  PrimaryButton from "./PrimaryButton";
+import { Route,Navigate,Routes,Link} from "react-router-dom";
+import { NewCourseForm,NewCoursePageForm } from "./NewCourseForm";
 const coursesTableHeaders = ['Nazwa kursu','Data utworzenia','Kategoria','Liczba uczestników']
 const MyCourses = () =>{
     const user = useSelector(state=>state.user)
@@ -122,195 +122,7 @@ const Statistics = (props) =>{
     return null
 }
 
-const CourseCreatePageForm =() =>{
-    const pageId = useParams().pageId;
-    console.log((parseInt(pageId)+1).toString())
-    return(
-         <div className="flex min-h-full justify-center ">
-            <div className="w-7/10 flex flex-col gap-y-4">
-            <div className="flex flex-cols items-center justify-between ">
-                <div className="font-semibold text-3xl text-open-know-secondary">
-                Strona {pageId}
-                </div>
-                <div></div>
-                <div className="flex gap-x-2">
-                    {pageId>1? 
-                    <SecondaryButton href={"../new/"+(parseInt(pageId)-1).toString()}>
-                       Poprzednia
-                    </SecondaryButton>
-                    : null}
-                    <SecondaryButton href={"../new/"+(parseInt(pageId)+1).toString()}>
-                        Następna
-                    </SecondaryButton>
-                    
-                </div>
-            </div>
-            <div>Tytuł rozdziału</div>
-            <div>
-                <input className="
-                    block 
-                    w-full
-                    rounded-md 
-                    px-3 py-1.5 
-                    text-base 
-                    text-black 
-                    outline-2
-                    outline-open-know-tertiary 
-                    -outline-offset-1 
-                    placeholder:text-gray-500 
-                    focus:outline-2 
-                    focus:-outline-offset-2 
-                    focus:outline-open-know-secondary
-                    sm:text-sm/6" 
-                    required
-                />
-            </div>
-            <div className="h-6/10">
-                <textarea
-                    className="block 
-                    w-full
-                    h-full
-                    rounded-md 
-                    px-3 py-1.5 
-                    text-base 
-                    text-black 
-                    outline-2
-                    outline-open-know-tertiary 
-                    -outline-offset-1 
-                    placeholder:text-gray-500 
-                    focus:outline-2 
-                    focus:-outline-offset-2 
-                    focus:outline-open-know-secondary
-                    sm:text-sm/6
-                    resize-none"
-                    spellCheck="true"
-                    
-                ></textarea>
-            </div>
-            </div>
-        </div>
-    )
-}
-const CourseCreateForm = () =>{
-    const accessLevels=[
-        {name:'publiczny',id:1},
-        {name:'chroniony',id:2},
-        {name:'prywatny',id:3},
-    ]
-    const [selectedAccessLevel,setSelectedAccessLevel] = useState(accessLevels[0])
 
-    return (
-    <div className="flex min-h-full justify-center ">
-        <form className="w-7/10 flex flex-col gap-y-4">
-            <div className="text-2xl font-semibold text-open-know-secondary">Nowy kurs</div>
-            <div className="text-medium" >Nazwa kursu</div>
-            <div >
-                <input className="
-                    block 
-                    w-full
-                    rounded-md 
-                    px-3 py-1.5 
-                    text-base 
-                    text-black 
-                    outline-2
-                    outline-open-know-tertiary 
-                    -outline-offset-1 
-                    placeholder:text-gray-500 
-                    focus:outline-2 
-                    focus:-outline-offset-2 
-                    focus:outline-open-know-secondary
-                    sm:text-sm/6" 
-                    required
-                />
-            </div>
-            <div>Rodzaj dostępu</div>
-            <div>
-                <select name="access-levels" 
-                className="
-                block 
-                w-full
-                rounded-md 
-                px-3 py-2.5 
-                text-base 
-                text-black 
-                outline-2
-                outline-open-know-tertiary 
-                -outline-offset-1 
-                placeholder:text-gray-500 
-                focus:outline-2 
-                focus:-outline-offset-2 
-                focus:outline-open-know-secondary
-                sm:text-sm/6"
-                 value={selectedAccessLevel.name}
-                 onChange={(e)=>setSelectedAccessLevel(accessLevels.find(l=>l.name===e.target.value))}
-                 >
-                    
-                    {
-                        accessLevels.map(_level=>
-                            <option
-                            value={_level.name} 
-                            key={_level.id}
-                            >
-                                {_level.name}
-                            </option>
-                        )
-                    }
-                </select>
-                
-            </div>
-            <div>Liczba stron materiału</div>
-            <div>
-                <input 
-                    className="
-                    block 
-                    w-full
-                    rounded-md 
-                    px-3 py-1.5 
-                    text-base 
-                    text-black 
-                    outline-2
-                    outline-open-know-tertiary 
-                    -outline-offset-1 
-                    placeholder:text-gray-500 
-                    focus:outline-2 
-                    focus:-outline-offset-2 
-                    focus:outline-open-know-secondary
-                    sm:text-sm/6"
-                    type="number"
-                    min="1"
-                    required
-                />
-            </div>
-            <div>Tagi</div>
-            <div>
-                 <input className="
-                    block 
-                    w-full
-                    rounded-md 
-                    px-3 py-1.5 
-                    text-base 
-                    text-black 
-                    outline-2
-                    outline-open-know-tertiary 
-                    -outline-offset-1 
-                    placeholder:text-gray-500 
-                    focus:outline-2 
-                    focus:-outline-offset-2 
-                    focus:outline-open-know-secondary
-                    sm:text-sm/6"  
-                    placeholder="#openknow #docker #projekt-zespołowy"
-                />
-            </div>
-            <div className="flex justify-end">
-                
-                <PrimaryButton href="1">Dalej</PrimaryButton>
-                
-            </div>
-        
-        </form>
-    </div>
-    )
-}
 const menuItems=[
     ['Aktywne kursy',<AcademicCapIcon className="h-6 w-6 " />,'/dashboard/activecourses'],
     ['Moje kursy',<CircleStackIcon className="h-6 w-6 " />,'/dashboard/mycourses'],
@@ -332,7 +144,7 @@ const MenuItem = (props) => {
 }
 
 const UserDashboard = () =>{
-
+    const newCourse = useSelector(state=>state.newCourse)
     const [selectedItem,setSelectedItem] = useState(menuItems[0])
     
     return(
@@ -347,7 +159,7 @@ const UserDashboard = () =>{
                             "text-gray-700"
                         }>
                     <MenuItem 
-                        
+
                         item={i} 
                         onClickHandler={()=>setSelectedItem(i)} 
                     />
@@ -362,8 +174,12 @@ const UserDashboard = () =>{
                     <Route path='/' element={ <Navigate replace to='/dashboard/activecourses' />} />
                     <Route path='/mycourses'  >
                         <Route path="" element={<MyCourses />} />
-                        <Route path="new" element={<CourseCreateForm />} />
-                        <Route path="new/:pageId" element={<CourseCreatePageForm/>}/>
+                        <Route path="new" element={<NewCourseForm />} />
+                        <Route path="new/:pageId" element={
+                            newCourse ?
+                            <NewCoursePageForm/>
+                            : <Navigate replace to="../new" />
+                        }/>
                     </Route>
                     <Route path='/statictics' element={<Statistics />} />
                 </Routes>
