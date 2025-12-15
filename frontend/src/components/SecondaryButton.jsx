@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom"
-const SecondaryButtonSubmit = (props) =>{
+export const SecondaryButtonSubmit = (props) =>{
    <button
+        onClick={props.clickHandler?()=>props.clickHandler():()=>null}
         type="submit"
         className="bg-open-know-secondary
          text-white dark:open-know-primary
@@ -10,6 +11,7 @@ const SecondaryButtonSubmit = (props) =>{
 const SecondaryButton = (props) => {
     return(
     <Link
+        onClick={props.clickHandler?()=>props.clickHandler():()=>null}
         to={props.href}
         aria-current={props.ariaCurrent}
         className="bg-open-know-secondary
@@ -20,4 +22,4 @@ const SecondaryButton = (props) => {
     )
 }
 
-export {SecondaryButton,SecondaryButtonSubmit}
+export default SecondaryButton

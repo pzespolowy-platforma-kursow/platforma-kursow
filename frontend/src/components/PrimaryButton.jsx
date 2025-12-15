@@ -1,8 +1,8 @@
 import { Link } from "react-router-dom"
-const PrimaryButtonSubmit = (props) =>{
+export const PrimaryButtonSubmit = (props) =>{
     return(
-         <button
-        
+      <button
+        onClick={props.clickHandler?()=>props.clickHandler():()=>null}
         type="submit"
         className="bg-open-know-primary
          text-white dark:open-know-primary
@@ -14,8 +14,8 @@ const PrimaryButtonSubmit = (props) =>{
 const PrimaryButton = (props) => {
 
     return(
-         <Link
-        
+      <Link
+        onClick={props.clickHandler?()=>props.clickHandler():()=>null}
         to={props.href}
         aria-current={props.ariaCurrent}
         className="bg-open-know-primary
@@ -26,4 +26,4 @@ const PrimaryButton = (props) => {
     )
 }
 
-export {PrimaryButton,PrimaryButtonSubmit}
+export default PrimaryButton
