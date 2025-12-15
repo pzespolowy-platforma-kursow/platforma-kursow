@@ -63,7 +63,7 @@ const App = () =>{
           <Navigate replace to='/dashboard' />
           }/>
           <Route path='/' element={<Courses />} />
-          <Route path='/dashboard' element={user && <UserDashboard/>} />
+          <Route path='/dashboard/*' element={user && <UserDashboard/>} />
           <Route path='/logout' 
             element={<Navigate replace to='/' />}
           />
