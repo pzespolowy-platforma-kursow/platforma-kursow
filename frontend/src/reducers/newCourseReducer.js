@@ -8,8 +8,8 @@ const newCourseSlice = createSlice({
             return action.payload
         },
         setPage(state,action){
-            state.pages.push(action.payload)
-            return state
+           
+            return {...state,pages:[...state.pages,action.payload]}
              
         },
         removePage(state,action){
