@@ -2,37 +2,21 @@ import  SecondaryButton from "./SecondaryButton"
 import PrimaryButton, { PrimaryButtonSubmit } from "./PrimaryButton"
 import { useState } from "react"
 import { useSelector,useDispatch  } from "react-redux"
-import { setCoursePage, setNewCourse } from "../reducers/newCourseReducer";
+import { setNewCourse, updateCoursePage } from "../reducers/newCourseReducer";
 import { useParams,useNavigate } from "react-router-dom";
 const NewCoursePageForm =() =>{
-    const newCourse = useSelector(state=>state.newCourse)
+    const newCourse = useSelector(state =>state.newCourse)
+    const pageCount=useSelector(state=>state.newCourse.pageNumber)
     const pageId = useParams().pageId;
-    const [pageTitle,setPageTitle] = useState('')
-    const [pageContent,setPageContent] = useState('')
+    const pages = useSelector(state=>state.newCourse.pages)
+    const page = pages[pageId-1]
     const dispatch = useDispatch()
-    const handlePageChange = () =>{
-        const currentPage={
-            title:pageTitle,
-            content:pageContent
-        }
-        
-        dispatch(setCoursePage(currentPage))
-        console.log(newCourse)
-        setPageContent('')
-        setPageTitle('')
-    }
-
+    
     const handleSave = () =>{
-        const currentPage={
-            title:pageTitle,
-            content:pageContent
-        }
-        handlePageChange()
-        console.log(newCourse)
-        const apiPayload = {...newCourse,pages:[...newCourse.pages,currentPage]}
         //dalej odpowiedni request do api, aby zapisać w bazie
-        console.log("saving new course")
-        console.log(apiPayload)
+        
+        console.log("saving new course:")
+        console.log(newCourse)
     }
     
     return(
@@ -40,24 +24,27 @@ const NewCoursePageForm =() =>{
             <div className="w-7/10 flex flex-col gap-y-4">
             <div className="flex flex-cols items-center justify-between ">
                 <div className="font-semibold text-3xl text-open-know-secondary">
-                Strona {pageId}/{newCourse.pageNumber}
+                Strona {pageId}/{pageCount}
                 </div>
                 <div></div>
                 <div className="flex gap-x-2">
                     {pageId>1? 
-                    <SecondaryButton href={"../new/"+(parseInt(pageId)-1).toString()}>
+                    <SecondaryButton href={"../new/"+(parseInt(pageId)-1).toString()}
+                        //clickHandler={handlePageChange}
+                    >
                        Poprzednia
                     </SecondaryButton>
                     : null}
-                    {pageId<newCourse.pageNumber? 
+                    {pageId<pageCount? 
                     <SecondaryButton 
                         href={"../new/"+(parseInt(pageId)+1).toString()}
-                        clickHandler={handlePageChange}>
+                        //clickHandler={handlePageChange}
+                        >
                         Następna
                     </SecondaryButton>
                     : null }
                     {
-                        pageId ==newCourse.pageNumber?
+                        pageId ==pageCount?
                         <PrimaryButton clickHandler={handleSave}
                             href="../"
                         >
@@ -86,8 +73,8 @@ const NewCoursePageForm =() =>{
                     focus:outline-open-know-secondary
                     sm:text-sm/6" 
                     required
-                    value={pageTitle}
-                    onChange={(e)=>setPageTitle(e.target.value)}
+                    value={page.title}
+                    onChange={(e)=>dispatch(updateCoursePage({...page,title:e.target.value}))}
                 />
             </div>
             <div className="h-6/10">
@@ -109,8 +96,8 @@ const NewCoursePageForm =() =>{
                     sm:text-sm/6
                     resize-none"
                     spellCheck="true"
-                    value={pageContent}
-                    onChange={(e)=>setPageContent(e.target.value)}
+                    value={page.content}
+                    onChange={(e)=>dispatch(updateCoursePage({...page,content:e.target.value}))}
                 ></textarea>
             </div>
             </div>
@@ -136,7 +123,11 @@ const NewCourseForm = () =>{
             access:selectedAccessLevel.id,
             tags,
             pageNumber:parseInt(pageNumber),
-            pages:[]
+            pages:[...Array(parseInt(pageNumber)).keys()].map(k=>k+1).map(i=>Object({
+                id:i,
+                title:'',
+                content:''
+            }))
         }
         dispatch(setNewCourse(newCourse))
         navigate('1')
