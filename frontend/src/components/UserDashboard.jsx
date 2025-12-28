@@ -1,8 +1,9 @@
 import { AcademicCapIcon,CircleStackIcon,ChartBarIcon,TrashIcon,PencilIcon } from "@heroicons/react/24/outline";
 import { useState } from "react";
 import { useSelector } from "react-redux";
-import PrimaryButton from "./PrimaryButton";
-
+import  PrimaryButton from "./PrimaryButton";
+import { Route,Navigate,Routes,Link} from "react-router-dom";
+import { NewCourseForm,NewCoursePageForm } from "./NewCourseForm";
 const coursesTableHeaders = ['Nazwa kursu','Data utworzenia','Kategoria','Liczba uczestników']
 const MyCourses = () =>{
     const user = useSelector(state=>state.user)
@@ -22,7 +23,7 @@ const MyCourses = () =>{
 
                 </div>
                 <div className="px-5 flex justify-end">
-                    <PrimaryButton ariaCurent={undefined} href='/dashboard/#'>Utwórz kurs</PrimaryButton>
+                    <PrimaryButton ariaCurent={undefined} href='/dashboard/mycourses/new'>Utwórz kurs</PrimaryButton>
                 </div>
             </div>
 
@@ -121,30 +122,29 @@ const Statistics = (props) =>{
     return null
 }
 
-const CourseCreateForm = () =>{
-    return null
-}
+
 const menuItems=[
-    ['Aktywne kursy',<AcademicCapIcon className="h-6 w-6 " />,<ActiveCourses/>],
-    ['Moje kursy',<CircleStackIcon className="h-6 w-6 " />,<MyCourses />],
-    ['Statystyki',<ChartBarIcon className="h-6 w-6 " />,<Statistics />] 
+    ['Aktywne kursy',<AcademicCapIcon className="h-6 w-6 " />,'/dashboard/activecourses'],
+    ['Moje kursy',<CircleStackIcon className="h-6 w-6 " />,'/dashboard/mycourses'],
+    ['Statystyki',<ChartBarIcon className="h-6 w-6 " />,'/dashboard/statistics'] 
 ]
 const MenuItem = (props) => {
     return(
-        <div onClick={props.onClickHandler} className="px-4 py-2">
-           <a
+        <div  className="px-4 py-2">
+           <Link
             className="flex gap-x-4 my-1 font-bold"
-            href='#'
+            to={props.item[2]}
+            onClick={props.onClickHandler}
            >
             {props.item[1]}
             {props.item[0]}
-            </a> 
+            </Link> 
         </div>
     )
 }
 
 const UserDashboard = () =>{
-
+    const newCourse = useSelector(state=>state.newCourse)
     const [selectedItem,setSelectedItem] = useState(menuItems[0])
     
     return(
@@ -159,7 +159,7 @@ const UserDashboard = () =>{
                             "text-gray-700"
                         }>
                     <MenuItem 
-                        
+
                         item={i} 
                         onClickHandler={()=>setSelectedItem(i)} 
                     />
@@ -168,7 +168,22 @@ const UserDashboard = () =>{
             }
             </div>
             <div className="w-4/5 h-10/10 outline-2 outline-open-know-tertiary p-4 rounded-md gap-x-4 flex-grow">
-                {selectedItem[2]}
+            
+                <Routes>
+                    <Route path='/activecourses' element={<ActiveCourses />} />
+                    <Route path='/' element={ <Navigate replace to='/dashboard/activecourses' />} />
+                    <Route path='/mycourses'  >
+                        <Route path="" element={<MyCourses />} />
+                        <Route path="new" element={<NewCourseForm />} />
+                        <Route path="new/:pageId" element={
+                            newCourse ?
+                            <NewCoursePageForm/>
+                            : <Navigate replace to="../new" />
+                        }/>
+                    </Route>
+                    <Route path='/statictics' element={<Statistics />} />
+                </Routes>
+            
             </div>
         </div>
     )

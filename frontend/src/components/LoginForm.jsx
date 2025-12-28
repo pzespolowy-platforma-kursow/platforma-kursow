@@ -1,5 +1,5 @@
 import LoginError from "./LoginError"
-
+import { Link } from "react-router-dom"
 const LoginForm = ({
     password,
     username,
@@ -48,9 +48,9 @@ const LoginForm = ({
                   Hasło
                 </label>
                 <div className="text-sm">
-                  <a href="#" className="font-semibold text-open-know-secondary hover:text-indigo-300">
+                  <Link to="#" className="font-semibold text-open-know-secondary hover:text-indigo-300">
                     Zapomniałeś hasło?
-                  </a>
+                  </Link>
                 </div>
               </div>
               <div className="mt-2">
@@ -93,9 +93,9 @@ const LoginForm = ({
 
           <p className="mt-10 text-center text-sm/6 text-gray-400">
             Nie masz konta?{' '}
-            <a href="#" className="font-semibold text-open-know-secondary hover:text-open-know-secondary">
+            <Link to="#" className="font-semibold text-open-know-secondary hover:text-open-know-secondary">
               Zarejestruj się 
-            </a>
+            </Link>
           </p>
         </div>
       </div>
