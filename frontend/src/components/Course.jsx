@@ -1,45 +1,41 @@
-const Course = ({course}) => {
-    if (course==null) return null
-    return(<>
-    {/* blue boxes variant
-    <article key={course.id} className="flex max-w-xl flex-col items-start bg-open-know-secondary py-4 px-2 rounded-md justify-between"> */}
-    <article key={course.id} className="flex max-w-xl flex-col items-start justify-between"> 
-            <div className="flex items-center gap-x-4 text-xs">
-                    <time dateTime={course.datetime} className="text-black">
-                    {course.date}
-                    </time>
-                    <span className="font-medium">{course.tags[0]}</span>
-                    <a
-                    href={course.category.href}
-                    className="relative z-10 rounded-full bg-open-know-tertiary px-3 py-1.5 font-medium text-black hover:bg-open-know-secondary hover:text-white"
-                    >
-                    {course.category.title}
-                    </a>
-                    
-                </div>
-                <div className="group relative grow">
-                    <h3 className="mt-3 text-lg/6 font-semibold text-black group-hover:text-open-know-secondary">
-                    <a href={course.href}>
-                        <span className="absolute inset-0" />
-                        {course.title}
-                    </a>
-                    </h3>
-                    <p className="mt-5 line-clamp-3 text-sm/6 text-black">{course.description}</p>
-                </div>
-                <div className="relative mt-8 flex items-center gap-x-4 justify-self-end">
-                    <img alt="" src={course.author.imageUrl} className="size-10 rounded-full bg-gray-800" />
-                    <div className="text-sm/6">
-                    <p className="font-semibold text-black">
-                        <a href={course.author.href}>
-                        <span className="absolute inset-0" />
-                        {course.author.name}
-                        </a>
-                    </p>
-                    <p className="text-gray-400">{course.author.role}</p>
-                    </div>
-            </div>
-    </article>    
-   </> )
-}
+// src/components/Course.jsx
+        console.log("COURSES FROM REDUX:");
+const Course = ({ course }) => {
+    if (!course) return null;
+    const courses = useSelector(state => state.courses);
 
-export default Course
+    console.log("COURSES FROM REDUX:", courses);
+        console.log("COURSES FROM REDUX:");
+
+    return (
+        <article className="flex max-w-xl flex-col justify-between border border-gray-300 rounded-md p-4">
+
+            <div className="flex items-center gap-x-4 text-xs text-gray-600">
+                <time dateTime={course.createdAt}>
+                    {new Date(course.createdAt).toLocaleDateString()}
+                </time>
+
+                <span className="rounded-full bg-open-know-tertiary px-3 py-1 font-medium">
+                    {course.access}
+                </span>
+            </div>
+
+            <div className="mt-3">
+                <h3 className="text-lg font-semibold text-black">
+                    {course.name}
+                </h3>
+
+                <p className="mt-2 text-sm text-gray-700">
+                    Publiczny kurs dostępny dla wszystkich użytkowników.
+                </p>
+            </div>
+
+            <div className="mt-4 text-sm text-gray-500">
+                Autor ID: {course.authorId}
+            </div>
+
+        </article>
+    );
+};
+
+export default Course;

@@ -22,6 +22,13 @@ export class CoursesController {
         return this.coursesService.findPublic();
     }
 
+    @UseGuards(JwtAuthGuard)
+    @Get("my")
+    getMyCourses(@Req() req) {
+        return this.coursesService.getMyCourses(req.user.sub);
+    }
+
+
     // GET /courses/:id
     @Get(':id')
     findOne(@Param('id') id: string) {
@@ -32,7 +39,7 @@ export class CoursesController {
     @UseGuards(JwtAuthGuard)
     @Post()
     create(@Body() dto: CreateCourseDto, @Req() req: any) {
-        return this.coursesService.create(dto, req.user.userId);
+        return this.coursesService.create(dto, req.user.sub);
     }
 
     @UseGuards(JwtAuthGuard)
@@ -68,7 +75,7 @@ export class CoursesController {
     ) {
         return this.coursesService.addCourseContent(
             Number(courseId),
-            req.user.userId,
+            req.user.sub,
             dto,
         );
     }

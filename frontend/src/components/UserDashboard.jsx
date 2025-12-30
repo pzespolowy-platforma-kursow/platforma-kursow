@@ -1,177 +1,179 @@
-import { AcademicCapIcon,CircleStackIcon,ChartBarIcon,TrashIcon,PencilIcon } from "@heroicons/react/24/outline";
+import {
+  AcademicCapIcon,
+  CircleStackIcon,
+  ChartBarIcon,
+  TrashIcon,
+  PencilIcon,
+} from "@heroicons/react/24/outline";
 import { useState } from "react";
 import { useSelector } from "react-redux";
 import PrimaryButton from "./PrimaryButton";
 
-const coursesTableHeaders = ['Nazwa kursu','Data utworzenia','Kategoria','Liczba uczestników']
-const MyCourses = () =>{
-    const user = useSelector(state=>state.user)
-    return (
-        <div>
-           
-        <div className="flex ">
-            <div>
-            <h2 className="font-medium text-gray-700">Moje kursy</h2>
-            <div className="grid grid-cols-2  my-8">
-                <div>
-                <input 
-                placeholder="Szukaj"
-                className="block w-6/10 outline-1 rounded-md outline-white/10 
-                px-3 py-1.5 -outline-offset-1 bg-open-know-tertiary
-                text-gray-700 focus:text-black"/>
+const coursesTableHeaders = [
+  "Nazwa kursu",
+  "Data utworzenia",
+  "Kategoria",
+  "Liczba uczestników",
+];
 
+/* =======================
+   MOJE KURSY
+======================= */
+const MyCourses = () => {
+  const courses = useSelector((state) => state.courses);
+
+  return (
+    <div>
+      <h2 className="font-medium text-gray-700">Moje kursy</h2>
+
+      <div className="grid grid-cols-2 my-8">
+        <input
+          placeholder="Szukaj"
+          className="block rounded-md px-3 py-1.5 bg-open-know-tertiary text-gray-700"
+        />
+
+        <div className="flex justify-end">
+          <PrimaryButton href="/dashboard/#">Utwórz kurs</PrimaryButton>
+        </div>
+      </div>
+
+      <table>
+        <thead>
+          <tr>
+            {coursesTableHeaders.map((header) => (
+              <th
+                key={header}
+                className="bg-open-know-secondary text-white px-2.5 py-2"
+              >
+                {header}
+              </th>
+            ))}
+          </tr>
+        </thead>
+
+        <tbody>
+          {(courses ?? []).map((course) => (
+            <tr key={course.id}>
+              <td className="px-2.5 py-2">{course.name}</td>
+              <td className="px-2.5 py-2">{course.created_at}</td>
+              <td className="px-2.5 py-2">{course.category ?? "-"}</td>
+              <td className="px-2.5 py-2">{course.membersCount ?? 0}</td>
+              <td className="px-2.5 py-2">
+                <div className="flex gap-2">
+                  <TrashIcon className="h-6 w-6 cursor-pointer" />
+                  <PencilIcon className="h-6 w-6 cursor-pointer" />
                 </div>
-                <div className="px-5 flex justify-end">
-                    <PrimaryButton ariaCurent={undefined} href='/dashboard/#'>Utwórz kurs</PrimaryButton>
-                </div>
-            </div>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+};
 
-            <div className="my-8">
-            <table >
-                <tbody>
-                <tr >
-                {
-                    coursesTableHeaders.map(header=>
-                        <th 
-                            key={header}
-                            className="bg-open-know-secondary outline outline-open-know-secondary text-white px-2.5 py-2 "
-                        >
-                            
-                            {header}
-                        </th>
-                    )
-                    
-                }
-                </tr>
-                {
-                    user.courses.map(course=>
-                        <tr key={course.id}>
-                            <td className="px-2.5 py-2  outline outline-open-know-tertiary">{course.title}</td>
-                            <td className="px-2.5 py-2  outline outline-open-know-tertiary">{course.datetime}</td>
-                            <td className="px-2.5 py-2  outline outline-open-know-tertiary">{course.category.title}</td>
-                            <td className="px-2.5 py-2  outline outline-open-know-tertiary">{course.membersCount}</td>
-                            <td className="px-2.5 py-2  ">
-                                <div className="grid grid-cols-2 gap-x-2">
-                                <button title="Usuń"><TrashIcon className="rounded-md h-6 w-6 text-gray-500 hover:text-red-400 " /></button>
-                                <button title="Edytuj"><PencilIcon className="rounded-md h-6 w-6 text-gray-500 hover:text-open-know-primary " /></button>
-                                </div>
-                            </td>
-                        </tr>
-                    )
-                }
-                </tbody>
-            </table>
-            </div>
-            </div>
-        </div>
-        </div>
-    )
-}
+/* =======================
+   AKTYWNE KURSY
+======================= */
+const ActiveCourseBlock = ({ course }) => (
+  <div className="bg-open-know-secondary text-white p-4 rounded-md">
+    <div className="text-center">{course.name}</div>
+    <div className="mt-4 text-center">
+      <PrimaryButton>Kontynuuj naukę</PrimaryButton>
+    </div>
+  </div>
+);
 
-const ActiveCourseBlock = (props) => {
+const ActiveCourses = () => {
+  const user = useSelector((state) => state.user);
+  const courses = useSelector((state) => state.courses);
 
-    return (
-        <div className="">
-            <div className="h-full flex flex-col bg-open-know-secondary text-white px-3 py-6 rounded-md font-medium" >
-                <div className="my-2.5 text-center">{props.course.title}</div>
-                <div className="mt-auto">
-                    <hr className="my-4"/>
-                    <div className="my-2.5 text-center">Ukończono: 60%</div>
-                    <div className="my-2.5 text-center">Liczba punktów: 15</div>
-                    <div className="flex justify-center"><PrimaryButton >Kontynuuj naukę</PrimaryButton></div>
-                </div>
-            </div>
-        </div>
-    )
-}
-const ActiveCourses = (props) => {
-    const user = useSelector(state=>state.user)
-    return (
-        <div className="text-gray-700">
-            <h1 className="text-xl font-medium">Miło Cię widzieć, {user.username}</h1>
-            <div className="my-4 text-black ">
-                Mogą Cię zainteresować:
-            <div className="flex gap-x-2 p-4" >
-                
-                {
-                    user.courses.map(course =>
-                        <div 
-                        key={course.id}
-                        className="rounded-full bg-open-know-primary text-white px-4 py-2"
-                        >
-                            {course.title}
-                        </div>
+  return (
+    <div className="text-gray-700">
+      <h1 className="text-xl font-medium">
+        Miło Cię widzieć, {user?.email}
+      </h1>
 
-                    )
-                }
-            </div>
-            </div>
-            <div className="grid gap-4 grid-cols-3 items-stretch my-8 max-h-80 overflow-y-auto">
-                {
-                    user.courses.map(course =><ActiveCourseBlock key={course.id} course={course} />)
-                }
-            </div>
-           
-        </div>
-    )
-}
+      <div className="my-4">
+        {(courses ?? []).map((course) => (
+          <span
+            key={course.id}
+            className="inline-block bg-open-know-primary text-white px-4 py-2 rounded-full m-1"
+          >
+            {course.name}
+          </span>
+        ))}
+      </div>
 
-const Statistics = (props) =>{
-    //To do
-    return null
-}
+      <div className="grid grid-cols-3 gap-4">
+        {(courses ?? []).map((course) => (
+          <ActiveCourseBlock key={course.id} course={course} />
+        ))}
+      </div>
+    </div>
+  );
+};
 
-const CourseCreateForm = () =>{
-    return null
-}
-const menuItems=[
-    ['Aktywne kursy',<AcademicCapIcon className="h-6 w-6 " />,<ActiveCourses/>],
-    ['Moje kursy',<CircleStackIcon className="h-6 w-6 " />,<MyCourses />],
-    ['Statystyki',<ChartBarIcon className="h-6 w-6 " />,<Statistics />] 
-]
-const MenuItem = (props) => {
-    return(
-        <div onClick={props.onClickHandler} className="px-4 py-2">
-           <a
-            className="flex gap-x-4 my-1 font-bold"
-            href='#'
-           >
-            {props.item[1]}
-            {props.item[0]}
-            </a> 
-        </div>
-    )
-}
+/* =======================
+   MENU
+======================= */
+const Statistics = () => null;
 
-const UserDashboard = () =>{
+const menuItems = [
+  {
+    label: "Aktywne kursy",
+    icon: <AcademicCapIcon className="h-6 w-6" />,
+    component: <ActiveCourses />,
+  },
+  {
+    label: "Moje kursy",
+    icon: <CircleStackIcon className="h-6 w-6" />,
+    component: <MyCourses />,
+  },
+  {
+    label: "Statystyki",
+    icon: <ChartBarIcon className="h-6 w-6" />,
+    component: <Statistics />,
+  },
+];
 
-    const [selectedItem,setSelectedItem] = useState(menuItems[0])
-    
-    return(
-        <div className="flex max-h-80% h-[90vh] py-5 gap-x-2 mx-4 " >
-            <div className="w-1/5 h-10/10 outline-2 outline-open-know-tertiary p-4 rounded-md gap-x-4 flex-grow ">
-            {
-                menuItems.map(i=>(
-                    <div key={i} 
-                     className={
-                            i===selectedItem?
-                            "text-open-know-secondary underline underline-offset-auto":
-                            "text-gray-700"
-                        }>
-                    <MenuItem 
-                        
-                        item={i} 
-                        onClickHandler={()=>setSelectedItem(i)} 
-                    />
-                    </div>
-                ))
+const MenuItem = ({ item, onClick }) => (
+  <div onClick={onClick} className="px-4 py-2 cursor-pointer">
+    <div className="flex gap-4 font-bold">
+      {item.icon}
+      {item.label}
+    </div>
+  </div>
+);
+
+/* =======================
+   DASHBOARD
+======================= */
+const UserDashboard = () => {
+  const [selectedItem, setSelectedItem] = useState(menuItems[0]);
+
+  return (
+    <div className="flex h-[90vh] gap-4 p-4">
+      <div className="w-1/5 border p-4 rounded-md">
+        {menuItems.map((item) => (
+          <div
+            key={item.label}
+            className={
+              item === selectedItem
+                ? "text-open-know-secondary underline"
+                : "text-gray-700"
             }
-            </div>
-            <div className="w-4/5 h-10/10 outline-2 outline-open-know-tertiary p-4 rounded-md gap-x-4 flex-grow">
-                {selectedItem[2]}
-            </div>
-        </div>
-    )
-}
+          >
+            <MenuItem item={item} onClick={() => setSelectedItem(item)} />
+          </div>
+        ))}
+      </div>
 
-export default UserDashboard
+      <div className="w-4/5 border p-4 rounded-md">
+        {selectedItem.component}
+      </div>
+    </div>
+  );
+};
+
+export default UserDashboard;

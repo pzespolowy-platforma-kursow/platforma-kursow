@@ -23,6 +23,17 @@ export class CoursesService {
         });
     }
 
+    getMyCourses(userId: number) {
+        return this.prisma.courses.findMany({
+            where: {
+                userscourses: {
+                    some: { userid: userId },
+                },
+            },
+        });
+    }
+
+
     // GET /courses/:id
     findOne(id: number) {
         return this.prisma.courses.findUnique({

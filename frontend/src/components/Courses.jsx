@@ -1,44 +1,25 @@
-import { useSelector } from "react-redux"
-import Course from "./Course"
-import { useState } from "react"
+const Course = ({ course }) => {
+  if (!course) return null
 
-const Courses = () => {
-  const courses = useSelector(state=>state.courses)
-  const [filter,setFilter] =useState('')
   return (
-    <div className="py-24 sm:py-16">
-      <div className="mx-auto max-w-7xl px-6 lg:px-8">
-        <div className="mx-auto grid lg:grid-cols-2 gap-4">
-          <div className="mx-auto max-w-2xl lg:mx-0">
-          <h2 className="text-4xl font-semibold tracking-tight text-pretty text-black sm:text-5xl">
-            Nasze kursy
-         </h2>
-          <p className="mt-2 text-lg/8 text-black">
-          Rozwijaj się, szukaj inspiracji, twórz!
-          </p>
-          </div>
-          <div className="lg:mx-0 py-6">
-            <div className="flex mx-auto justify-center lg:justify-end">
-              <input 
-                placeholder="Szukaj kursów"
-                className="block w-6/10 outline-1 rounded-md outline-white/10 px-3 py-1.5 -outline-offset-1 bg-open-know-tertiary text-gray-700 focus:text-black"
-                value={filter}
-                onChange={(e)=>setFilter(e.target.value)}
-                />
-                
-            </div>
-          </div>
-        
+    <div className="border rounded-lg p-4 shadow-sm bg-white text-black">
+      <h3 className="text-xl font-semibold mb-2">
+        {course.name}
+      </h3>
 
-        </div>
-        <div className="mx-auto mt-10 grid max-w-2xl grid-cols-1 gap-x-8 gap-y-16 border-t border-gray-700 pt-10 sm:mt-16 sm:pt-16 lg:mx-0 lg:max-w-none lg:grid-cols-3">
-          {courses.filter(course=>course.title.startsWith(filter)).map((course) => (
-            <Course key={course.id} course={course}/>
-          ))}
-        </div>
-      </div>
+      <p className="text-sm text-gray-600 mb-1">
+        Access: {course.access}
+      </p>
+
+      <p className="text-sm text-gray-600 mb-4">
+        Author ID: {course.author}
+      </p>
+
+      <button className="px-4 py-2 bg-blue-600 text-white rounded">
+        Zobacz kurs
+      </button>
     </div>
   )
 }
 
-export default Courses
+export default Course

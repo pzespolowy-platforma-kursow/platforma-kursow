@@ -1,12 +1,31 @@
-import axios from "axios"
-import {courses} from "../data"
-const PORT='3000'
-const baseUrl=`localhost:${PORT}`
-const getAllCourses = async (user) => {
-    //docelowo zapytanie chyba do api /user/courses
-    // pobieranie 
-    //const coursesData = await axios.get(`${baseUrl}/courses`,/*w body pewnie jakiś identyfikator usera i inne paramtery, np. wzorzec filtrujący */)
-    return courses
-}
+// src/service/courses.js
+import api from "./api";
 
-export default {getAllCourses}
+const getPublicCourses = async () => {
+  const res = await api.get("/courses");
+
+  return res.data.map(course => ({
+    id: course.id,
+    name: course.name,
+    access: course.access,
+    createdAt: course.created_at,
+    authorId: course.author,
+  }));
+};
+
+const getMyCourses = async () => {
+  const res = await api.get("/courses/my");
+
+  return res.data.map(course => ({
+    id: course.id,
+    name: course.name,
+    access: course.access,
+    createdAt: course.created_at,
+    authorId: course.author,
+  }));
+};
+
+export default {
+  getPublicCourses,
+  getMyCourses,
+};

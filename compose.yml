@@ -31,22 +31,13 @@ services:
     env_file:
       - .env
 
-  prisma-studio:
-      image: node:20-alpine
-      working_dir: /app
-      volumes:
-        - ./backend-nest:/app
-      env_file:
-        - ./backend-nest/.env
-      command: npx prisma studio
-      ports:
-        - "5555:5555"
-      depends_on:
-        - database
 
   frontend:
     build:
-      context: frontend
+      context: ./frontend
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
     depends_on:
       - backend
     restart: unless-stopped
