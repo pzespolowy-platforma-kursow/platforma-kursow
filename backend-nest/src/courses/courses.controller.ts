@@ -39,7 +39,7 @@ export class CoursesController {
     @UseGuards(JwtAuthGuard)
     @Post()
     create(@Body() dto: CreateCourseDto, @Req() req: any) {
-        return this.coursesService.create(dto, req.user.sub);
+        return this.coursesService.create(dto, req.user.userId);
     }
 
     @UseGuards(JwtAuthGuard)

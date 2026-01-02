@@ -1,6 +1,7 @@
 import { Disclosure, DisclosureButton, DisclosurePanel, Menu, MenuButton, MenuItem, MenuItems } from '@headlessui/react'
 import { useState } from 'react'
 import { useSelector } from 'react-redux'
+import { Link } from 'react-router-dom'
 //import { Bars3Icon, BellIcon, XMarkIcon } from '@heroicons/react/24/outline'
 
 const navigation = [
@@ -21,15 +22,15 @@ const ProfileMenu = (props) => {
   const user = useSelector(state=>state.user)
   if (user==null) 
     return (
-      <a
+      <Link
         key={'Zaloguj'}
-        href={'/login'}
+        to={'/login'}
         aria-current={'page'}
         className={classNames(
         'bg-open-know-primary text-white dark:open-know-primary'
         ,'rounded-md px-3 py-2 text-sm font-medium',
                     )}
-      > Zaloguj </a>
+      > Zaloguj </Link>
     )
   return(
     <Menu as="div" className="relative ml-3">
@@ -48,29 +49,29 @@ const ProfileMenu = (props) => {
                 className="absolute right-0 z-10 mt-2 w-48 origin-top-right rounded-md bg-white py-1 shadow-lg outline outline-1 outline-black/5 transition data-[closed]:scale-95 data-[closed]:transform data-[closed]:opacity-0 data-[enter]:duration-100 data-[leave]:duration-75 data-[enter]:ease-out data-[leave]:ease-in "
               >
                 <MenuItem>
-                  <a
-                    href="#"
+                  <Link
+                    to="#"
                     className="block px-4 py-2 text-sm text-gray-700 data-[focus]:bg-gray-100 data-[focus]:outline-none x"
                   >
                     Twój profil
-                  </a>
+                  </Link>
                 </MenuItem>
                 <MenuItem>
-                  <a
-                    href="#"
+                  <Link
+                    to="#"
                     className="block px-4 py-2 text-sm text-gray-700 data-[focus]:bg-gray-100 data-[focus]:outline-none "
                   >
                     Ustawienia
-                  </a>
+                  </Link>
                 </MenuItem>
                 <MenuItem>
-                  <a
-                    href="/logout"
+                  <Link
+                    to="/logout"
                     className="block px-4 py-2 text-sm text-gray-700 data-[focus]:bg-gray-100 data-[focus]:outline-none "
                     onClick={props.logoutHandler}
                   >
                     Wyloguj
-                  </a>
+                  </Link>
                 </MenuItem>
               </MenuItems>
     </Menu>
@@ -108,22 +109,22 @@ const AppNavbar = (props) => {
               <div className="flex space-x-4">
                 {
                   user && userLoggedInNavigation.map(item=>
-                  <a
+                  <Link
                     key={item}
-                    href='/dashboard'
+                    to='/dashboard'
                     className={classNames([
                      'text-white hover:bg-white/5 hover:text-white rounded-md px-3 py-2 text-sm font-medium'
                     ])}
                     onClick={()=>{
                       
                       setSelectedNavElem(item)}}
-                  >{item.name}</a>
+                  >{item.name}</Link>
                   )
                 }
                 {navigation.map((item) => (
-                  <a
+                  <Link
                     key={item.name}
-                    href={item.href}
+                    to={item.href}
                     aria-current={item.current ? 'page' : undefined}
                     className='text-white hover:bg-white/5 hover:text-white
                       rounded-md px-3 py-2 text-sm font-medium'
@@ -131,7 +132,7 @@ const AppNavbar = (props) => {
                     
                   >
                     {item.name}
-                  </a>
+                  </Link>
                 ))}
               </div>
             </div>

@@ -1,20 +1,17 @@
-import api from "./api";
+import axios from "axios"
+const PORT='3000'
+const baseUrl=`localhost:${PORT}`
+import {user} from '../data'
+const login = async ({username,password}) => {
+    //docelowo zapytanie do api /login
+    // pobieranie 
+    //const user = await axios.get(`${baseUrl}/login`,{username,password})
+    if(username!==user.username)
+        throw new Error("Nieprawidłowy login")
+    if (password!==user.password)
+        throw new Error("Niepoprawne hasło")
+    console.log(user)
+    return user
+}
 
-const login = async ({ username, password }) => {
-  const response = await api.post("/auth/login", {
-    email: username,
-    password,
-  });
-  return response.data;
-};
-
-const getMe = async (token) => {
-  return api.get("/auth/me", {
-    headers: {
-      Authorization: `Bearer ${token}`,
-    },
-  }).then(res => res.data);
-};
-
-
-export default { login, getMe };
+export default {login}
