@@ -54,7 +54,9 @@ export class CoursesService {
             data: {
                 name: data.name,
                 access: data.access,
-                author: authorId,
+                users: {
+                    connect: { id: authorId },
+                }
             },
         });
     }
