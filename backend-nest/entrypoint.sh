@@ -14,6 +14,6 @@ npx prisma generate
 
 echo "🗄 Prisma migrate deploy"
 npx prisma migrate deploy
-
+npx prisma db seed
 echo "🚀 Starting NestJS"
 exec npm run start:dev
