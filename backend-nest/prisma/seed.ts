@@ -1,5 +1,5 @@
 import { PrismaClient } from './generated/client';
-
+import {CourseAccess} from '../src/courses/dto/create-course.dto'
 const prisma = new PrismaClient();
 
 async function main() {
@@ -29,16 +29,16 @@ async function main() {
 
   // 2. Courses
   const coursesData = [
-    { id: 1, name: 'React Basics', author: 1, access: 'public' },
-    { id: 2, name: 'Node.js API Development', author: 2, access: 'public' },
-    { id: 3, name: 'PostgreSQL Fundamentals', author: 3, access: 'partial' },
-    { id: 4, name: 'Fullstack Project Workshop', author: 1, access: 'hidden' },
-    { id: 5, name: 'Advanced React Patterns', author: 1, access: 'partial' },
-    { id: 6, name: 'TypeScript for JS Developers', author: 2, access: 'public' },
-    { id: 7, name: 'Docker & Containers', author: 4, access: 'public' },
-    { id: 8, name: 'Data Modeling with SQL', author: 3, access: 'partial' },
-    { id: 9, name: 'UI/UX Essentials', author: 7, access: 'public' },
-    { id: 10, name: 'Web Security Basics', author: 5, access: 'hidden' },
+    { id: 1, name: 'React Basics', author: 1, access:  CourseAccess.public },
+    { id: 2, name: 'Node.js API Development', author: 2, access:  CourseAccess.public },
+    { id: 3, name: 'PostgreSQL Fundamentals', author: 3, access:  CourseAccess.partial },
+    { id: 4, name: 'Fullstack Project Workshop', author: 1, access:  CourseAccess.hidden },
+    { id: 5, name: 'Advanced React Patterns', author: 1, access:  CourseAccess.partial },
+    { id: 6, name: 'TypeScript for JS Developers', author: 2, access:  CourseAccess.public },
+    { id: 7, name: 'Docker & Containers', author: 4, access:  CourseAccess.public },
+    { id: 8, name: 'Data Modeling with SQL', author: 3, access:  CourseAccess.partial },
+    { id: 9, name: 'UI/UX Essentials', author: 7, access:  CourseAccess.public },
+    { id: 10, name: 'Web Security Basics', author: 5, access:  CourseAccess.hidden },
   ];
 
   for (const c of coursesData) {
@@ -51,23 +51,23 @@ async function main() {
 
   // 3. UsersCourses (Relacja wiele do wielu)
   const usersCoursesData = [
-    { userId: 1, courseId: 1 }, { userId: 1, courseId: 4 }, { userId: 1, courseId: 5 },
-    { userId: 2, courseId: 2 }, { userId: 2, courseId: 6 },
-    { userId: 3, courseId: 3 }, { userId: 3, courseId: 8 },
-    { userId: 4, courseId: 1 }, { userId: 4, courseId: 2 }, { userId: 4, courseId: 7 },
-    { userId: 5, courseId: 10 },
-    { userId: 6, courseId: 7 },
-    { userId: 7, courseId: 9 },
-    { userId: 8, courseId: 2 }, { userId: 8, courseId: 7 },
-    { userId: 9, courseId: 3 }, { userId: 9, courseId: 8 },
-    { userId: 10, courseId: 6 },
+    { userid: 1, courseid: 1 }, { userid: 1, courseid: 4 }, { userid: 1, courseid: 5 },
+    { userid: 2, courseid: 2 }, { userid: 2, courseid: 6 },
+    { userid: 3, courseid: 3 }, { userid: 3, courseid: 8 },
+    { userid: 4, courseid: 1 }, { userid: 4, courseid: 2 }, { userid: 4, courseid: 7 },
+    { userid: 5, courseid: 10 },
+    { userid: 6, courseid: 7 },
+    { userid: 7, courseid: 9 },
+    { userid: 8, courseid: 2 }, { userid: 8, courseid: 7 },
+    { userid: 9, courseid: 3 }, { userid: 9, courseid: 8 },
+    { userid: 10, courseid: 6 },
   ];
 
   for (const uc of usersCoursesData) {
     // Używamy upsert na tabeli łączącej (zakładając klucz złożony lub unikalny unqueId)
     await prisma.userscourses.upsert({
       where: { 
-        userid_courseid: { userId: uc.userId, courseId: uc.courseId } 
+        userid_courseid: { userid: uc.userid, courseid: uc.courseid } 
       },
       update: {},
       create: uc,
@@ -96,9 +96,9 @@ async function main() {
 
   // 5. Course Materials (JSONB)
   const materials = [
-    { courseId: 1, name: 'Wstęp do React', type: 'text', content: { type: 'text', difficulty: 'beginner', topics: ['components', 'jsx'], body: 'Wprowadzenie do komponentów i JSX.' } },
-    { courseId: 1, name: 'Renderowanie i Props', type: 'video', content: { type: 'video', difficulty: 'beginner', duration: 780, url: 'https://videos.example.com/react-basics-1.mp4' } },
-    { courseId: 1, name: 'Quiz: Podstawy React', type: 'quiz', content: { type: 'quiz', difficulty: 'beginner', questions: [{ q: 'Co to JSX?', a: ['Rozszerzenie JavaScript do opisu UI', 'Serwer HTTP', 'Biblioteka stanów'], correct: 0 }] } },
+    { courseid: 1, name: 'Wstęp do React', type: 'text', content: { type: 'text', difficulty: 'beginner', topics: ['components', 'jsx'], body: 'Wprowadzenie do komponentów i JSX.' } },
+    { courseid: 1, name: 'Renderowanie i Props', type: 'video', content: { type: 'video', difficulty: 'beginner', duration: 780, url: 'https://videos.example.com/react-basics-1.mp4' } },
+    { courseid: 1, name: 'Quiz: Podstawy React', type: 'quiz', content: { type: 'quiz', difficulty: 'beginner', questions: [{ q: 'Co to JSX?', a: ['Rozszerzenie JavaScript do opisu UI', 'Serwer HTTP', 'Biblioteka stanów'], correct: 0 }] } },
     // ... analogicznie dla reszty materiałów (skrócone dla czytelności)
   ];
 
