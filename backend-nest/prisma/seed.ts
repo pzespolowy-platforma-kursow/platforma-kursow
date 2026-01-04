@@ -1,4 +1,4 @@
-import { PrismaClient } from './generated/client';
+import { PrismaClient } from '@prisma/client';
 import {CourseAccess} from '../src/courses/dto/create-course.dto'
 const prisma = new PrismaClient();
 
