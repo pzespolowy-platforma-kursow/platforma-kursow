@@ -1,12 +1,32 @@
 import { AcademicCapIcon,CircleStackIcon,ChartBarIcon,TrashIcon,PencilIcon } from "@heroicons/react/24/outline";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
 import  PrimaryButton from "./PrimaryButton";
 import { Route,Navigate,Routes,Link} from "react-router-dom";
 import { NewCourseForm,NewCoursePageForm } from "./NewCourseForm";
-const coursesTableHeaders = ['Nazwa kursu','Data utworzenia','Kategoria','Liczba uczestników']
+import coursesService from '../service/courses'
+import { useDispatch } from "react-redux";
+import { setNewUser } from "../reducers/userReducer";
+import courses from "../service/courses";
+const coursesTableHeaders = ['Nazwa kursu','Data utworzenia','Dostęp','Liczba uczestników']
 const MyCourses = () =>{
     const user = useSelector(state=>state.user)
+    const dispatch = useDispatch()
+    useEffect(()=>{
+        async function getMyCourses(){
+            const myCourses  = await coursesService.getMyCourses()
+            console.log(myCourses)
+            dispatch(setNewUser({
+                ...user,
+                courses:myCourses
+            }))
+        }
+        getMyCourses()
+        
+        
+    },[])
+    if(!user.courses)
+        return null
     return (
         <div>
            
@@ -47,10 +67,10 @@ const MyCourses = () =>{
                 {
                     user.courses.map(course=>
                         <tr key={course.id}>
-                            <td className="px-2.5 py-2  outline outline-open-know-tertiary">{course.title}</td>
-                            <td className="px-2.5 py-2  outline outline-open-know-tertiary">{course.datetime}</td>
-                            <td className="px-2.5 py-2  outline outline-open-know-tertiary">{course.category.title}</td>
-                            <td className="px-2.5 py-2  outline outline-open-know-tertiary">{course.membersCount}</td>
+                            <td className="px-2.5 py-2  outline outline-open-know-tertiary">{course.name}</td>
+                            <td className="px-2.5 py-2  outline outline-open-know-tertiary">{course.created_at}</td>
+                            <td className="px-2.5 py-2  outline outline-open-know-tertiary">{course.access}</td>
+                            <td className="px-2.5 py-2  outline outline-open-know-tertiary">{course.membersCount? course.membersCount : 0 }</td>
                             <td className="px-2.5 py-2  ">
                                 <div className="grid grid-cols-2 gap-x-2">
                                 <button title="Usuń"><TrashIcon className="rounded-md h-6 w-6 text-gray-500 hover:text-red-400 " /></button>
@@ -74,7 +94,7 @@ const ActiveCourseBlock = (props) => {
     return (
         <div className="">
             <div className="h-full flex flex-col bg-open-know-secondary text-white px-3 py-6 rounded-md font-medium" >
-                <div className="my-2.5 text-center">{props.course.title}</div>
+                <div className="my-2.5 text-center">{props.course.name}</div>
                 <div className="mt-auto">
                     <hr className="my-4"/>
                     <div className="my-2.5 text-center">Ukończono: 60%</div>
@@ -87,6 +107,22 @@ const ActiveCourseBlock = (props) => {
 }
 const ActiveCourses = (props) => {
     const user = useSelector(state=>state.user)
+    const dispatch = useDispatch()
+    useEffect(()=>{
+        async function getMyCourses(){
+            const myCourses  = await coursesService.getMyCourses()
+            console.log(myCourses)
+            dispatch(setNewUser({
+                ...user,
+                courses:myCourses
+            }))
+        }
+        getMyCourses()
+        
+        
+    },[])
+    if(!user.courses)
+        return null
     return (
         <div className="text-gray-700">
             <h1 className="text-xl font-medium">Miło Cię widzieć, {user.username}</h1>
@@ -95,15 +131,17 @@ const ActiveCourses = (props) => {
             <div className="flex gap-x-2 p-4" >
                 
                 {
-                    user.courses.map(course =>
+                    
+                   (user.courses.map(course =>
                         <div 
                         key={course.id}
                         className="rounded-full bg-open-know-primary text-white px-4 py-2"
                         >
-                            {course.title}
+                            {course.name}
                         </div>
 
                     )
+                )
                 }
             </div>
             </div>

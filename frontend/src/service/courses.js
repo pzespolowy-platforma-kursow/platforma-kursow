@@ -1,12 +1,19 @@
 import axios from "axios"
 import {courses} from "../data"
 const PORT='3000'
-const baseUrl=`localhost:${PORT}`
+const baseUrl=`http://localhost:${PORT}`
 const getAllCourses = async (user) => {
-    //docelowo zapytanie chyba do api /user/courses
-    // pobieranie 
-    //const coursesData = await axios.get(`${baseUrl}/courses`,/*w body pewnie jakiś identyfikator usera i inne paramtery, np. wzorzec filtrujący */)
-    return courses
+    const coursesData = (await axios.get(`${baseUrl}/courses`)).data
+    return coursesData
+}
+const getMyCourses = async () => {
+    const token = JSON.parse(window.localStorage.getItem('OpenKnowUser')).accessToken
+    const myCourses = (await axios.get(`${baseUrl}/courses/my`,{
+        headers:{
+            Authorization:`Bearer ${token}`
+        }
+    })).data
+    return myCourses
 }
 
-export default {getAllCourses}
+export default {getAllCourses,getMyCourses}

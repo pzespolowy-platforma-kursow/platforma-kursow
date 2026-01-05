@@ -22,16 +22,12 @@ export class CoursesController {
         return this.coursesService.findPublic();
     }
 
-    @UseGuards(JwtAuthGuard)
-    @Get("my")
-    getMyCourses(@Req() req) {
-        return this.coursesService.getMyCourses(req.user.userId);
-    }
-
+ 
     @UseGuards(JwtAuthGuard)
     @Get('authored')
     getAuthoredCourses(@Req() req) {
         return this.coursesService.getAuthoredCourses(req.user.userId);
+
     }
 
 

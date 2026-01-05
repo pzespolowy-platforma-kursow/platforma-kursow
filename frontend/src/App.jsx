@@ -38,7 +38,7 @@ const App = () =>{
   
   useEffect(() =>{
     async function setCourses(user){
-      const courses= await coursesService.getAllCourses(user)
+      const courses= await coursesService.getAllCourses()
       dispatch(setNewCourses(courses))
     }
     dispatch(setNewUser(JSON.parse(window.localStorage.getItem('OpenKnowUser'))))

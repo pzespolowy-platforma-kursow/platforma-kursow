@@ -1,30 +1,42 @@
 import { PrismaClient } from '@prisma/client';
+<<<<<<< Updated upstream
 import { CourseAccess } from '../src/courses/dto/create-course.dto'
 import bcrypt from 'bcrypt'
+=======
+import {CourseAccess} from '../src/courses/dto/create-course.dto'
+import * as bcrypt from 'bcrypt';
+>>>>>>> Stashed changes
 const prisma = new PrismaClient();
 
 async function main() {
   console.log('Rozpoczynanie seedowania bazy danych...');
 
+  const saltRounds = 1
   // 1. Users
   const usersData = [
-    { name: 'Alice Lee', email: 'alice@example.com', password: await bcrypt.hash('password1', 10) },
-    { name: 'Bob Martin', email: 'bob@example.com', password: await bcrypt.hash('password1', 10) },
-    { name: 'Carol Nguyen', email: 'carol@example.com', password: await bcrypt.hash('password1', 10) },
-    { name: 'Dave Kowalski', email: 'dave@example.com', password: await bcrypt.hash('password1', 10) },
-    { name: 'Eve Nowak', email: 'eve@example.com', password: await bcrypt.hash('password1', 10) },
-    { name: 'Frank Zielinski', email: 'frank@example.com', password: await bcrypt.hash('password1', 10) },
-    { name: 'Grace Chen', email: 'grace@example.com', password: await bcrypt.hash('password1', 10) },
-    { name: 'Hank Adams', email: 'hank@example.com', password: await bcrypt.hash('password1', 10) },
-    { name: 'Ivy Kaczmarek', email: 'ivy@example.com', password: await bcrypt.hash('password1', 10) },
-    { name: 'Jack Smith', email: 'jack@example.com', password: await bcrypt.hash('password1', 10) },
+
+    { id: 1, name: 'Alice Lee', email: 'alice@example.com', password:(await bcrypt.hash('password1',saltRounds)) },
+    { id: 2, name: 'Bob Martin', email: 'bob@example.com', password:(await bcrypt.hash('password1',saltRounds)) },
+    { id: 3, name: 'Carol Nguyen', email: 'carol@example.com', password:(await bcrypt.hash('password1',saltRounds)) },
+    { id: 4, name: 'Dave Kowalski', email: 'dave@example.com', password:(await bcrypt.hash('password1',saltRounds)) },
+    { id: 5, name: 'Eve Nowak', email: 'eve@example.com', password:(await bcrypt.hash('password1',saltRounds)) },
+    { id: 6, name: 'Frank Zielinski', email: 'frank@example.com', password:(await bcrypt.hash('password1',saltRounds)) },
+    { id: 7, name: 'Grace Chen', email: 'grace@example.com', password:(await bcrypt.hash('password1',saltRounds)) },
+    { id: 8, name: 'Hank Adams', email: 'hank@example.com', password:(await bcrypt.hash('password1',saltRounds)) },
+    { id: 9, name: 'Ivy Kaczmarek', email: 'ivy@example.com', password:(await bcrypt.hash('password1',saltRounds)) },
+    { id: 10, name: 'Jack Smith', email: 'jack@example.com', password:(await bcrypt.hash('password1',saltRounds)) },
+
   ];
 
   for (const u of usersData) {
     await prisma.users.upsert({
       where: { email: u.email }, // ✅ ТУТ ГОЛОВНА ФІКСА
       update: {},
-      create: u,
+      create: {
+        name:u.name,
+        email:u.email,
+        password:u.password
+      },
     });
   }
 
