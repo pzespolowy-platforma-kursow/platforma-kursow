@@ -1,11 +1,7 @@
 import { PrismaClient } from '@prisma/client';
-<<<<<<< Updated upstream
 import { CourseAccess } from '../src/courses/dto/create-course.dto'
 import bcrypt from 'bcrypt'
-=======
-import {CourseAccess} from '../src/courses/dto/create-course.dto'
-import * as bcrypt from 'bcrypt';
->>>>>>> Stashed changes
+
 const prisma = new PrismaClient();
 
 async function main() {
