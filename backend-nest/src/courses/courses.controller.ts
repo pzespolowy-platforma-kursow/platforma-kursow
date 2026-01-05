@@ -25,7 +25,13 @@ export class CoursesController {
     @UseGuards(JwtAuthGuard)
     @Get("my")
     getMyCourses(@Req() req) {
-        return this.coursesService.getMyCourses(req.user.sub);
+        return this.coursesService.getMyCourses(req.user.userId);
+    }
+
+    @UseGuards(JwtAuthGuard)
+    @Get('authored')
+    getAuthoredCourses(@Req() req) {
+        return this.coursesService.getAuthoredCourses(req.user.userId);
     }
 
 
@@ -75,7 +81,7 @@ export class CoursesController {
     ) {
         return this.coursesService.addCourseContent(
             Number(courseId),
-            req.user.sub,
+            req.user.userId,
             dto,
         );
     }
@@ -88,6 +94,32 @@ export class CoursesController {
         @Req() req,
     ) {
         return this.coursesService.getMaterials(
+            Number(courseId),
+            req.user.userId,
+        );
+    }
+
+    @UseGuards(JwtAuthGuard)
+    @Post(':courseId/materials/:materialId/complete')
+    completeMaterial(
+        @Param('courseId') courseId: string,
+        @Param('materialId') materialId: string,
+        @Req() req,
+    ) {
+        return this.coursesService.completeMaterialInCourse(
+            Number(courseId),
+            Number(materialId),
+            req.user.userId,
+        );
+    }
+
+    @UseGuards(JwtAuthGuard)
+    @Get(':id/materials/percantage')
+    getMaterialsPercantage(
+        @Param('id') courseId: string,
+        @Req() req,
+    ) {
+        return this.coursesService.getMaterialsPercantage(
             Number(courseId),
             req.user.userId,
         );

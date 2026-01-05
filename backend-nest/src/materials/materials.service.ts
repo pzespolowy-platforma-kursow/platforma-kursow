@@ -31,15 +31,18 @@ export class MaterialsService {
 
     const checkpoint = userCourse.checkpoints[0];
 
-    if (material.uniqueid !== checkpoint.points + 1) {
-      throw new ForbiddenException('Material locked');
+    if (material.uniqueid <= checkpoint.points) {
+      return { success: true, alreadyCompleted: true };
     }
 
-    await this.prisma.checkpoints.update({
-      where: { uniqueid: checkpoint.uniqueid },
-      data: { points: { increment: 1 } },
-    });
+    if (material.uniqueid === checkpoint.points + 1) {
+      await this.prisma.checkpoints.update({
+        where: { uniqueid: checkpoint.uniqueid },
+        data: { points: { increment: 1 } },
+      });
+      return { success: true, newlyCompleted: true };
+    }
 
-    return { success: true };
+    throw new ForbiddenException('Material locked');
   }
 }

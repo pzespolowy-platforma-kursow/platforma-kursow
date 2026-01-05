@@ -193,5 +193,100 @@ export class CoursesService {
         });
     }
 
+    // oznacz materiał jako ukończony (przeniesiona logika z MaterialsService)
+    async completeMaterialInCourse(
+        courseId: number,
+        materialUniqueId: number,
+        userId: number,
+    ) {
+        const material = await this.prisma.coursematerials.findUnique({
+            where: { uniqueid: materialUniqueId },
+        });
+
+        if (!material || material.courseid !== courseId) throw new NotFoundException();
+
+        const userCourse = await this.prisma.userscourses.findUnique({
+            where: {
+                userid_courseid: {
+                    userid: userId,
+                    courseid: courseId,
+                },
+            },
+            include: { checkpoints: true },
+        });
+
+        if (!userCourse) throw new ForbiddenException();
+
+        const checkpoint = userCourse.checkpoints[0];
+
+        // jeśli materiał już został ukończony wcześniej — zwracamy sukces bez zmiany
+        if (material.uniqueid <= checkpoint.points) {
+            return { success: true, alreadyCompleted: true };
+        }
+
+        // jeśli to następny odblokowany materiał — inkrementujemy punkty
+        if (material.uniqueid === checkpoint.points + 1) {
+            await this.prisma.checkpoints.update({
+                where: { uniqueid: checkpoint.uniqueid },
+                data: { points: { increment: 1 } },
+            });
+            return { success: true, newlyCompleted: true };
+        }
+
+        // w przeciwnym razie materiał jest zablokowany
+        throw new ForbiddenException('Material locked');
+    }
+
+    // zwraca procent ukończenia kursu dla użytkownika
+    async getMaterialsPercantage(courseId: number, userId: number) {
+        const course = await this.prisma.courses.findUnique({ where: { id: courseId } });
+        if (!course) throw new NotFoundException('Course not found');
+
+        const total = await this.prisma.coursematerials.count({ where: { courseid: courseId } });
+
+        // autor ma 100%
+        if (course.author === userId) {
+            return { percentage: total === 0 ? 0 : 100, points: total, total };
+        }
+
+        const userCourse = await this.prisma.userscourses.findUnique({
+            where: {
+                userid_courseid: {
+                    userid: userId,
+                    courseid: courseId,
+                },
+            },
+            include: { checkpoints: true },
+        });
+
+        if (!userCourse) throw new ForbiddenException('Not enrolled');
+
+        const checkpoint = userCourse.checkpoints[0];
+        const rawPoints = checkpoint?.points ?? 0;
+
+        // points powinny reprezentować liczbę ukończonych materiałów;
+        // zabezpieczamy przypadki gdy wartość w DB jest większa niż total
+        const points = Math.min(rawPoints, total);
+
+        const percentage = total === 0 ? 0 : Math.min(100, Math.round((points / total) * 100));
+
+        return { percentage, points, total };
+    }
+
+    // zwraca kursy, których autorem jest podany użytkownik
+    getAuthoredCourses(userId: number) {
+        return this.prisma.courses.findMany({
+            where: { author: userId },
+            select: {
+                id: true,
+                name: true,
+                access: true,
+                created_at: true,
+                author: true,
+            },
+            orderBy: { created_at: 'desc' },
+        });
+    }
+
 
 }
