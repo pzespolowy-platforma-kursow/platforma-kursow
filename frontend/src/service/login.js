@@ -15,4 +15,8 @@ const login = async ({username,password}) => {
     return user
 }
 
-export default {login}
+const register = async (_user) => {
+    const user = (await axios.post(`${baseUrl}/auth/register`,_user)).data
+    return user
+}
+export default {login,register}
