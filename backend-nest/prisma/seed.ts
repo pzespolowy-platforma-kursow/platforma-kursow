@@ -70,6 +70,7 @@ async function main() {
     } else {
       coursesCreated.push(existing.id);
     }
+
   }
 
   // 3. UsersCourses (Relacja wiele do wielu)

@@ -4,6 +4,7 @@ import { useState } from "react"
 import { useSelector,useDispatch  } from "react-redux"
 import { setNewCourse, updateCoursePage } from "../reducers/newCourseReducer";
 import { useParams,useNavigate } from "react-router-dom";
+import coursesService from "../service/courses";
 const NewCoursePageForm =() =>{
     const newCourse = useSelector(state =>state.newCourse)
     const pageCount=useSelector(state=>state.newCourse.pageNumber)
@@ -13,11 +14,37 @@ const NewCoursePageForm =() =>{
     
     const dispatch = useDispatch()
     
-    const handleSave = () =>{
+    const handleSave = async () =>{
         //dalej odpowiedni request do api, aby zapisać w bazie
-        
+        const backendAccessLabels = [
+            'public',
+            'partial',
+            'hidden'
+        ]
+        const createdCourse = await coursesService.createCourse({
+            name : newCourse.title,
+            access : backendAccessLabels[newCourse.access-1] //minus 1, bo różnica indeksowań
+        })
+        const createdContent = await coursesService.createCourseContent({
+            name : newCourse.title,
+            type: 'text', //na razie mamy w planach tylko artykuły
+            content:{
+                points:newCourse.points,
+                difficulty:newCourse.difficulty,
+                //UWAGA POWYŻSZY SCHEMAT JEST NA RAZIE WIĄŻĄCY
+                // WSZYSTKICH.
+                //Json opisujący materiały/content danego kursu,
+                //  który przechowujemy w bazie  jest zdefinowany
+                // przez użytkownika, tzn jeśli
+                // zapomnimy o tych polach to serwer i tak odpowie poprawnie,
+            }
+            
+        },createdCourse.id)
+        // todo wysłać strony do backendu, chyba w pętli, bo można umieszczać po jednej
         console.log("saving new course:")
         console.log(newCourse)
+        console.log(createdCourse)
+        console.log(createdContent)
     }
     
     return(
@@ -130,6 +157,8 @@ const NewCourseForm = () =>{
             title,
             access:selectedAccessLevel.id,
             tags,
+            difficulty:selectedDifficultyLevel,
+            points,
             pageNumber:parseInt(pageNumber),
             pages:[...Array(parseInt(pageNumber)).keys()].map(k=>k+1).map(i=>Object({
                 id:i,
