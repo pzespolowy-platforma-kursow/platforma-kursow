@@ -6,7 +6,7 @@ const getAllCourses = async (user) => {
     const coursesData = (await axios.get(`${baseUrl}/courses`)).data
     return coursesData
 }
-const getMyCourses = async () => {
+const getActiveCourses = async () => {
     const token = JSON.parse(window.localStorage.getItem('OpenKnowUser')).accessToken
     const myCourses = (await axios.get(`${baseUrl}/courses/my`,{
         headers:{
@@ -16,4 +16,13 @@ const getMyCourses = async () => {
     return myCourses
 }
 
-export default {getAllCourses,getMyCourses}
+const getMyCourses = async () => {
+    const token = JSON.parse(window.localStorage.getItem('OpenKnowUser')).accessToken
+    const activeCourses = (await axios.get(`${baseUrl}/courses/authored`,{
+        headers:{
+            Authorization:`Bearer ${token}`
+        }
+    })).data
+    return activeCourses
+}
+export default {getAllCourses,getMyCourses,getActiveCourses}
