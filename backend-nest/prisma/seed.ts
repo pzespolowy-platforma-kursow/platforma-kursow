@@ -11,52 +11,65 @@ async function main() {
   // 1. Users
   const usersData = [
 
-    { id: 1, name: 'Alice Lee', email: 'alice@example.com', password:(await bcrypt.hash('password1',saltRounds)) },
-    { id: 2, name: 'Bob Martin', email: 'bob@example.com', password:(await bcrypt.hash('password1',saltRounds)) },
-    { id: 3, name: 'Carol Nguyen', email: 'carol@example.com', password:(await bcrypt.hash('password1',saltRounds)) },
-    { id: 4, name: 'Dave Kowalski', email: 'dave@example.com', password:(await bcrypt.hash('password1',saltRounds)) },
-    { id: 5, name: 'Eve Nowak', email: 'eve@example.com', password:(await bcrypt.hash('password1',saltRounds)) },
-    { id: 6, name: 'Frank Zielinski', email: 'frank@example.com', password:(await bcrypt.hash('password1',saltRounds)) },
-    { id: 7, name: 'Grace Chen', email: 'grace@example.com', password:(await bcrypt.hash('password1',saltRounds)) },
-    { id: 8, name: 'Hank Adams', email: 'hank@example.com', password:(await bcrypt.hash('password1',saltRounds)) },
-    { id: 9, name: 'Ivy Kaczmarek', email: 'ivy@example.com', password:(await bcrypt.hash('password1',saltRounds)) },
-    { id: 10, name: 'Jack Smith', email: 'jack@example.com', password:(await bcrypt.hash('password1',saltRounds)) },
+    { name: 'Alice Lee', email: 'alice@example.com', password:(await bcrypt.hash('password1',saltRounds)) },
+    { name: 'Bob Martin', email: 'bob@example.com', password:(await bcrypt.hash('password1',saltRounds)) },
+    { name: 'Carol Nguyen', email: 'carol@example.com', password:(await bcrypt.hash('password1',saltRounds)) },
+    { name: 'Dave Kowalski', email: 'dave@example.com', password:(await bcrypt.hash('password1',saltRounds)) },
+    { name: 'Eve Nowak', email: 'eve@example.com', password:(await bcrypt.hash('password1',saltRounds)) },
+    { name: 'Frank Zielinski', email: 'frank@example.com', password:(await bcrypt.hash('password1',saltRounds)) },
+    { name: 'Grace Chen', email: 'grace@example.com', password:(await bcrypt.hash('password1',saltRounds)) },
+    { name: 'Hank Adams', email: 'hank@example.com', password:(await bcrypt.hash('password1',saltRounds)) },
+    { name: 'Ivy Kaczmarek', email: 'ivy@example.com', password:(await bcrypt.hash('password1',saltRounds)) },
+    { name: 'Jack Smith', email: 'jack@example.com', password:(await bcrypt.hash('password1',saltRounds)) },
 
   ];
 
+  const usersCreated: number[] = [];
   for (const u of usersData) {
-    await prisma.users.upsert({
-      where: { email: u.email }, // ✅ ТУТ ГОЛОВНА ФІКСА
+    const created = await prisma.users.upsert({
+      where: { email: u.email }, // unique by email
       update: {},
       create: {
-        name:u.name,
-        email:u.email,
-        password:u.password
+        name: u.name,
+        email: u.email,
+        password: u.password,
       },
     });
+    usersCreated.push(created.id);
   }
 
 
+  // Ensure `percentage` column exists (DB might be older schema)
+  await prisma.$executeRaw`ALTER TABLE courses ADD COLUMN IF NOT EXISTS percentage integer DEFAULT 0;`;
+  // Ensure `pages_count` column exists on course materials
+  await prisma.$executeRaw`ALTER TABLE coursematerials ADD COLUMN IF NOT EXISTS pages_count integer DEFAULT 0;`;
+
   // 2. Courses
   const coursesData = [
-    { id: 1, name: 'React Basics', author: 1, access: CourseAccess.public },
-    { id: 2, name: 'Node.js API Development', author: 2, access: CourseAccess.public },
-    { id: 3, name: 'PostgreSQL Fundamentals', author: 3, access: CourseAccess.partial },
-    { id: 4, name: 'Fullstack Project Workshop', author: 1, access: CourseAccess.hidden },
-    { id: 5, name: 'Advanced React Patterns', author: 1, access: CourseAccess.partial },
-    { id: 6, name: 'TypeScript for JS Developers', author: 2, access: CourseAccess.public },
-    { id: 7, name: 'Docker & Containers', author: 4, access: CourseAccess.public },
-    { id: 8, name: 'Data Modeling with SQL', author: 3, access: CourseAccess.partial },
-    { id: 9, name: 'UI/UX Essentials', author: 7, access: CourseAccess.public },
-    { id: 10, name: 'Web Security Basics', author: 5, access: CourseAccess.hidden },
+    { name: 'React Basics', author: 1, access: CourseAccess.public },
+    { name: 'Node.js API Development', author: 2, access: CourseAccess.public },
+    { name: 'PostgreSQL Fundamentals', author: 3, access: CourseAccess.partial },
+    { name: 'Fullstack Project Workshop', author: 1, access: CourseAccess.hidden },
+    { name: 'Advanced React Patterns', author: 1, access: CourseAccess.partial },
+    { name: 'TypeScript for JS Developers', author: 2, access: CourseAccess.public },
+    { name: 'Docker & Containers', author: 4, access: CourseAccess.public },
+    { name: 'Data Modeling with SQL', author: 3, access: CourseAccess.partial },
+    { name: 'UI/UX Essentials', author: 7, access: CourseAccess.public },
+    { name: 'Web Security Basics', author: 5, access: CourseAccess.hidden },
   ];
 
+  const coursesCreated: number[] = [];
   for (const c of coursesData) {
-    await prisma.courses.upsert({
-      where: { id: c.id },
-      update: {},
-      create: c,
-    });
+    // map author index (1-based in the original data) to actual user id
+    const authorId = usersCreated[c.author - 1];
+    // try to find by name+author to avoid duplicates
+    let existing = await prisma.courses.findFirst({ where: { name: c.name, author: authorId } });
+    if (!existing) {
+      const created = await prisma.courses.create({ data: { name: c.name, access: c.access, users: { connect: { id: authorId } } } });
+      coursesCreated.push(created.id);
+    } else {
+      coursesCreated.push(existing.id);
+    }
   }
 
   // 3. UsersCourses (Relacja wiele do wielu)
@@ -75,34 +88,18 @@ async function main() {
 
   for (const uc of usersCoursesData) {
     // Używamy upsert na tabeli łączącej (zakładając klucz złożony lub unikalny unqueId)
+    const mappedUserId = usersCreated[uc.userid - 1];
+    const mappedCourseId = coursesCreated[uc.courseid - 1];
     await prisma.userscourses.upsert({
       where: {
-        userid_courseid: { userid: uc.userid, courseid: uc.courseid }
+        userid_courseid: { userid: mappedUserId, courseid: mappedCourseId }
       },
       update: {},
-      create: uc,
+      create: { userid: mappedUserId, courseid: mappedCourseId },
     });
   }
 
-  // 4. Checkpoints (Logika CASE z SQL)
-  const allUserCourses = await prisma.userscourses.findMany();
-
-  for (const uc of allUserCourses) {
-    let points = 0;
-    if ([1, 2].includes(uc.courseid)) points = 25;
-    else if ([3, 8].includes(uc.courseid)) points = 40;
-    else if ([4, 10].includes(uc.courseid)) points = 10;
-    else if ([5, 9].includes(uc.courseid)) points = 60;
-    else if (uc.courseid === 6) points = 50;
-    else if (uc.courseid === 7) points = 30;
-
-    await prisma.checkpoints.create({
-      data: {
-        user_course_id: uc.uniqueid,
-        points: points,
-      },
-    });
-  }
+  // 4. (Previously checkpoints) - progress is tracked per-material in usersmaterialprogress
 
   // 5. Course Materials (JSONB)
   const materials = [
@@ -114,8 +111,9 @@ async function main() {
 
   // Przykład pętli dla materiałów (możesz dodać wszystkie dane z SQL tutaj)
   for (const m of materials) {
+    const mappedCourseId = coursesCreated[m.courseid - 1];
     await prisma.coursematerials.create({
-      data: m,
+      data: { courseid: mappedCourseId, name: m.name, type: m.type, content: m.content, pages_count: 0 },
     });
   }
 

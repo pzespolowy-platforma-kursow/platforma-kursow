@@ -45,20 +45,6 @@ VALUES
   (10, 6)
 ON CONFLICT DO NOTHING;
 
--- Checkpoints
--- Using auto-generated UniqueID, so omit it
--- Seed varied checkpoints (0-100) for enrolled users
-INSERT INTO checkpoints (user_course_id, points)
-SELECT uc.uniqueid, CASE 
-  WHEN uc.courseid IN (1,2) THEN 25
-  WHEN uc.courseid IN (3,8) THEN 40
-  WHEN uc.courseid IN (4,10) THEN 10
-  WHEN uc.courseid IN (5,9) THEN 60
-  WHEN uc.courseid IN (6) THEN 50
-  WHEN uc.courseid IN (7) THEN 30
-  ELSE 0
-END
-FROM userscourses uc;
 
 -- Course Materials (JSONB content)
 -- CourseMaterials: 3–5 per course, realistic JSONB content with types text, video, quiz
