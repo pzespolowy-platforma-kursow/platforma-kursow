@@ -7,7 +7,6 @@ import { NewCourseForm,NewCoursePageForm } from "./NewCourseForm";
 import coursesService from '../service/courses'
 import { useDispatch } from "react-redux";
 import { setNewUser } from "../reducers/userReducer";
-import courses from "../service/courses";
 const coursesTableHeaders = ['Nazwa kursu','Data utworzenia','Dostęp','Liczba uczestników']
 const MyCourses = () =>{
     const user = useSelector(state=>state.user)
@@ -30,7 +29,7 @@ const MyCourses = () =>{
     return (
         <div>
            
-        <div className="flex ">
+        <div>
             <div>
             <h2 className="font-medium text-gray-700">Moje kursy</h2>
             <div className="grid grid-cols-2  my-8">
@@ -47,8 +46,8 @@ const MyCourses = () =>{
                 </div>
             </div>
 
-            <div className="my-8">
-            <table >
+            <div className="my-8 ">
+            <table className="w-10/10">
                 <tbody>
                 <tr >
                 {
@@ -109,15 +108,15 @@ const ActiveCourses = (props) => {
     const user = useSelector(state=>state.user)
     const dispatch = useDispatch()
     useEffect(()=>{
-        async function getMyCourses(){
-            const myCourses  = await coursesService.getMyCourses()
+        async function getActiveCourses(){
+            const myCourses  = await coursesService.getActiveCourses()
             console.log(myCourses)
             dispatch(setNewUser({
                 ...user,
                 courses:myCourses
             }))
         }
-        getMyCourses()
+        getActiveCourses()
         
         
     },[])
@@ -125,7 +124,7 @@ const ActiveCourses = (props) => {
         return null
     return (
         <div className="text-gray-700">
-            <h1 className="text-xl font-medium">Miło Cię widzieć, {user.username}</h1>
+            <h1 className="text-xl font-medium">Miło Cię widzieć, {user.user.name}</h1>
             <div className="my-4 text-black ">
                 Mogą Cię zainteresować:
             <div className="flex gap-x-2 p-4" >
