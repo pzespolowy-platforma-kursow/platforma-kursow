@@ -218,7 +218,7 @@ const UserDashboard = () =>{
                             : <Navigate replace to="../new" />
                         }/>
                     </Route>
-                    <Route path='/statictics' element={<Statistics />} />
+                    <Route path='/statistics' element={<Statistics />} />
                 </Routes>
             
             </div>
