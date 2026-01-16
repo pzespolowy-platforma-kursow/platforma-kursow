@@ -1,6 +1,5 @@
 generator client {
-  provider      = "prisma-client-js"
-  binaryTargets = ["native", "linux-musl-openssl-3.0.x"]
+  provider = "prisma-client-js"
 }
 
 datasource db {
@@ -8,12 +7,6 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-model checkpoints {
-  uniqueid       Int          @id @default(autoincrement())
-  user_course_id Int
-  points         Int          @default(0)
-  userscourses   userscourses @relation(fields: [user_course_id], references: [uniqueid], onDelete: Cascade, onUpdate: NoAction)
-}
 
 model coursematerials {
   uniqueid   Int       @id @default(autoincrement())
@@ -21,6 +14,9 @@ model coursematerials {
   type       String    @db.VarChar(50)
   name       String    @db.VarChar(255)
   courseid   Int
+  pages_count Int      @default(0)
+  materialpages materialpages[]
+  usersmaterialprogress usersmaterialprogress[]
   created_at DateTime? @default(now()) @db.Timestamp(6)
   courses    courses   @relation(fields: [courseid], references: [id], onDelete: Cascade, onUpdate: NoAction)
 
@@ -33,6 +29,7 @@ model courses {
   author          Int
   access          accesslevel
   created_at      DateTime?         @default(now()) @db.Timestamp(6)
+  percentage      Int               @default(0)
   coursematerials coursematerials[]
   users           users             @relation(fields: [author], references: [id], onDelete: Cascade, onUpdate: NoAction)
   userscourses    userscourses[]
@@ -54,13 +51,40 @@ model userscourses {
   uniqueid    Int           @id @default(autoincrement())
   userid      Int
   courseid    Int
-  checkpoints checkpoints[]
+  usersmaterialprogress usersmaterialprogress[]
   courses     courses       @relation(fields: [courseid], references: [id], onDelete: Cascade, onUpdate: NoAction)
   users       users         @relation(fields: [userid], references: [id], onDelete: Cascade, onUpdate: NoAction)
 
   @@unique([userid, courseid], map: "unique_userid_courseid")
   @@index([courseid], map: "idx_userscourses_courseid")
   @@index([userid], map: "idx_userscourses_userid")
+}
+
+model materialpages {
+  uniqueid    Int       @id @default(autoincrement())
+  materialid  Int
+  page_number Int
+  content     Json
+  title       String?   @db.VarChar(255)
+  created_at  DateTime? @default(now()) @db.Timestamp(6)
+  coursematerials coursematerials @relation(fields: [materialid], references: [uniqueid], onDelete: Cascade)
+
+  @@index([materialid], map: "idx_materialpages_materialid")
+  @@unique([materialid, page_number], map: "unique_material_page")
+}
+
+model usersmaterialprogress {
+  uniqueid       Int           @id @default(autoincrement())
+  userscoursesid Int
+  materialid     Int
+  last_page      Int           @default(0)
+  completed      Boolean       @default(false)
+  completed_at   DateTime?
+  userscourses   userscourses  @relation(fields: [userscoursesid], references: [uniqueid], onDelete: Cascade)
+  coursematerials coursematerials @relation(fields: [materialid], references: [uniqueid], onDelete: Cascade)
+
+  @@unique([userscoursesid, materialid], map: "unique_userscourses_material")
+  @@index([userscoursesid], map: "idx_ump_userscoursesid")
 }
 
 enum accesslevel {

@@ -11,6 +11,7 @@ import { CoursesService } from './courses.service';
 import { CreateCourseDto } from './dto/create-course.dto';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { CreateMaterialDto } from './dto/create-material.dto';
+import { CreateMaterialPageDto } from './dto/create-material-page.dto';
 
 @Controller('courses')
 export class CoursesController {
@@ -21,6 +22,20 @@ export class CoursesController {
     findPublic() {
         return this.coursesService.findPublic();
     }
+    
+    @UseGuards(JwtAuthGuard)
+    @Get("my")
+    getMyCourses(@Req() req) {
+        return this.coursesService.getMyCourses(req.user.userId);
+    }
+ 
+    @UseGuards(JwtAuthGuard)
+    @Get('authored')
+    getAuthoredCourses(@Req() req) {
+        return this.coursesService.getAuthoredCourses(req.user.userId);
+
+    }
+
 
     // GET /courses/:id
     @Get(':id')
@@ -85,6 +100,99 @@ export class CoursesController {
             req.user.userId,
         );
     }
+
+    @UseGuards(JwtAuthGuard)
+    @Post(':courseId/materials/:materialId/complete')
+    completeMaterial(
+        @Param('courseId') courseId: string,
+        @Param('materialId') materialId: string,
+        @Req() req,
+    ) {
+        return this.coursesService.completeMaterialInCourse(
+            Number(courseId),
+            Number(materialId),
+            req.user.userId,
+        );
+    }
+
+    @Get(':courseId/materials/:materialId/page/:page')
+    getMaterialPage(
+        @Param('courseId') courseId: string,
+        @Param('materialId') materialId: string,
+        @Param('page') page: string,
+        @Req() req,
+    ) {
+        return this.coursesService.getMaterialPage(
+            Number(courseId),
+            Number(materialId),
+            Number(page),
+            req?.user?.userId,
+        );
+    }
+
+    @Get(':courseId/materials/:materialId/page/:page/next')
+    getNextMaterialPage(
+        @Param('courseId') courseId: string,
+        @Param('materialId') materialId: string,
+        @Param('page') page: string,
+        @Req() req,
+    ) {
+        return this.coursesService.getNextMaterialPage(
+            Number(courseId),
+            Number(materialId),
+            Number(page),
+            req?.user?.userId,
+        );
+    }
+
+    @Get(':courseId/materials/:materialId/page/:page/previous')
+    getPreviousMaterialPage(
+        @Param('courseId') courseId: string,
+        @Param('materialId') materialId: string,
+        @Param('page') page: string,
+        @Req() req,
+    ) {
+        return this.coursesService.getPreviousMaterialPage(
+            Number(courseId),
+            Number(materialId),
+            Number(page),
+            req?.user?.userId,
+        );
+    }
+
+    @UseGuards(JwtAuthGuard)
+    @Post(':courseId/materials/:materialId/page/:page/view')
+    viewMaterialPage(
+        @Param('courseId') courseId: string,
+        @Param('materialId') materialId: string,
+        @Param('page') page: string,
+        @Req() req,
+    ) {
+        return this.coursesService.viewMaterialPage(
+            Number(courseId),
+            Number(materialId),
+            Number(page),
+            req.user.userId,
+        );
+    }
+
+    @UseGuards(JwtAuthGuard)
+    @Post(':courseId/materials/:materialId/pages')
+    createMaterialPage(
+        @Param('courseId') courseId: string,
+        @Param('materialId') materialId: string,
+        @Body() dto: CreateMaterialPageDto,
+        @Req() req,
+    ) {
+        return this.coursesService.createMaterialPage(
+            Number(courseId),
+            Number(materialId),
+            dto,
+            req.user.userId,
+        );
+    }
+
+    
 
 
 }

@@ -21,6 +21,7 @@ CREATE TABLE IF NOT EXISTS Courses (
     Name VARCHAR(255) NOT NULL,
     Author INT NOT NULL,            -- FK -> Users(id)
     Access AccessLevel NOT NULL,    -- np. "public", "partial", "hidden"
+    Percentage INT DEFAULT 0,
     created_at TIMESTAMP DEFAULT NOW(),
     -- Powiązanie Foreign Key z tabelą Users
     FOREIGN KEY (Author) REFERENCES Users(id) ON DELETE CASCADE
@@ -43,13 +44,7 @@ CREATE TABLE IF NOT EXISTS UsersCourses (
     CONSTRAINT unique_UserID_CourseID UNIQUE (UserID, CourseID)
 );
 
-CREATE TABLE IF NOT EXISTS Checkpoints (
-    UniqueID SERIAL PRIMARY KEY,
-    user_course_id INT NOT NULL,      -- FK -> UsersCourses(UniqueID)
-    Points INT NOT NULL DEFAULT 0,
-
-    FOREIGN KEY (user_course_id) REFERENCES UsersCourses(UniqueID) ON DELETE CASCADE
-);
+-- Checkpoints table removed (progress tracked per-material now)
 
 CREATE TABLE IF NOT EXISTS CourseMaterials (
     UniqueID SERIAL PRIMARY KEY,    
@@ -57,6 +52,7 @@ CREATE TABLE IF NOT EXISTS CourseMaterials (
     Type VARCHAR(50) NOT NULL,      -- np. "text", "video", "quiz"
     Name VARCHAR(255) NOT NULL,
     CourseID INT NOT NULL,          -- FK -> Courses(id)
+    Pages_Count INT DEFAULT 0,
 
     created_at TIMESTAMP DEFAULT NOW(),
 
@@ -75,3 +71,29 @@ CREATE INDEX IF NOT EXISTS idx_userscourses_CourseID ON UsersCourses(CourseID);
 CREATE INDEX IF NOT EXISTS idx_courses_author ON Courses(Author);
 -- Indeks dla wyświetlenia wszystkich materiałów danego kursu
 CREATE INDEX IF NOT EXISTS idx_coursematerials_CourseID ON CourseMaterials(CourseID);
+
+-- TABLE: MaterialPages (strony materiałów)
+CREATE TABLE IF NOT EXISTS materialpages (
+    uniqueid SERIAL PRIMARY KEY,
+    materialid INT NOT NULL,
+    page_number INT NOT NULL,
+    content JSONB NOT NULL,
+    title VARCHAR(255),
+    created_at TIMESTAMP DEFAULT NOW(),
+    FOREIGN KEY (materialid) REFERENCES coursematerials(uniqueid) ON DELETE CASCADE
+);
+CREATE INDEX IF NOT EXISTS idx_materialpages_materialid ON materialpages(materialid);
+
+-- TABLE: UsersMaterialProgress (postęp użytkownika per materiał)
+CREATE TABLE IF NOT EXISTS usersmaterialprogress (
+    uniqueid SERIAL PRIMARY KEY,
+    userscoursesid INT NOT NULL,
+    materialid INT NOT NULL,
+    last_page INT DEFAULT 0,
+    completed BOOLEAN DEFAULT FALSE,
+    completed_at TIMESTAMP,
+    FOREIGN KEY (userscoursesid) REFERENCES userscourses(uniqueid) ON DELETE CASCADE,
+    FOREIGN KEY (materialid) REFERENCES coursematerials(uniqueid) ON DELETE CASCADE,
+    CONSTRAINT unique_userscourses_material UNIQUE (userscoursesid, materialid)
+);
+CREATE INDEX IF NOT EXISTS idx_ump_userscoursesid ON usersmaterialprogress(userscoursesid);

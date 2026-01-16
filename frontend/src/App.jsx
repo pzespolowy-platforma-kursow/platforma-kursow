@@ -11,6 +11,7 @@ import './App.css'
 import { setNewCourses } from "./reducers/coursesReducer";
 import { Navigate, Route, BrowserRouter as Router, Routes } from "react-router-dom";
 import UserDashboard from "./components/UserDashboard";
+import RegisterForm from "./components/RegisterForm";
 const App = () =>{
   const dispatch =useDispatch();
   const [username,setUsername] =useState('')
@@ -38,7 +39,7 @@ const App = () =>{
   
   useEffect(() =>{
     async function setCourses(user){
-      const courses= await coursesService.getAllCourses(user)
+      const courses= await coursesService.getAllCourses()
       dispatch(setNewCourses(courses))
     }
     dispatch(setNewUser(JSON.parse(window.localStorage.getItem('OpenKnowUser'))))
@@ -49,7 +50,7 @@ const App = () =>{
       <Router>
         <AppNavbar logoutHandler={(event)=>handleLogout(event)} />
         <Routes>
-          
+          <Route path='/register' element={<RegisterForm />} />
           <Route path='/login' element={
             user===null?
             <LoginForm
@@ -67,6 +68,7 @@ const App = () =>{
           <Route path='/logout' 
             element={<Navigate replace to='/' />}
           />
+          
         </Routes>
       
       
