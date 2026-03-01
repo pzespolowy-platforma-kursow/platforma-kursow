@@ -88,7 +88,7 @@ export class CoursesController {
         );
     }
 
-    // courses.controller.ts
+    // GET /courses/:id/materials (zalogowany)
     @UseGuards(JwtAuthGuard)
     @Get(':id/materials')
     getMaterials(
