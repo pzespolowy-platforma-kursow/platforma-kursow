@@ -22,3 +22,9 @@
 *.njsproj
 *.sln
 *.sw?
+__pycache__
+.pytest_cache
+.venv
+backend-nest/prisma
+.nvimlog
+.pymon

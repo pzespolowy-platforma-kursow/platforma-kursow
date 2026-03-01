@@ -7,36 +7,38 @@ const Course = ({course}) => {
     <article key={course.id} className="flex max-w-xl flex-col items-start justify-between"> 
             <div className="flex items-center gap-x-4 text-xs">
                     <time dateTime={course.datetime} className="text-black">
-                    {course.date}
+                    {course.created_at}
                     </time>
-                    <span className="font-medium">{course.tags[0]}</span>
+                    <span className="font-medium">{course.tags ? course.tags[0] : null}</span>
                     <Link
-                    to={course.category.href}
+                    to={course.category ? course.category.href :null}
                     className="relative z-10 rounded-full bg-open-know-tertiary px-3 py-1.5 font-medium text-black hover:bg-open-know-secondary hover:text-white"
                     >
-                    {course.category.title}
+                    {course.access}
                     </Link>
                     
                 </div>
                 <div className="group relative grow">
                     <h3 className="mt-3 text-lg/6 font-semibold text-black group-hover:text-open-know-secondary">
-                    <Link to={course.href}>
+                    <Link to={course.href ? course.href :null}>
                         <span className="absolute inset-0" />
-                        {course.title}
+                        {course.name}
                     </Link>
                     </h3>
-                    <p className="mt-5 line-clamp-3 text-sm/6 text-black">{course.description}</p>
+                    <p className="mt-5 line-clamp-3 text-sm/6 text-black">{course.description ? course.description : null}</p>
                 </div>
                 <div className="relative mt-8 flex items-center gap-x-4 justify-self-end">
-                    <img alt="" src={course.author.imageUrl} className="size-10 rounded-full bg-gray-800" />
+                    {
+                        //<img alt="" src={course.author.imageUrl ? course.author.imageUrl :null } className="size-10 rounded-full bg-gray-800" />
+                    }
                     <div className="text-sm/6">
                     <p className="font-semibold text-black">
-                        <Link to={course.author.href}>
+                        <Link to={course.author.href ? course.author.href : null}>
                         <span className="absolute inset-0" />
-                        {course.author.name}
+                        {course.author}
                         </Link>
                     </p>
-                    <p className="text-gray-400">{course.author.role}</p>
+                    <p className="text-gray-400">{course.author.role ? course.author.role :null}</p>
                     </div>
             </div>
     </article>    

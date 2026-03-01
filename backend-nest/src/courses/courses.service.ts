@@ -1,0 +1,357 @@
+import { ForbiddenException, Injectable, NotFoundException, UnauthorizedException } from '@nestjs/common';
+import { PrismaService } from '../prisma/prisma.service';
+import { CreateCourseDto } from './dto/create-course.dto';
+import { CreateMaterialDto } from './dto/create-material.dto';
+import { CreateMaterialPageDto } from './dto/create-material-page.dto';
+
+@Injectable()
+export class CoursesService {
+    constructor(private prisma: PrismaService) { }
+
+    // GET /courses
+    findPublic() {
+        return this.prisma.courses.findMany({
+            where: {
+                access: 'public',
+            },
+            select: {
+                id: true,
+                name: true,
+                access: true,
+                created_at: true,
+                author: true,
+            },
+        });
+    }
+
+    getMyCourses(userId: number) {
+        return this.prisma.courses.findMany({
+            where: {
+                userscourses: {
+                    some: { userid: userId },
+                },
+            },
+        });
+    }
+
+
+    // GET /courses/:id
+    findOne(id: number) {
+        return this.prisma.courses.findUnique({
+            where: { id },
+            select: {
+                id: true,
+                name: true,
+                access: true,
+                created_at: true,
+                author: true,
+            },
+        });
+    }
+
+    // POST /courses
+    create(data: CreateCourseDto, authorId: number) {
+        return this.prisma.courses.create({
+            data: {
+                name: data.name,
+                access: data.access,
+                users: {
+                    connect: { id: authorId },
+                }
+            },
+        });
+    }
+
+    async enroll(userId: number, courseId: number) {
+        return this.prisma.userscourses.create({
+            data: {
+                userid: userId,
+                courseid: courseId,
+                // checkpoints НЕ створюємо тут
+            },
+        });
+    }
+
+    async getCourseContent(courseId: number, userId?: number) {
+        const course = await this.prisma.courses.findUnique({
+            where: { id: courseId },
+        });
+
+        if (!course) {
+            throw new NotFoundException('Course not found');
+        }
+
+        // 🔓 public → всі
+        if (course.access === 'public') {
+            return this.getMaterialss(courseId);
+        }
+
+        // 🔒 hidden → тільки автор
+        if (course.access === 'hidden') {
+            if (course.author !== userId) {
+                throw new ForbiddenException();
+            }
+            return this.getMaterialss(courseId);
+        }
+
+        // 🟡 partial → тільки записані
+        if (course.access === 'partial') {
+            if (!userId) {
+                throw new UnauthorizedException();
+            }
+
+            const enrolled = await this.prisma.userscourses.findUnique({
+                where: {
+                    userid_courseid: {
+                        userid: userId,
+                        courseid: courseId,
+                    },
+                },
+            });
+
+            if (!enrolled) {
+                throw new ForbiddenException();
+            }
+
+            return this.getMaterialss(courseId);
+        }
+    }
+
+    private getMaterialss(courseId: number) {
+        return this.prisma.coursematerials.findMany({
+            where: { courseid: courseId },
+            orderBy: { created_at: 'asc' },
+        });
+    }
+
+    async addCourseContent(
+        courseId: number,
+        userId: number,
+        dto: CreateMaterialDto,
+    ) {
+        const course = await this.prisma.courses.findUnique({
+            where: { id: courseId },
+        });
+
+        if (!course || course.author !== userId) {
+            throw new ForbiddenException();
+        }
+
+        return this.prisma.coursematerials.create({
+            data: {
+                courseid: courseId,
+                name: dto.name,
+                type: dto.type,
+                content: dto.content,
+            },
+        });
+    }
+
+    // courses.service.ts
+    async getMaterials(courseId: number, userId: number) {
+        const course = await this.prisma.courses.findUnique({
+            where: { id: courseId },
+        });
+
+        if (!course) {
+            throw new NotFoundException('Course not found');
+        }
+
+        // 🟢 PUBLIC → всі матеріали
+        if (course.access === 'public') {
+            return this.prisma.coursematerials.findMany({
+                where: { courseid: courseId },
+                orderBy: { uniqueid: 'asc' },
+            });
+        }
+
+        // 🔒 PARTIAL → pokazujemy materiały tylko zapisanym użytkownikom
+        const userCourse = await this.prisma.userscourses.findUnique({
+            where: {
+                userid_courseid: {
+                    userid: userId,
+                    courseid: courseId,
+                },
+            },
+        });
+
+        if (!userCourse) {
+            throw new ForbiddenException('Not enrolled');
+        }
+
+        // Zamiast checkpointów — zwracamy wszystkie materiały kursu (można rozszerzyć logikę dostępu)
+        return this.prisma.coursematerials.findMany({ where: { courseid: courseId }, orderBy: { uniqueid: 'asc' } });
+    }
+
+    // oznacz materiał jako ukończony (przeniesiona logika z MaterialsService)
+    async completeMaterialInCourse(courseId: number, materialUniqueId: number, userId: number) {
+        const material = await this.prisma.coursematerials.findUnique({ where: { uniqueid: materialUniqueId } });
+        if (!material || material.courseid !== courseId) throw new NotFoundException();
+
+        const userCourse = await this.prisma.userscourses.findUnique({
+            where: { userid_courseid: { userid: userId, courseid: courseId } },
+        });
+        if (!userCourse) throw new ForbiddenException();
+
+        const total = await this.prisma.coursematerials.count({ where: { courseid: courseId } });
+
+        const whereUnique = { userscoursesid_materialid: { userscoursesid: userCourse.uniqueid, materialid: materialUniqueId } };
+        const existing = await this.prisma.usersmaterialprogress.findUnique({ where: whereUnique as any });
+
+        if (existing && existing.completed) return { success: true, alreadyCompleted: true };
+
+        if (existing) {
+            await this.prisma.usersmaterialprogress.update({ where: { uniqueid: existing.uniqueid }, data: { completed: true, completed_at: new Date(), last_page: existing.last_page } });
+        } else {
+            // mark as completed (set last_page to total pages)
+            const totalPages = await this.prisma.materialpages.count({ where: { materialid: materialUniqueId } });
+            await this.prisma.usersmaterialprogress.create({ data: { userscoursesid: userCourse.uniqueid, materialid: materialUniqueId, last_page: totalPages, completed: true, completed_at: new Date() } });
+        }
+
+        // przeliczamy procent kursu i zapisujemy w tabeli courses
+        const completedCount = await this.prisma.usersmaterialprogress.count({ where: { userscoursesid: userCourse.uniqueid, completed: true } });
+        const newPercentage = total === 0 ? 0 : Math.min(100, Math.round((completedCount / total) * 100));
+
+        await this.prisma.courses.update({ where: { id: courseId }, data: { percentage: newPercentage } });
+
+        return { success: true, newlyCompleted: true, percentage: newPercentage };
+    }
+
+    // zwraca procent ukończenia kursu dla użytkownika
+    // removed getMaterialsPercentage — percentage stored on course and updated on material completion
+
+    // Pobierz konkretną stronę materiału
+    async getMaterialPage(courseId: number, materialId: number, page: number, userId?: number) {
+        const course = await this.prisma.courses.findUnique({ where: { id: courseId } });
+        if (!course) throw new NotFoundException('Course not found');
+
+        // access check (reuse logic z getCourseContent)
+        if (course.access === 'hidden' && course.author !== userId) throw new ForbiddenException();
+        if (course.access === 'partial' && userId) {
+            const enrolled = await this.prisma.userscourses.findUnique({
+                where: { userid_courseid: { userid: userId, courseid: courseId } },
+            });
+            if (!enrolled) throw new ForbiddenException();
+        }
+
+        const material = await this.prisma.coursematerials.findUnique({ where: { uniqueid: materialId } });
+        if (!material || material.courseid !== courseId) throw new NotFoundException('Material not found');
+
+        const pageRec = await this.prisma.materialpages.findFirst({
+            where: { materialid: materialId, page_number: page },
+        });
+        if (!pageRec) throw new NotFoundException('Page not found');
+
+        return pageRec;
+    }
+
+    async getNextMaterialPage(courseId: number, materialId: number, page: number, userId?: number) {
+        return this.getMaterialPage(courseId, materialId, page + 1, userId);
+    }
+
+    async getPreviousMaterialPage(courseId: number, materialId: number, page: number, userId?: number) {
+        if (page <= 1) throw new NotFoundException('No previous page');
+        return this.getMaterialPage(courseId, materialId, page - 1, userId);
+    }
+
+    // Zapisuje, że użytkownik obejrzał daną stronę materiału (aktualizuje/utworzy usersmaterialprogress)
+    async viewMaterialPage(courseId: number, materialId: number, page: number, userId: number) {
+        const course = await this.prisma.courses.findUnique({ where: { id: courseId } });
+        if (!course) throw new NotFoundException('Course not found');
+
+        const material = await this.prisma.coursematerials.findUnique({ where: { uniqueid: materialId } });
+        if (!material || material.courseid !== courseId) throw new NotFoundException('Material not found');
+
+        const userCourse = await this.prisma.userscourses.findUnique({
+            where: { userid_courseid: { userid: userId, courseid: courseId } },
+        });
+        if (!userCourse) throw new ForbiddenException('Not enrolled');
+
+        const totalPages = await this.prisma.materialpages.count({ where: { materialid: materialId } });
+
+        const whereUnique = { userscoursesid_materialid: { userscoursesid: userCourse.uniqueid, materialid: materialId } };
+
+        const existing = await this.prisma.usersmaterialprogress.findUnique({ where: whereUnique as any });
+
+        if (existing) {
+            if (page > existing.last_page) {
+                const data: any = { last_page: page };
+                let markedCompleted = false;
+                if (page >= totalPages && totalPages > 0) {
+                    data.completed = true;
+                    data.completed_at = new Date();
+                    markedCompleted = true;
+                }
+                const updated = await this.prisma.usersmaterialprogress.update({ where: { uniqueid: existing.uniqueid }, data });
+                if (markedCompleted) {
+                    const total = await this.prisma.coursematerials.count({ where: { courseid: courseId } });
+                    const completedCount = await this.prisma.usersmaterialprogress.count({ where: { userscoursesid: userCourse.uniqueid, completed: true } });
+                    const newPercentage = total === 0 ? 0 : Math.min(100, Math.round((completedCount / total) * 100));
+                    await this.prisma.courses.update({ where: { id: courseId }, data: { percentage: newPercentage } });
+                    return { ...updated, coursePercentage: newPercentage } as any;
+                }
+                return updated;
+            }
+            return existing;
+        }
+
+        const createData: any = {
+            userscoursesid: userCourse.uniqueid,
+            materialid: materialId,
+            last_page: page,
+        };
+        let created = await this.prisma.usersmaterialprogress.create({ data: createData });
+        if (createData.completed) {
+            const total = await this.prisma.coursematerials.count({ where: { courseid: courseId } });
+            const completedCount = await this.prisma.usersmaterialprogress.count({ where: { userscoursesid: userCourse.uniqueid, completed: true } });
+            const newPercentage = total === 0 ? 0 : Math.min(100, Math.round((completedCount / total) * 100));
+            await this.prisma.courses.update({ where: { id: courseId }, data: { percentage: newPercentage } });
+            created = { ...created, coursePercentage: newPercentage } as any;
+        }
+        return created;
+    }
+
+    // Tworzy nową stronę materiału (domyślnie append: page_number = max + 1)
+    async createMaterialPage(courseId: number, materialId: number, dto: CreateMaterialPageDto, userId: number) {
+        const course = await this.prisma.courses.findUnique({ where: { id: courseId } });
+        if (!course) throw new NotFoundException('Course not found');
+        if (course.author !== userId) throw new ForbiddenException('Only author can add pages');
+
+        const material = await this.prisma.coursematerials.findUnique({ where: { uniqueid: materialId } });
+        if (!material || material.courseid !== courseId) throw new NotFoundException('Material not found');
+
+        // append: determine next page_number
+        const last = await this.prisma.materialpages.findFirst({ where: { materialid: materialId }, orderBy: { page_number: 'desc' } });
+        const pageNumber = (last?.page_number ?? 0) + 1;
+
+        // Create page
+        const createdPage = await this.prisma.materialpages.create({ data: { materialid: materialId, page_number: pageNumber, content: dto.content } });
+
+        // increment pages_count on material (safe if column exists with default 0)
+        try {
+            await this.prisma.coursematerials.update({ where: { uniqueid: materialId }, data: { pages_count: { increment: 1 } as any } as any });
+        } catch (e) {
+            // if DB doesn't support increment in this context, fallback to manual count update
+            await this.prisma.coursematerials.update({ where: { uniqueid: materialId }, data: { pages_count: (await this.prisma.materialpages.count({ where: { materialid: materialId } })) } as any });
+        }
+
+        return createdPage;
+    }
+
+    // zwraca kursy, których autorem jest podany użytkownik
+    getAuthoredCourses(userId: number) {
+        return this.prisma.courses.findMany({
+            where: { author: userId },
+            select: {
+                id: true,
+                name: true,
+                access: true,
+                created_at: true,
+                author: true,
+            },
+            orderBy: { created_at: 'desc' },
+        });
+    }
+
+
+}

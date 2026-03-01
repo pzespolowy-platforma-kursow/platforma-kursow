@@ -4,19 +4,47 @@ import { useState } from "react"
 import { useSelector,useDispatch  } from "react-redux"
 import { setNewCourse, updateCoursePage } from "../reducers/newCourseReducer";
 import { useParams,useNavigate } from "react-router-dom";
+import coursesService from "../service/courses";
 const NewCoursePageForm =() =>{
     const newCourse = useSelector(state =>state.newCourse)
     const pageCount=useSelector(state=>state.newCourse.pageNumber)
     const pageId = useParams().pageId;
     const pages = useSelector(state=>state.newCourse.pages)
     const page = pages[pageId-1]
+    
     const dispatch = useDispatch()
     
-    const handleSave = () =>{
+    const handleSave = async () =>{
         //dalej odpowiedni request do api, aby zapisać w bazie
-        
+        const backendAccessLabels = [
+            'public',
+            'partial',
+            'hidden'
+        ]
+        const createdCourse = await coursesService.createCourse({
+            name : newCourse.title,
+            access : backendAccessLabels[newCourse.access-1] //minus 1, bo różnica indeksowań
+        })
+        const createdContent = await coursesService.createCourseContent({
+            name : newCourse.title,
+            type: 'text', //na razie mamy w planach tylko artykuły
+            content:{
+                points:newCourse.points,
+                difficulty:newCourse.difficulty,
+                //UWAGA POWYŻSZY SCHEMAT JEST NA RAZIE WIĄŻĄCY
+                // WSZYSTKICH.
+                //Json opisujący materiały/content danego kursu,
+                //  który przechowujemy w bazie  jest zdefinowany
+                // przez użytkownika, tzn jeśli
+                // zapomnimy o tych polach to serwer i tak odpowie poprawnie,
+            }
+            
+        },createdCourse.id)
+        // todo wysłać strony do backendu, chyba w pętli, bo można umieszczać po jednej
         console.log("saving new course:")
         console.log(newCourse)
+        console.log(createdCourse)
+        console.log(createdContent)
     }
     
     return(
@@ -110,10 +138,17 @@ const NewCourseForm = () =>{
         {name:'chroniony',id:2},
         {name:'prywatny',id:3},
     ]
+    const difficultyLevels = [
+        {name:'łatwy',id:1},
+        {name:'średni',id:2},
+        {name:'trudny',id:3},
+    ]
     const [selectedAccessLevel,setSelectedAccessLevel] = useState(accessLevels[0])
     const [title,setTitle]=useState('')
     const [tags,setTags] = useState('')
     const [pageNumber,setPageNumber] =useState(1)
+    const [points,setPoints] = useState(0)
+    const [selectedDifficultyLevel,setSelectedDifficultyLevel] = useState(difficultyLevels[0])
     const dispatch = useDispatch()
     const navigate = useNavigate()
     const handleSubmit = (e) =>{
@@ -122,6 +157,8 @@ const NewCourseForm = () =>{
             title,
             access:selectedAccessLevel.id,
             tags,
+            difficulty:selectedDifficultyLevel,
+            points,
             pageNumber:parseInt(pageNumber),
             pages:[...Array(parseInt(pageNumber)).keys()].map(k=>k+1).map(i=>Object({
                 id:i,
@@ -193,8 +230,13 @@ const NewCourseForm = () =>{
                 </select>
                 
             </div>
-            <div>Liczba stron materiału</div>
-            <div>
+            <div className="grid grid-cols-3">
+                <div>Liczba stron materiału</div>
+                <div>Liczba punktów</div>
+                <div>Poziom trudności</div>
+            </div>
+            <div className="grid grid-cols-3 gap-x-2">
+               <div>
                 <input 
                     className="
                     block 
@@ -217,6 +259,63 @@ const NewCourseForm = () =>{
                     value={pageNumber}
                     onChange={(e)=>setPageNumber(e.target.value)}
                 />
+            </div> 
+            <div>
+                <input 
+                    className="
+                    block 
+                    w-full
+                    rounded-md 
+                    px-3 py-1.5 
+                    text-base 
+                    text-black 
+                    outline-2
+                    outline-open-know-tertiary 
+                    -outline-offset-1 
+                    placeholder:text-gray-500 
+                    focus:outline-2 
+                    focus:-outline-offset-2 
+                    focus:outline-open-know-secondary
+                    sm:text-sm/6"
+                    type="number"
+                    min="1"
+                    required
+                    value={points}
+                    onChange={(e)=>setPoints(e.target.value)}
+                />
+            </div>
+            <div>
+                <select name="access-levels" 
+                className="
+                block 
+                w-full
+                rounded-md 
+                px-3 py-2.5 
+                text-base 
+                text-black 
+                outline-2
+                outline-open-know-tertiary 
+                -outline-offset-1 
+                placeholder:text-gray-500 
+                focus:outline-2 
+                focus:-outline-offset-2 
+                focus:outline-open-know-secondary
+                sm:text-sm/6"
+                 value={selectedDifficultyLevel.name}
+                 onChange={(e)=>setSelectedDifficultyLevel(difficultyLevels.find(l=>l.name===e.target.value))}
+                 >
+                     {
+                        difficultyLevels.map(_level=>
+                            <option
+                            value={_level.name} 
+                            key={_level.id}
+                            >
+                                {_level.name}
+                            </option>
+                        )
+                    }
+                 </select>
+            </div>
             </div>
             <div>Tagi</div>
             <div>

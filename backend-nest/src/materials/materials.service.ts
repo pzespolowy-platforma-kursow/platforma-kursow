@@ -1,0 +1,40 @@
+// materials.service.ts
+import {
+  Injectable,
+  NotFoundException,
+  ForbiddenException,
+} from '@nestjs/common';
+import { PrismaService } from 'src/prisma/prisma.service';
+
+@Injectable()
+export class MaterialsService {
+  constructor(private prisma: PrismaService) {}
+  async completeMaterial(materialId: number, userId: number) {
+    const material = await this.prisma.coursematerials.findUnique({ where: { uniqueid: materialId } });
+    if (!material) throw new NotFoundException();
+
+    const courseId = material.courseid;
+    const userCourse = await this.prisma.userscourses.findUnique({ where: { userid_courseid: { userid: userId, courseid: courseId } } });
+    if (!userCourse) throw new ForbiddenException();
+
+    const whereUnique = { userscoursesid_materialid: { userscoursesid: userCourse.uniqueid, materialid: materialId } };
+    const existing = await this.prisma.usersmaterialprogress.findUnique({ where: whereUnique as any });
+
+    if (existing && existing.completed) return { success: true, alreadyCompleted: true };
+
+    if (existing) {
+      await this.prisma.usersmaterialprogress.update({ where: { uniqueid: existing.uniqueid }, data: { completed: true, completed_at: new Date() } });
+    } else {
+      const totalPages = await this.prisma.materialpages.count({ where: { materialid: materialId } });
+      await this.prisma.usersmaterialprogress.create({ data: { userscoursesid: userCourse.uniqueid, materialid: materialId, last_page: totalPages, completed: true, completed_at: new Date() } });
+    }
+
+    const total = await this.prisma.coursematerials.count({ where: { courseid: courseId } });
+    const completedCount = await this.prisma.usersmaterialprogress.count({ where: { userscoursesid: userCourse.uniqueid, completed: true } });
+    const newPercentage = total === 0 ? 0 : Math.min(100, Math.round((completedCount / total) * 100));
+
+    await this.prisma.courses.update({ where: { id: courseId }, data: { percentage: newPercentage } });
+
+    return { success: true, newlyCompleted: true, percentage: newPercentage };
+  }
+}
