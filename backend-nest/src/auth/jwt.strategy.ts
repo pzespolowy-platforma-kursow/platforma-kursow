@@ -12,7 +12,7 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
   }
 
   async validate(payload: any) {
-    // це піде в req.user
+    // This will go to req.user
     return {
       userId: payload.sub,
       email: payload.email,

@@ -43,7 +43,7 @@ export class CoursesController {
         return this.coursesService.findOne(+id);
     }
 
-    // POST /courses (тільки залогінений)
+    // POST /courses (użytkownik zalogowany)
     @UseGuards(JwtAuthGuard)
     @Post()
     create(@Body() dto: CreateCourseDto, @Req() req: any) {
