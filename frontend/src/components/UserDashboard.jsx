@@ -6,7 +6,7 @@ import { Route,Navigate,Routes,Link} from "react-router-dom";
 import { NewCourseForm,NewCoursePageForm } from "./NewCourseForm";
 import coursesService from '../service/courses'
 import { useDispatch } from "react-redux";
-import { setNewUser } from "../reducers/userReducer";
+import { setNewUser, setUserCourses } from "../reducers/userReducer";
 const coursesTableHeaders = ['Nazwa kursu','Data utworzenia','Dostęp','Liczba uczestników']
 const MyCourses = () =>{
     const user = useSelector(state=>state.user)
@@ -111,10 +111,7 @@ const ActiveCourses = (props) => {
         async function getActiveCourses(){
             const myCourses  = await coursesService.getActiveCourses()
             console.log(myCourses)
-            dispatch(setNewUser({
-                ...user,
-                courses:myCourses
-            }))
+            dispatch(setUserCourses(myCourses))
         }
         getActiveCourses()
         

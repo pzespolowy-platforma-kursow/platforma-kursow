@@ -1,11 +1,11 @@
-import { useNavigate, useParams } from "react-router-dom"
+import {useParams } from "react-router-dom"
 import PrimaryButton from "./PrimaryButton"
 import { useDispatch, useSelector } from "react-redux"
 import { GlobeAltIcon, LockClosedIcon, UserGroupIcon} from "@heroicons/react/24/outline"
 import { WarnButton } from "./WarnButton"
 import { useEffect, useState } from "react"
 import coursesService from "../service/courses"
-import { setNewUser, setUserCourses } from "../reducers/userReducer"
+import { setUserCourses } from "../reducers/userReducer"
 import { WarnModal } from "./WarnModal"
 const TreeElem = ({name}) => {
     return (
@@ -47,10 +47,7 @@ export const CourseView = () => {
     const enrollHandler = async (e) => {
         user &&  await coursesService.enrollToCourse(id)
         const myCourses  = await coursesService.getActiveCourses()
-        dispatch(setNewUser({
-            ...user,
-            courses:myCourses
-        }))
+        dispatch(setUserCourses(myCourses))
     }
     const courseLeaveHandler = () => {
         try{
@@ -67,10 +64,7 @@ export const CourseView = () => {
         async function getActiveCourses(){
             const myCourses  = await coursesService.getActiveCourses()
             console.log(myCourses)
-            dispatch(setNewUser({
-                ...user,
-                courses:myCourses
-            }))
+            dispatch(setUserCourses(myCourses))
         }
         
         async function  getDescription(){
