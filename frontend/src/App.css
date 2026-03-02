@@ -4,7 +4,8 @@
   /* Colors definition, based on https://color.adobe.com/search?q=teal%20and%20gray */
   --color-open-know-primary: rgb(0, 186, 200);
   --color-open-know-secondary: rgb(0,116,124);
-  --color-open-know-tertiary: rgb(202, 202, 202)
+  --color-open-know-tertiary: rgb(202, 202, 202);
+  --color-open-know-warn: rgb(245,63,59);
 
 }
 
