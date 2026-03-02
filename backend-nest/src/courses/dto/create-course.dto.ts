@@ -1,4 +1,4 @@
-import { IsEnum, IsString } from 'class-validator';
+import { IsEnum, IsString, IsOptional } from 'class-validator';
 export enum CourseAccess {
   public = 'public',
   partial = 'partial',
@@ -11,4 +11,8 @@ export class CreateCourseDto {
 
   @IsEnum(CourseAccess)
   access: CourseAccess;
+
+  @IsOptional()
+  @IsString()
+  description?: string;
 }
