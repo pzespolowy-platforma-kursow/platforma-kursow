@@ -43,4 +43,13 @@ const createCourseContent = async (content,id) => {
     })).data
     return createdContent
 }
-export default {getAllCourses,getMyCourses,getActiveCourses,createCourse,createCourseContent}
+const enrollToCourse = async (id) => {
+    const token = JSON.parse(window.localStorage.getItem('OpenKnowUser')).accessToken
+    const enrollmentData = (await axios.post(`${baseUrl}/courses/${id}/enroll`,null,{
+        headers:{
+            Authorization:`Bearer ${token}`
+        }
+    })).data
+    return enrollmentData
+}
+export default {getAllCourses,getMyCourses,getActiveCourses,createCourse,createCourseContent,enrollToCourse}
