@@ -17,6 +17,7 @@ export class CoursesService {
             select: {
                 id: true,
                 name: true,
+                description: true,
                 access: true,
                 created_at: true,
                 author: true,
@@ -42,6 +43,7 @@ export class CoursesService {
             select: {
                 id: true,
                 name: true,
+                description: true,
                 access: true,
                 created_at: true,
                 author: true,
@@ -49,11 +51,38 @@ export class CoursesService {
         });
     }
 
+    // GET /courses/:id/description
+    async getDescription(courseId: number, userId?: number) {
+        const course = await this.prisma.courses.findUnique({ where: { id: courseId } });
+        if (!course) throw new NotFoundException('Course not found');
+
+        // public: everyone can see
+        if (course.access === 'public') return { description: course.description };
+
+        // hidden: only author
+        if (course.access === 'hidden') {
+            if (course.author !== userId) throw new ForbiddenException();
+            return { description: course.description };
+        }
+
+        // partial: only enrolled users or author
+        if (course.access === 'partial') {
+            if (!userId) throw new UnauthorizedException();
+            const enrolled = await this.prisma.userscourses.findUnique({
+                where: { userid_courseid: { userid: userId, courseid: courseId } },
+            });
+            if (!enrolled && course.author !== userId) throw new ForbiddenException();
+            return { description: course.description };
+        }
+        return { description: course.description };
+    }
+
     // POST /courses
     create(data: CreateCourseDto, authorId: number) {
         return this.prisma.courses.create({
             data: {
                 name: data.name,
+                description: data.description ?? undefined,
                 access: data.access,
                 users: {
                     connect: { id: authorId },
@@ -70,6 +99,16 @@ export class CoursesService {
                 // checkpoints НЕ створюємо тут
             },
         });
+    }
+
+    async unenroll(userId: number, courseId: number) {
+        const userCourse = await this.prisma.userscourses.findUnique({
+            where: { userid_courseid: { userid: userId, courseid: courseId } },
+        });
+        if (!userCourse) throw new NotFoundException('Not enrolled');
+
+        await this.prisma.userscourses.delete({ where: { uniqueid: userCourse.uniqueid } });
+        return { success: true };
     }
 
     async getCourseContent(courseId: number, userId?: number) {
@@ -345,12 +384,22 @@ export class CoursesService {
             select: {
                 id: true,
                 name: true,
+                description: true,
                 access: true,
                 created_at: true,
                 author: true,
             },
             orderBy: { created_at: 'desc' },
         });
+    }
+
+    // Update course description (only author)
+    async updateDescription(courseId: number, userId: number, description: string) {
+        const course = await this.prisma.courses.findUnique({ where: { id: courseId } });
+        if (!course) throw new NotFoundException('Course not found');
+        if (course.author !== userId) throw new ForbiddenException('Only author can update description');
+
+        return this.prisma.courses.update({ where: { id: courseId }, data: { description } });
     }
 
 

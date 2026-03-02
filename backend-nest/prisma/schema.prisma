@@ -26,6 +26,7 @@ model coursematerials {
 model courses {
   id              Int               @id @default(autoincrement())
   name            String            @db.VarChar(255)
+  description     String?           @db.Text
   author          Int
   access          accesslevel
   created_at      DateTime?         @default(now()) @db.Timestamp(6)

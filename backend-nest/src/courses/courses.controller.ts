@@ -12,6 +12,7 @@ import { CreateCourseDto } from './dto/create-course.dto';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { CreateMaterialDto } from './dto/create-material.dto';
 import { CreateMaterialPageDto } from './dto/create-material-page.dto';
+import { UpdateCourseDescriptionDto } from './dto/update-course-description.dto';
 
 @Controller('courses')
 export class CoursesController {
@@ -37,6 +38,11 @@ export class CoursesController {
     }
 
 
+    @Get(':id/description')
+    getDescription(@Param('id') id: string, @Req() req) {
+        return this.coursesService.getDescription(Number(id), req?.user?.userId);
+    }
+
     // GET /courses/:id
     @Get(':id')
     findOne(@Param('id') id: string) {
@@ -51,12 +57,34 @@ export class CoursesController {
     }
 
     @UseGuards(JwtAuthGuard)
+    @Post(':id/description')
+    updateDescription(
+        @Param('id') id: string,
+        @Body() dto: UpdateCourseDescriptionDto,
+        @Req() req,
+    ) {
+        return this.coursesService.updateDescription(Number(id), req.user.userId, dto.description);
+    }
+
+    @UseGuards(JwtAuthGuard)
     @Post(':id/enroll')
     enroll(
         @Param('id') courseId: string,
         @Req() req,
     ) {
         return this.coursesService.enroll(
+            req.user.userId,
+            Number(courseId),
+        );
+    }
+
+    @UseGuards(JwtAuthGuard)
+    @Post(':id/unenroll')
+    unenroll(
+        @Param('id') courseId: string,
+        @Req() req,
+    ) {
+        return this.coursesService.unenroll(
             req.user.userId,
             Number(courseId),
         );
