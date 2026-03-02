@@ -5,9 +5,9 @@ import { GlobeAltIcon, LockClosedIcon, UserGroupIcon} from "@heroicons/react/24/
 import { WarnButton } from "./WarnButton"
 import { useEffect, useState } from "react"
 import coursesService from "../service/courses"
-import { setNewUser } from "../reducers/userReducer"
+import { setNewUser, setUserCourses } from "../reducers/userReducer"
 import { WarnModal } from "./WarnModal"
-const TreeElem = ({name,last}) => {
+const TreeElem = ({name}) => {
     return (
         <div className="flex gap-x-3">
             <div className="flex border-open-know-tertiary border-l-2 items-center w-[5%]">
@@ -18,11 +18,15 @@ const TreeElem = ({name,last}) => {
     )
 }
 const Tree = ({elems,title})=>{
+    if(!elems || elems.length==0){
+        return null
+    }
     const main=elems.slice(0,-1)
     const last= elems[elems.length-1]
+    
     return (
         <div className="flex flex-col mt-4 gap-2">
-            <div className="text-lg">{title}</div>
+            <div className="text-lg text-open-know-secondary">{title}</div>
             {main.map(m=>(
                 <TreeElem key={m.id} name={m.title}/>
             ))}
@@ -36,7 +40,7 @@ export const CourseView = () => {
     const user = useSelector(state=>state.user)
     const id = useParams().id
     const [modalVisible,setModalVisible] = useState(false)
-
+    const [description,setDescription] = useState({})
     const modalAbortHandler = () => {
         setModalVisible(false)
     }
@@ -49,7 +53,14 @@ export const CourseView = () => {
         }))
     }
     const courseLeaveHandler = () => {
-        // api request todo
+        try{
+            coursesService.leaveCourse(id)
+            dispatch(setUserCourses( user.courses.filter(c=>c.id!=id)))
+        }
+        catch (error){
+            alert('Nie udało się wypisać z kursu. Spróbój ponownie')
+        }
+        
         setModalVisible(false)
     }
     useEffect(()=>{
@@ -61,22 +72,20 @@ export const CourseView = () => {
                 courses:myCourses
             }))
         }
-        user && getActiveCourses()
-            
-            
+        
+        async function  getDescription(){
+            const description = await coursesService.getCourseDescription(id);
+            setDescription(description)
+        }
+        getDescription()  
+        user && getActiveCourses() 
     },[])
     const currentCourse = user && user.courses &&  user.courses.filter(c=>c.id==id)[0]
     
     const accessCategories = [
-        {access:'Publiczny', icon: <GlobeAltIcon className="size-5"/>},
-        {access:'Chroniony', icon: <UserGroupIcon className="size-5"/>},
-        {access:'Prywatny', icon: <LockClosedIcon className="size-5"/>}
-    ]
-    const materials = [
-        {id:1,title:'Wstęp'},
-        {id:2,title:'Rozwinięcie'},
-        {id:3,title:'Zakończenie'},
-        {id:4,title:'Quiz'}
+        {name:'Publiczny',apiName:'public', icon: <GlobeAltIcon className="size-5"/>},
+        {name:'Chroniony',apiName:'protected', icon: <UserGroupIcon className="size-5"/>},
+        {name:'Prywatny',apiName:'hidden', icon: <LockClosedIcon className="size-5"/>}
     ]
     const courseDesc = "Lorem ipsum dolor sit amet consectetur, adipisicing elit. Impedit ducimus est quas delectus vel saepe eius? Ipsum dolore quidem similique aperiam. Beatae nesciunt laborum cupiditate praesentium repudiandae. Ratione culpa et, enim dolore, mollitia, hic praesentium rerum voluptatem dolor cum quis nesciunt ullam vero! Impedit excepturi assumenda natus. Id eaque fuga dolorem architecto error quidem beatae atque deserunt nostrum soluta. Inventore ab provident nesciunt magni fuga explicabo odio at est laudantium soluta aperiam, voluptatum quibusdam iure tenetur cum quia reiciendis neque libero voluptates, vero velit illum aspernatur. Aperiam, ab? Totam cupiditate deserunt fuga dolorem nam, dicta eum laborum amet culpa, sapiente qui quis alias sit? Ipsa expedita eius ex cupiditate tenetur sint incidunt omnis praesentium autem excepturi atque odio commodi nemo quas laborum labore tempora quisquam magnam itaque, fugit distinctio beatae voluptas! Molestias nisi aliquid unde."
     return (
@@ -88,7 +97,7 @@ export const CourseView = () => {
                 /> }
             <div className="flex-col p-3 w-[70%]">
                 <div className="flex justify-between">
-                    <div className="text-2xl text-open-know-secondary">Nazwa kursu</div>
+                    <div className="text-2xl text-open-know-secondary">{description.name}</div>
                     <div>
                         {
                         currentCourse ? 
@@ -99,13 +108,16 @@ export const CourseView = () => {
                     </div>
                 </div>
                 <div className="flex flex-col gap-y-1">
-                    <div className="flex text-sm">Autor</div>
-                    <div className="flex items-center text-sm gap-x-1">{accessCategories[0].icon} {accessCategories[0].access}</div>
+                    <div className="flex text-sm">{description.author || 'Autor'}</div>
+                    <div className="flex items-center text-sm gap-x-1">
+                        {accessCategories.filter(c=>c.apiName==description.access)[0]?.icon} 
+                        {accessCategories.filter(c=>c.apiName==description.access)[0]?.name}
+                        </div>
                 </div>
                 
-                <div className="mt-5">{courseDesc}</div>
+                <div className="mt-5">{description.description || courseDesc}</div>
                 
-                <Tree elems={materials} title={'Materiały'}/>
+                <Tree elems={description.materials} title={'Materiały'}/>
             </div>
         </div>
     )
