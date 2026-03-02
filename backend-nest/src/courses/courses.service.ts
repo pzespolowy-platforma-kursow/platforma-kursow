@@ -54,15 +54,38 @@ export class CoursesService {
     // GET /courses/:id/description
     async getDescription(courseId: number, userId?: number) {
         const course = await this.prisma.courses.findUnique({ where: { id: courseId } });
+        const author = await this.prisma.users.findUnique({where: {id:course?.author}});
+        const materials = await this.prisma.coursematerials.findMany({
+            where: { courseid: course?.id},
+            orderBy: { created_at: 'asc' },
+        });
         if (!course) throw new NotFoundException('Course not found');
 
         // public: everyone can see
-        if (course.access === 'public') return { description: course.description };
+        if (course.access === 'public') return { 
+            name:course.name,
+            description: course.description ,
+            author:author?.name,
+            access:course.access,
+            materials:materials.map(m=>({
+                id:m.uniqueid,
+                title:m.name
+            })) 
+        };
 
         // hidden: only author
         if (course.access === 'hidden') {
             if (course.author !== userId) throw new ForbiddenException();
-            return { description: course.description };
+            return { 
+                name:course.name,
+                description: course.description ,
+                author:author?.name,
+                access:course.access,
+                materials:materials.map(m=>({
+                    id:m.uniqueid,
+                    title:m.name
+                })) 
+            };
         }
 
         // partial: only enrolled users or author
@@ -72,9 +95,27 @@ export class CoursesService {
                 where: { userid_courseid: { userid: userId, courseid: courseId } },
             });
             if (!enrolled && course.author !== userId) throw new ForbiddenException();
-            return { description: course.description };
+            return { 
+                name:course.name,
+                description: course.description ,
+                author:author?.name,
+                access:course.access,
+                materials:materials.map(m=>({
+                    id:m.uniqueid,
+                    title:m.name
+                })) 
+            };
         }
-        return { description: course.description };
+        return { 
+            name:course.name,
+            description: course.description ,
+            author:author?.name,
+            access:course.access,
+            materials:materials.map(m=>({
+                id:m.uniqueid,
+                title:m.name
+            })) 
+        };
     }
 
     // POST /courses
