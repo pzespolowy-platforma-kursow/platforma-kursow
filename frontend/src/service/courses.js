@@ -52,4 +52,31 @@ const enrollToCourse = async (id) => {
     })).data
     return enrollmentData
 }
-export default {getAllCourses,getMyCourses,getActiveCourses,createCourse,createCourseContent,enrollToCourse}
+const leaveCourse = async (id) => {
+    const token = JSON.parse(window.localStorage.getItem('OpenKnowUser')).accessToken
+    const resultData = (await axios.post(`${baseUrl}/courses/${id}/unenroll`,null,{
+        headers:{
+            Authorization:`Bearer ${token}`
+        }
+    })).data
+    return resultData
+}
+const getCourseDescription = async (id) =>{
+    const token = JSON.parse(window.localStorage.getItem('OpenKnowUser')).accessToken
+    const resultData = (await axios.get(`${baseUrl}/courses/${id}/description`,{
+        headers:{
+            Authorization:`Bearer ${token}`
+        }
+    })).data
+    return resultData
+}
+export default {
+    getAllCourses,
+    getMyCourses,
+    getActiveCourses,
+    createCourse,
+    createCourseContent,
+    enrollToCourse,
+    leaveCourse,
+    getCourseDescription
+}
