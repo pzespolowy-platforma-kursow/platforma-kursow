@@ -20,7 +20,7 @@ const Course = ({course}) => {
                 </div>
                 <div className="group relative grow">
                     <h3 className="mt-3 text-lg/6 font-semibold text-black group-hover:text-open-know-secondary">
-                    <Link to={course.href ? course.href :null}>
+                    <Link to={`course/${course.id}`}>
                         <span className="absolute inset-0" />
                         {course.name}
                     </Link>

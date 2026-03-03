@@ -10,10 +10,16 @@ const userSlice = createSlice({
         removeUser(state, action) {
             return null
         },
+        setCourses(state,action) {
+            return {
+                ...state,
+                courses:action.payload
+            }
+        }
     },
 })
 
-export const { setUser, removeUser } = userSlice.actions
+export const { setUser, removeUser,setCourses } = userSlice.actions
 export const setNewUser = (user) => {
     return (dispatch) => {
         dispatch(setUser(user))
@@ -23,6 +29,11 @@ export const setNewUser = (user) => {
 export const deleteUser = () => {
     return (dispatch) => {
         dispatch(removeUser())
+    }
+}
+export const setUserCourses = (courses) => {
+    return (dispatch) => {
+        dispatch(setCourses(courses))
     }
 }
 export default userSlice.reducer

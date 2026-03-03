@@ -12,6 +12,7 @@ import { setNewCourses } from "./reducers/coursesReducer";
 import { Navigate, Route, BrowserRouter as Router, Routes } from "react-router-dom";
 import UserDashboard from "./components/UserDashboard";
 import RegisterForm from "./components/RegisterForm";
+import { CourseView } from "./components/CourseView";
 const App = () =>{
   const dispatch =useDispatch();
   const [username,setUsername] =useState('')
@@ -68,7 +69,8 @@ const App = () =>{
           <Route path='/logout' 
             element={<Navigate replace to='/' />}
           />
-          
+          <Route path='/course/:id' element={<CourseView />}/>
+          <Route path="*" element={<Navigate to='/' />} />
         </Routes>
       
       
