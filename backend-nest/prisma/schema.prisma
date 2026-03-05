@@ -65,6 +65,7 @@ model materialpages {
   uniqueid    Int       @id @default(autoincrement())
   materialid  Int
   page_number Int
+  pages_count Int       @default(0)
   content     Json
   title       String?   @db.VarChar(255)
   created_at  DateTime? @default(now()) @db.Timestamp(6)
