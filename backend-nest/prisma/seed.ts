@@ -40,9 +40,9 @@ async function main() {
 
 
   // Ensure `percentage` column exists (DB might be older schema)
-  await prisma.$executeRaw`ALTER TABLE courses ADD COLUMN IF NOT EXISTS percentage integer DEFAULT 0;`;
+  //await prisma.$executeRaw`ALTER TABLE courses ADD COLUMN IF NOT EXISTS percentage integer DEFAULT 0;`;
   // Ensure `pages_count` column exists on course materials
-  await prisma.$executeRaw`ALTER TABLE coursematerials ADD COLUMN IF NOT EXISTS pages_count integer DEFAULT 0;`;
+  //await prisma.$executeRaw`ALTER TABLE coursematerials ADD COLUMN IF NOT EXISTS pages_count integer DEFAULT 0;`;
 
   // 2. Courses
   const coursesData = [
