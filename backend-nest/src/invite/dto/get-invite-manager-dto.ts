@@ -1,7 +1,7 @@
 /**
  * Response DTO for managing invites.
  */
-export class InviteManagerDTO {
+export class GetInviteManagerDTO {
     constructor(
         public id: number,
         public friendlyName: string,
