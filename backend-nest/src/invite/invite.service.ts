@@ -110,6 +110,7 @@ export class InvitesService{
     /**
      * Lists invites linked to specified course.
      * @param courseId Id of the course
+     * @param userId Id of the user requesting to view invites.
      * @returns List of courses as manager DTO
      */
 
@@ -224,7 +225,7 @@ export class InvitesService{
 
     /**
      * Updates invite code
-     * @param userId ID of the user modifying the invite code
+     * @param userId ID of the user modifying the invite
      * @param inviteId ID of the invite code
      * @param inviteUpdateDTO DTO with new data
      */
