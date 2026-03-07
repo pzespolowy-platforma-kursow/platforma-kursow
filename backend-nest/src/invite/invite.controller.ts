@@ -3,6 +3,7 @@ import { JwtAuthGuard } from 'src/auth/jwt-auth.guard';
 import { InvitesService } from './invite.service';
 import { CreateInviteDTO } from './dto/create-invite-dto';
 import { UpdateInviteDTO } from './dto/update-invite-dto';
+import { ApiBearerAuth } from '@nestjs/swagger';
 
 @Controller('invite')
 export class InvitesController {
@@ -26,6 +27,7 @@ export class InvitesController {
      * @returns Management details for course's invites
      */
 
+    @ApiBearerAuth()
     @UseGuards(JwtAuthGuard)
     @Get('by_course/:course_id')
     async getManagementDetails(
@@ -41,6 +43,8 @@ export class InvitesController {
      * Since it uses JWT to determine who the user is, there is no need for additional arguments.
      * @returns Management details for invites created by the user
      */
+
+    @ApiBearerAuth()
     @UseGuards(JwtAuthGuard)
     @Get('by_me')
     async getMyInvites(
@@ -56,6 +60,8 @@ export class InvitesController {
      * @param req Contains JWT info
      * @returns Id of the created course
      */
+
+    @ApiBearerAuth()
     @UseGuards(JwtAuthGuard)
     @Post()
     async createInvite(
@@ -73,6 +79,7 @@ export class InvitesController {
      * @param req Contains JWT info
      */
 
+    @ApiBearerAuth()
     @UseGuards(JwtAuthGuard)
     @Put(':id')
     async updateInvite(
@@ -90,6 +97,7 @@ export class InvitesController {
      * @param req Contains JWT info
      */
 
+    @ApiBearerAuth()
     @UseGuards(JwtAuthGuard)
     @Delete(':id')
     async deleteInvite(
