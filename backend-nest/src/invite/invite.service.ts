@@ -58,7 +58,9 @@ export class InvitesService{
             }
         });
 
-        return invite?.courseId;
+        if(invite == null) throw new NotFoundException("No such invite");
+
+        return invite.courseId;
     }
     /**
      * Selects and returns as InvitesManagerDTO
@@ -111,7 +113,8 @@ export class InvitesService{
      * @returns List of courses as manager DTO
      */
 
-    async getInvitesByCourseId(courseId : number) {
+    async getInvitesByCourseId(courseId : number, userId : number) {
+        if(! await this.isUserAuthorizedToModifyInvites(courseId, userId)) throw new ForbiddenException("User is not allowed to view invites for this course");
         return this.getInvitesManagerDTO({
             courseId: courseId
         });
@@ -190,7 +193,7 @@ export class InvitesService{
     async createInvite(userId : number, inviteCreateDTO : CreateInviteDTO) {
         const courseId = await inviteCreateDTO.courseId;
         if(!await this.isUserAuthorizedToModifyInvites(userId, courseId)){
-            throw new UnauthorizedException("User is not authorized to create invites for this course");
+            throw new ForbiddenException("User is not authorized to create invites for this course");
         }
         
         const code = inviteCreateDTO.code ?? await this.generateUniqueCode();
@@ -233,7 +236,7 @@ export class InvitesService{
             throw new NotFoundException("Invite not found");
         }
         else if(!await this.isUserAuthorizedToModifyInvites(userId, invite.courseId)){
-            throw new UnauthorizedException("User is not authorized to modify invites for this course");
+            throw new ForbiddenException("User is not authorized to modify invites for this course");
         }
 
         await this.prisma.invites.update({
