@@ -255,8 +255,32 @@ export class InvitesService{
             }
         });
     }
-
     /**
+     * Method deletes an invite
+     * @param userId Id of the user deleting the invite
+     * @param inviteId ID of the invite
+     */
+    async deleteInvite(userId : number, inviteId : number){
+        const invite = await this.prisma.invites.findUnique({
+            where: {
+                uniqueId: inviteId
+            },
+        });
+        if(invite == null) {
+            throw new NotFoundException("Invite not found");
+        }
+        else if(!await this.isUserAuthorizedToModifyInvites(userId, invite.courseId)){
+            throw new ForbiddenException("User is not authorized to modify invites for this course");
+        }
+
+        await this.prisma.invites.delete({
+            where: {
+                uniqueId: inviteId
+            }
+        });
+        
+    }
+
     /**
      * Method makes sure user can accept invite. If user can't, the method throws an exception.
      * @param userId User id
