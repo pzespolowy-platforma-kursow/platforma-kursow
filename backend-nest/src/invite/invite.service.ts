@@ -189,6 +189,7 @@ export class InvitesService{
      * Method creates invite code
      * @param userId Author id.
      * @param inviteCreateDTO DTO with creation data. If invite code is not specified an uuid4 is used.
+     * @returns id of the invite created
      */
     async createInvite(userId : number, inviteCreateDTO : CreateInviteDTO) {
         const courseId = await inviteCreateDTO.courseId;
@@ -205,7 +206,7 @@ export class InvitesService{
         }
 
         
-        await this.prisma.invites.create({
+        const ret = await this.prisma.invites.create({
             data: {
                 friendlyName: inviteCreateDTO.friendlyName,
                 code: code,
@@ -217,6 +218,8 @@ export class InvitesService{
                 createdAt: new Date()
             }
         });
+
+        return ret.courseId;
     }
 
     /**
