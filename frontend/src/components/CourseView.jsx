@@ -61,18 +61,11 @@ export const CourseView = () => {
         setModalVisible(false)
     }
     useEffect(()=>{
-        async function getActiveCourses(){
-            const myCourses  = await coursesService.getActiveCourses()
-            console.log(myCourses)
-            dispatch(setUserCourses(myCourses))
-        }
-        
         async function  getDescription(){
             const description = await coursesService.getCourseDescription(id);
             setDescription(description)
         }
         getDescription()  
-        user && getActiveCourses() 
     },[])
     const currentCourse = user && user.courses &&  user.courses.filter(c=>c.id==id)[0]
     

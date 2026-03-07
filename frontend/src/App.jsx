@@ -4,7 +4,7 @@ import { useDispatch, useSelector} from "react-redux";
 import { displayErrorMessage } from './reducers/errorMessageReducer'
 import loginService from './service/login'
 import coursesService from "./service/courses";
-import { setNewUser,deleteUser } from "./reducers/userReducer";
+import { setNewUser,deleteUser, setUserCourses } from "./reducers/userReducer";
 import AppNavbar from "./components/AppNavbar";
 import Courses from "./components/Courses";
 import './App.css'
@@ -43,7 +43,13 @@ const App = () =>{
       const courses= await coursesService.getAllCourses()
       dispatch(setNewCourses(courses))
     }
+    async function getActiveCourses(){
+          const myCourses  = await coursesService.getActiveCourses()
+          console.log(myCourses)
+          dispatch(setUserCourses(myCourses))
+    }
     dispatch(setNewUser(JSON.parse(window.localStorage.getItem('OpenKnowUser'))))
+    getActiveCourses()
     setCourses(null)
   },[])
   return (
