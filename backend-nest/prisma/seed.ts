@@ -156,7 +156,9 @@ async function main() {
           maxUses: 0,
           createdById: course.author
         }
-      ]});
+      ],
+      skipDuplicates: true
+    });
     };
     console.log('Seedowanie zakończone pomyślnie.');
 }
