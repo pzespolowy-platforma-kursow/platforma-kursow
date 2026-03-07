@@ -5,11 +5,10 @@ import { PrismaClient } from "prisma/generated/client";
 import { UpdateInviteDTO } from "./dto/update-invite-dto";
 import { CreateInviteDTO } from "./dto/create-invite-dto";
 import { randomUUID } from "crypto";
-import { CoursesService } from "src/courses/courses.service";
 
 @Injectable()
 export class InvitesService{
-    constructor(private prisma : PrismaService, private coursesService : CoursesService){
+    constructor(private prisma : PrismaService){
 
     }
     /**
@@ -41,27 +40,6 @@ export class InvitesService{
         const freeSlotsPresent = invite._count.relatedUserscourses < invite.maxUses;
 
         return isDateValid && freeSlotsPresent;
-    }
-
-    /**
-     * Method checks if specified inviteCode is valid and is assigned to specified course
-     * @param inviteCode Invite code used
-     * @param course checks if invite code is tied to the course with specified id
-     */
-
-    async enrollAllowed(inviteCode : string, course : number) {
-        if(!this.isValid(inviteCode)) return false;
-
-        const invite = await this.prisma.invites.findUnique({
-            where: {
-                code: inviteCode
-            },
-            select: {
-                courseId: true
-            }
-        });
-
-        return course === invite?.courseId;
     }
 
     /**
@@ -272,11 +250,13 @@ export class InvitesService{
     }
 
     /**
-     * Method accepts invite code as a user.
+    /**
+     * Method makes sure user can accept invite. If user can't, the method throws an exception.
      * @param userId User id
      * @param inviteCode Invite code
+     * @param courseId The course user is trying to join. Makes sure it matches the id of the course for which the invite is valid.
      */
-    async canAcceptInvite(userId : number, inviteCode : string) {
+    async ensureCanAcceptInvite(userId : number, inviteCode : string, courseId: number) {
         const invite = await this.prisma.invites.findUnique({
             where: {
                 code: inviteCode
@@ -286,14 +266,15 @@ export class InvitesService{
 
         if(invite == null) throw new NotFoundException("Invite not found");
 
-        const courseId = invite.courseId;
+        const _courseId = invite.courseId;
+        if(_courseId != courseId) throw new ForbiddenException("The invite is not valid for this course.");
 
         // check if user already accepted the invite
         const userCourse = async ()=> { await this.prisma.userscourses.findUnique({
             where: {
                 userid_courseid: {
                     userid: userId,
-                    courseid: courseId
+                    courseid: _courseId
                 },
                 inviteUsedId: invite.uniqueId
             }
@@ -303,10 +284,6 @@ export class InvitesService{
 
         // check if invite is valid
         if(!await this.isValid(inviteCode)) throw new ForbiddenException("Invite is not valid");
-
-        // enroll user in course
-
-        await this.coursesService.enroll(userId, courseId);
     }
 
 }

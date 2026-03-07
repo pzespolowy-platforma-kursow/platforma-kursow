@@ -4,6 +4,7 @@ import {
     Get,
     Param,
     Post,
+    Query,
     Req,
     UseGuards,
 } from '@nestjs/common';
@@ -13,10 +14,11 @@ import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { CreateMaterialDto } from './dto/create-material.dto';
 import { CreateMaterialPageDto } from './dto/create-material-page.dto';
 import { UpdateCourseDescriptionDto } from './dto/update-course-description.dto';
+import { InvitesService } from 'src/invite/invite.service';
 
 @Controller('courses')
 export class CoursesController {
-    constructor(private coursesService: CoursesService) { }
+    constructor(private coursesService: CoursesService, private inviteService: InvitesService) { }
 
     // GET /courses
     @Get()
@@ -71,10 +73,17 @@ export class CoursesController {
     enroll(
         @Param('id') courseId: string,
         @Req() req,
+        @Body("code") code? : string
     ) {
+        const userId : number = req.user.userId;
+        if(code !== undefined){
+            this.inviteService.ensureCanAcceptInvite(userId, code, Number(courseId));
+        }
+
         return this.coursesService.enroll(
-            req.user.userId,
+            userId,
             Number(courseId),
+            code
         );
     }
 
