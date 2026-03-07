@@ -1,6 +1,7 @@
 import { PrismaClient } from '@prisma/client';
 import { CourseAccess } from '../src/courses/dto/create-course.dto'
 import bcrypt from 'bcrypt'
+import { info } from 'console';
 
 const prisma = new PrismaClient();
 
@@ -118,7 +119,46 @@ async function main() {
     });
   }
 
-  console.log('Seedowanie zakończone pomyślnie.');
+  
+  // Create invites
+  const courses = await prisma.courses.findMany();
+
+  for(const course of courses){
+    await prisma.invites.createMany({
+      data: [
+        {
+          courseId: course.id,
+          code: `${course.name}-valid`,
+          friendlyName: `Ważny dla ${course.name}`,
+          createdAt: new Date(Date.now()).toISOString(),
+          validFrom: new Date(Date.now()).toISOString(),
+          validTo: new Date(Date.now() + 1000 * 60 * 60 * 24 * 7).toISOString(),
+          maxUses: 999,
+          createdById: course.author
+        },
+        {
+          courseId: course.id,
+          code: `${course.name}-expired`,
+          friendlyName: `Przeterminowany dla ${course.name}`,
+          createdAt: new Date(Date.now()).toISOString(),
+          validFrom: new Date(Date.now()).toISOString(),
+          validTo: new Date(Date.now()).toISOString(),
+          maxUses: 999,
+          createdById: course.author
+        },
+        {
+          courseId: course.id,
+          code: `${course.name}-used`,
+          friendlyName: `Wszystkie miejsca zajęte dla ${course.name}`,
+          createdAt: new Date(Date.now()).toISOString(),
+          validFrom: new Date(Date.now()).toISOString(),
+          validTo: new Date(Date.now() + 1000 * 60 * 60 * 24 * 7).toISOString(),
+          maxUses: 0,
+          createdById: course.author
+        }
+      ]});
+    };
+    console.log('Seedowanie zakończone pomyślnie.');
 }
 
 main()
