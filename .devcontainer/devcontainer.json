@@ -14,7 +14,9 @@
 				"streetsidesoftware.code-spell-checker-polish",
 				"antfu.vite",
 				"vivaxy.vscode-conventional-commits",
-				"ms-python.python"
+				"ms-python.python",
+				"Prisma.prisma",
+				"redhat.vscode-yaml"
 			]
 		}
 	},
