@@ -2,7 +2,7 @@ import  SecondaryButton from "./SecondaryButton"
 import PrimaryButton, { PrimaryButtonSubmit } from "./PrimaryButton"
 import { useState } from "react"
 import { useSelector,useDispatch  } from "react-redux"
-import { setNewCourse, updateCoursePage } from "../reducers/newCourseReducer";
+import { addCourseDescription, setNewCourse, updateCoursePage } from "../reducers/newCourseReducer";
 import { useParams,useNavigate } from "react-router-dom";
 import coursesService from "../service/courses";
 const NewCoursePageForm =() =>{
@@ -134,6 +134,57 @@ const NewCoursePageForm =() =>{
         </div>
     )
 }
+const NewCourseDescriptionForm = () => {
+    const dispatch = useDispatch()
+    const navigate = useNavigate()
+    //const [description,setDescription] = useState('')
+    const desc = useSelector(state =>state.newCourse.description)
+    const handleSubmit = (e) => {
+        e.preventDefault()
+        dispatch(addCourseDescription(desc))
+        navigate('../new/1')
+    }
+    return(
+         <div className="flex min-h-full justify-center">
+            <div className="w-7/10 flex flex-col gap-y-4">
+            <form className="flex h-full flex-col justify-start gap-y-2"
+                onSubmit={handleSubmit}
+                method="POST"
+            >
+            <div className="w-full font-semibold text-2xl text-open-know-secondary">
+                Opis kursu
+            </div>
+            <div className="flex">Podaj szczegółowy i precyzyjny opis, który zachęci użytkowników do udziału w kursie.</div>
+            <div className="flex flex-col h-[70%] w-full">
+                <textarea
+                    className="block 
+                    w-full
+                    h-full
+                    rounded-md 
+                    px-3 py-1.5 
+                    text-base 
+                    text-black 
+                    outline-2
+                    outline-open-know-tertiary 
+                    -outline-offset-1 
+                    placeholder:text-gray-500 
+                    focus:outline-2 
+                    focus:-outline-offset-2 
+                    focus:outline-open-know-secondary
+                    sm:text-sm/6
+                    resize-none"
+                    spellCheck="true"
+                    value={desc}
+                    onChange={(e) =>dispatch(addCourseDescription(e.target.value)) }
+                    required
+                ></textarea>
+            </div>
+            <div className="flex w-full justify-end"><PrimaryButtonSubmit>Dalej</PrimaryButtonSubmit></div>
+            </form>
+        </div>
+    </div>
+    )
+}
 const NewCourseForm = () =>{
     const accessLevels=[
         {name:'publiczny',id:1},
@@ -173,7 +224,7 @@ const NewCourseForm = () =>{
             }))
         }
         dispatch(setNewCourse(newCourse))
-        navigate('1')
+        navigate('description')
     }
     return (
     <div className="flex min-h-full justify-center ">
@@ -372,4 +423,4 @@ const NewCourseForm = () =>{
     </div>
     )
 }
-export {NewCourseForm,NewCoursePageForm}
+export {NewCourseForm,NewCoursePageForm,NewCourseDescriptionForm}
