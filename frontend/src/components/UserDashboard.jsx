@@ -3,10 +3,10 @@ import { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
 import  PrimaryButton from "./PrimaryButton";
 import { Route,Navigate,Routes,Link} from "react-router-dom";
-import { NewCourseForm,NewCoursePageForm } from "./NewCourseForm";
+import { NewCourseDescriptionForm, NewCourseForm,NewCoursePageForm } from "./NewCourseForm";
 import coursesService from '../service/courses'
 import { useDispatch } from "react-redux";
-import { setNewUser, setUserCourses } from "../reducers/userReducer";
+import { setUserCourses } from "../reducers/userReducer";
 const coursesTableHeaders = ['Nazwa kursu','Data utworzenia','Dostęp','Liczba uczestników']
 const MyCourses = () =>{
     const user = useSelector(state=>state.user)
@@ -15,10 +15,7 @@ const MyCourses = () =>{
         async function getMyCourses(){
             const myCourses  = await coursesService.getMyCourses()
             console.log(myCourses)
-            dispatch(setNewUser({
-                ...user,
-                courses:myCourses
-            }))
+            dispatch(setUserCourses(myCourses))
         }
         getMyCourses()
         
@@ -317,6 +314,7 @@ const UserDashboard = () =>{
                     <Route path='/mycourses'  >
                         <Route path="" element={<MyCourses />} />
                         <Route path="new" element={<NewCourseForm />} />
+                        <Route path="new/description" element={<NewCourseDescriptionForm/>} />
                         <Route path="new/:pageId" element={
                             newCourse ?
                             <NewCoursePageForm/>
