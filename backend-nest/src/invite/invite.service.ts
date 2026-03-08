@@ -5,6 +5,7 @@ import { PrismaClient } from "prisma/generated/client";
 import { UpdateInviteDTO } from "./dto/update-invite-dto";
 import { CreateInviteDTO } from "./dto/create-invite-dto";
 import { randomUUID } from "crypto";
+import { info } from "console";
 
 @Injectable()
 export class InvitesService{
@@ -293,8 +294,6 @@ export class InvitesService{
                 code: inviteCode
             }
         });
-
-
         if(invite == null) throw new NotFoundException("Invite not found");
 
         const _courseId = invite.courseId;
