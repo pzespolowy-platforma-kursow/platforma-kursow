@@ -36,7 +36,7 @@ services:
         - path: ./backend-nest/package.json
           action: rebuild
         - path: ./backend-nest
-          action: sync+restart
+          action: sync
           ignore:
             - ./backend-nest/node_modules
             - ./backend-nest/package-lock.json
