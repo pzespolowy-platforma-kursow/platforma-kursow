@@ -220,7 +220,7 @@ export class InvitesService{
             }
         });
 
-        return ret.courseId;
+        return ret.uniqueId;
     }
 
     /**
