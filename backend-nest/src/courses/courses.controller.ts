@@ -15,7 +15,7 @@ import { CreateMaterialDto } from './dto/create-material.dto';
 import { CreateMaterialPageDto } from './dto/create-material-page.dto';
 import { UpdateCourseDescriptionDto } from './dto/update-course-description.dto';
 import { InvitesService } from 'src/invite/invite.service';
-import { ApiBearerAuth } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiBody, ApiQuery } from '@nestjs/swagger';
 
 @Controller('courses')
 export class CoursesController {
@@ -42,10 +42,15 @@ export class CoursesController {
 
     }
 
-
+    @ApiBearerAuth()
     @Get(':id/description')
-    getDescription(@Param('id') id: string, @Req() req) {
-        return this.coursesService.getDescription(Number(id), req?.user?.userId);
+    @ApiQuery({name: 'code', required:false})
+    getDescription(
+        @Param('id') id: string, 
+        @Req() req,
+        @Query('code') inviteCode?: string
+    ) {
+        return this.coursesService.getDescription(Number(id), req?.user?.userId, inviteCode);
     }
 
     // GET /courses/:id
@@ -76,16 +81,20 @@ export class CoursesController {
     @ApiBearerAuth()
     @UseGuards(JwtAuthGuard)
     @Post(':id/enroll')
+    @ApiBody({
+        schema: {
+            properties: {
+                code: {type: 'string'}
+            }
+        },
+        required: false
+    })
     enroll(
         @Param('id') courseId: string,
         @Req() req,
         @Body("code") code? : string
     ) {
         const userId : number = req.user.userId;
-        if(code !== undefined){
-            this.inviteService.ensureCanAcceptInvite(userId, code, Number(courseId));
-        }
-
         return this.coursesService.enroll(
             userId,
             Number(courseId),

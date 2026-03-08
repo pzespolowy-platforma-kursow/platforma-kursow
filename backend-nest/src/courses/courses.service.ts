@@ -53,7 +53,7 @@ export class CoursesService {
     }
 
     // GET /courses/:id/description
-    async getDescription(courseId: number, userId?: number) {
+    async getDescription(courseId: number, userId?: number, inviteCode? : string) {
         const course = await this.prisma.courses.findUnique({ where: { id: courseId } });
         const author = await this.prisma.users.findUnique({where: {id:course?.author}});
         const materials = await this.prisma.coursematerials.findMany({
@@ -61,7 +61,6 @@ export class CoursesService {
             orderBy: { created_at: 'asc' },
         });
         if (!course) throw new NotFoundException('Course not found');
-
         // public: everyone can see
         if (course.access === 'public') return { 
             name:course.name,
@@ -88,14 +87,15 @@ export class CoursesService {
                 })) 
             };
         }
-
+        
         // partial: only enrolled users or author
         if (course.access === 'partial') {
-            if (!userId) throw new UnauthorizedException();
+            if(inviteCode == undefined && userId == undefined) throw new UnauthorizedException("You need to at least provide either invite code or userId")
             const enrolled = await this.prisma.userscourses.findUnique({
-                where: { userid_courseid: { userid: userId, courseid: courseId } },
+                where: { userid_courseid: { userid: userId ?? -1, courseid: courseId } },
             });
-            if (!enrolled && course.author !== userId) throw new ForbiddenException();
+            if (!enrolled && course.author !== userId && inviteCode != undefined) await this.inviteService.ensureCanAcceptInvite(userId ?? -1, inviteCode, courseId);
+            else if(inviteCode == undefined) throw new ForbiddenException();
             return { 
                 name:course.name,
                 description: course.description ,
@@ -151,10 +151,12 @@ export class CoursesService {
 
         if(course == null) throw new NotFoundException("Course not found");
         const notAllowedToJoin = new ForbiddenException("User is not allowed to join this course.");
+        const noCode = new ForbiddenException("User is missing a code needed to join this course.");
         switch(course.access){
             case 'public': break;                             // Anyone can join
             case 'partial': 
-                await this.inviteService.ensureCanAcceptInvite(userId, inviteCode ?? "", courseId);
+                if(inviteCode) this.inviteService.ensureCanAcceptInvite(userId, inviteCode ?? "", courseId);
+                else throw noCode;
                 break;
             case 'hidden': throw notAllowedToJoin;              // Should user be allowed to join hidden courses with an invite code?
             default:
