@@ -115,7 +115,7 @@ export class InvitesService{
      */
 
     async getInvitesByCourseId(courseId : number, userId : number) {
-        if(! await this.isUserAuthorizedToModifyInvites(courseId, userId)) throw new ForbiddenException("User is not allowed to view invites for this course");
+        if(! await this.isUserAuthorizedToModifyInvites(userId, courseId)) throw new ForbiddenException("User is not allowed to view invites for this course");
         return this.getInvitesManagerDTO({
             courseId: courseId
         });
