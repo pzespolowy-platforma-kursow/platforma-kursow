@@ -22,11 +22,16 @@ const newCourseSlice = createSlice({
         removeCourse(state,action){
             return null
         },
-        
+        addDescription(state,action){
+            return{
+                ...state,
+                description:action.payload
+            }
+        }
     }
 })
 
-export const {setCourse,addPage,updatePage,removePage,removeCourse} = newCourseSlice.actions
+export const {setCourse,addPage,updatePage,removePage,removeCourse,addDescription} = newCourseSlice.actions
 export const setNewCourse = (newCourse) =>{
     return (dispatch) => {
         dispatch(setCourse(newCourse))
@@ -49,5 +54,9 @@ export const updateCoursePage = (page) =>{
         dispatch(updatePage(page))
     }
 }
-
+export const addCourseDescription = (desc) => {
+    return dispatch => {
+        dispatch(addDescription(desc))
+    }
+}
 export default newCourseSlice.reducer
