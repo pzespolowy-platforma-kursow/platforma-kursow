@@ -3,17 +3,26 @@ import { JwtAuthGuard } from 'src/auth/jwt-auth.guard';
 import { InvitesService } from './invite.service';
 import { CreateInviteDTO } from './dto/create-invite-dto';
 import { UpdateInviteDTO } from './dto/update-invite-dto';
-import { ApiBearerAuth } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiConflictResponse, ApiForbiddenResponse, ApiNotFoundResponse, ApiOkResponse, ApiUnauthorizedResponse } from '@nestjs/swagger';
+import { GetInviteManagerDTO } from './dto/get-invite-manager-dto';
 
+const c_ApiCantAccessInviteListResponse = () => ApiForbiddenResponse({description: 'Returned if the user is not authorized to modify invite list for the course.'});
+const c_ApiInviteCodeNotFoundResponse = () => ApiNotFoundResponse({description: 'Returned if the code doesn\'t exist.'});
+const c_ApiInviteIdNotFoundResponse = () => ApiNotFoundResponse({description: 'Returned if invite code with specified id doesn\'t exist.'});
+const c_ApiUnauthorizedResponse = () => ApiUnauthorizedResponse({description: 'Returned if the user is not authenticated.'});
 @Controller('invite')
 export class InvitesController {
+
+
     constructor(private readonly invitesService : InvitesService) {}
     /**
      * Endpoint returns the course id of specified invite code
      * @param code invite code
      */
     @Get('code/:code/course_id')
-    async redirect(
+    @ApiOkResponse({type: Number})
+    @c_ApiInviteCodeNotFoundResponse()
+    async getCourseId(
         @Param('code') code : string
     ) {
         const courseId = await this.invitesService.getCourseIdFromInvite(code);
@@ -30,6 +39,9 @@ export class InvitesController {
     @ApiBearerAuth()
     @UseGuards(JwtAuthGuard)
     @Get('by_course/:course_id')
+    @ApiOkResponse({type: GetInviteManagerDTO, isArray: true})
+    @c_ApiCantAccessInviteListResponse()
+    @c_ApiUnauthorizedResponse()
     async getManagementDetails(
         @Param('course_id') course_id : number,
         @Req() req
@@ -47,6 +59,8 @@ export class InvitesController {
     @ApiBearerAuth()
     @UseGuards(JwtAuthGuard)
     @Get('by_me')
+    @ApiOkResponse({type: GetInviteManagerDTO, isArray: true})
+    @c_ApiUnauthorizedResponse()
     async getMyInvites(
         @Req() req
     ){
@@ -64,6 +78,10 @@ export class InvitesController {
     @ApiBearerAuth()
     @UseGuards(JwtAuthGuard)
     @Post()
+    @ApiOkResponse({type: Number})
+    @ApiConflictResponse({description: 'Returned if the code already exists'})
+    @c_ApiUnauthorizedResponse()
+    @c_ApiCantAccessInviteListResponse()
     async createInvite(
         @Body() dto : CreateInviteDTO,
         @Req() req
@@ -82,6 +100,10 @@ export class InvitesController {
     @ApiBearerAuth()
     @UseGuards(JwtAuthGuard)
     @Put(':id')
+    @ApiOkResponse()
+    @c_ApiUnauthorizedResponse()
+    @c_ApiCantAccessInviteListResponse()
+    @c_ApiInviteIdNotFoundResponse()
     async updateInvite(
         @Param('id') inviteId : number,
         @Body() dto : UpdateInviteDTO,
@@ -100,6 +122,10 @@ export class InvitesController {
     @ApiBearerAuth()
     @UseGuards(JwtAuthGuard)
     @Delete(':id')
+    @ApiOkResponse()
+    @c_ApiUnauthorizedResponse()
+    @c_ApiCantAccessInviteListResponse()
+    @c_ApiInviteIdNotFoundResponse()
     async deleteInvite(
         @Param('id') inviteId : number,
         @Req() req
