@@ -1,7 +1,7 @@
 import { ConflictException, ForbiddenException, Injectable, InternalServerErrorException, NotFoundException, UnauthorizedException } from "@nestjs/common";
 import { PrismaService } from "src/prisma/prisma.service";
 import { GetInviteManagerDTO } from "./dto/get-invite-manager-dto";
-import { PrismaClient } from "prisma/generated/client";
+import { PrismaClient } from "@prisma/client";
 import { UpdateInviteDTO } from "./dto/update-invite-dto";
 import { CreateInviteDTO } from "./dto/create-invite-dto";
 import { randomUUID } from "crypto";
