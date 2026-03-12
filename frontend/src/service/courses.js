@@ -62,12 +62,7 @@ const leaveCourse = async (id) => {
     return resultData
 }
 const getCourseDescription = async (id) =>{
-    const token = JSON.parse(window.localStorage.getItem('OpenKnowUser')).accessToken
-    const resultData = (await axios.get(`${baseUrl}/courses/${id}/description`,{
-        headers:{
-            Authorization:`Bearer ${token}`
-        }
-    })).data
+    const resultData = (await axios.get(`${baseUrl}/courses/${id}/description`)).data
     return resultData
 }
 export default {
