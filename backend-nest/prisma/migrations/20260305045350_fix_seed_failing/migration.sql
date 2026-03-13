@@ -5,20 +5,20 @@
 
 */
 -- DropForeignKey
-ALTER TABLE "checkpoints" DROP CONSTRAINT "checkpoints_user_course_id_fkey";
+ALTER TABLE IF EXISTS "checkpoints" DROP CONSTRAINT IF EXISTS "checkpoints_user_course_id_fkey";
 
 -- AlterTable
-ALTER TABLE "coursematerials" ADD COLUMN     "pages_count" INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE "coursematerials" ADD COLUMN IF NOT EXISTS    "pages_count" INTEGER NOT NULL DEFAULT 0;
 
 -- AlterTable
-ALTER TABLE "courses" ADD COLUMN     "description" TEXT,
-ADD COLUMN     "percentage" INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE "courses" ADD COLUMN IF NOT EXISTS    "description" TEXT,
+ADD COLUMN IF NOT EXISTS    "percentage" INTEGER NOT NULL DEFAULT 0;
 
 -- DropTable
-DROP TABLE "checkpoints";
+DROP TABLE IF EXISTS "checkpoints";
 
 -- CreateTable
-CREATE TABLE "materialpages" (
+CREATE TABLE IF NOT EXISTS "materialpages" (
     "uniqueid" SERIAL NOT NULL,
     "materialid" INTEGER NOT NULL,
     "page_number" INTEGER NOT NULL,
@@ -31,7 +31,7 @@ CREATE TABLE "materialpages" (
 );
 
 -- CreateTable
-CREATE TABLE "usersmaterialprogress" (
+CREATE TABLE IF NOT EXISTS "usersmaterialprogress" (
     "uniqueid" SERIAL NOT NULL,
     "userscoursesid" INTEGER NOT NULL,
     "materialid" INTEGER NOT NULL,
@@ -43,22 +43,37 @@ CREATE TABLE "usersmaterialprogress" (
 );
 
 -- CreateIndex
-CREATE INDEX "idx_materialpages_materialid" ON "materialpages"("materialid");
+CREATE INDEX IF NOT EXISTS "idx_materialpages_materialid" ON "materialpages"("materialid");
 
 -- CreateIndex
-CREATE UNIQUE INDEX "unique_material_page" ON "materialpages"("materialid", "page_number");
+CREATE UNIQUE INDEX IF NOT EXISTS "unique_material_page" ON "materialpages"("materialid", "page_number");
 
 -- CreateIndex
-CREATE INDEX "idx_ump_userscoursesid" ON "usersmaterialprogress"("userscoursesid");
+CREATE INDEX IF NOT EXISTS "idx_ump_userscoursesid" ON "usersmaterialprogress"("userscoursesid");
 
 -- CreateIndex
-CREATE UNIQUE INDEX "unique_userscourses_material" ON "usersmaterialprogress"("userscoursesid", "materialid");
+CREATE UNIQUE INDEX IF NOT EXISTS "unique_userscourses_material" ON "usersmaterialprogress"("userscoursesid", "materialid");
 
 -- AddForeignKey
-ALTER TABLE "materialpages" ADD CONSTRAINT "materialpages_materialid_fkey" FOREIGN KEY ("materialid") REFERENCES "coursematerials"("uniqueid") ON DELETE CASCADE ON UPDATE CASCADE;
+DO $$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'materialpages_materialid_fkey') THEN
+    ALTER TABLE "materialpages" ADD CONSTRAINT "materialpages_materialid_fkey" FOREIGN KEY ("materialid") REFERENCES "coursematerials"("uniqueid") ON DELETE CASCADE ON UPDATE CASCADE;
+  END IF;
+END$$;
 
 -- AddForeignKey
-ALTER TABLE "usersmaterialprogress" ADD CONSTRAINT "usersmaterialprogress_userscoursesid_fkey" FOREIGN KEY ("userscoursesid") REFERENCES "userscourses"("uniqueid") ON DELETE CASCADE ON UPDATE CASCADE;
+DO $$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'usersmaterialprogress_userscoursesid_fkey') THEN
+    ALTER TABLE "usersmaterialprogress" ADD CONSTRAINT "usersmaterialprogress_userscoursesid_fkey" FOREIGN KEY ("userscoursesid") REFERENCES "userscourses"("uniqueid") ON DELETE CASCADE ON UPDATE CASCADE;
+  END IF;
+END$$;
 
 -- AddForeignKey
-ALTER TABLE "usersmaterialprogress" ADD CONSTRAINT "usersmaterialprogress_materialid_fkey" FOREIGN KEY ("materialid") REFERENCES "coursematerials"("uniqueid") ON DELETE CASCADE ON UPDATE CASCADE;
+DO $$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'usersmaterialprogress_materialid_fkey') THEN
+    ALTER TABLE "usersmaterialprogress" ADD CONSTRAINT "usersmaterialprogress_materialid_fkey" FOREIGN KEY ("materialid") REFERENCES "coursematerials"("uniqueid") ON DELETE CASCADE ON UPDATE CASCADE;
+  END IF;
+END$$;
