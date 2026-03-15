@@ -98,7 +98,7 @@ const ActiveCourseBlock = (props) => {
                     <hr className="my-4"/>
                     <div className="my-2.5 text-center">Ukończono: {props.course.percentage} %</div>
                     <div className="my-2.5 text-center">Liczba punktów: 15</div>
-                    <div className="flex justify-center"><PrimaryButton >Kontynuuj naukę</PrimaryButton></div>
+                    <div className="flex justify-center"><PrimaryButton href={`/course/${props.course.id}/materials`}>Kontynuuj naukę</PrimaryButton></div>
                 </div>
             </div>
         </div>

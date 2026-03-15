@@ -13,6 +13,7 @@ import { Navigate, Route, BrowserRouter as Router, Routes } from "react-router-d
 import UserDashboard from "./components/UserDashboard";
 import RegisterForm from "./components/RegisterForm";
 import { CourseView } from "./components/CourseView";
+import CourseMaterials from "./components/CourseMaterials";
 const App = () =>{
   const dispatch =useDispatch();
   const [username,setUsername] =useState('')
@@ -48,8 +49,11 @@ const App = () =>{
           console.log(myCourses)
           dispatch(setUserCourses(myCourses))
     }
-    dispatch(setNewUser(JSON.parse(window.localStorage.getItem('OpenKnowUser'))))
-    getActiveCourses()
+    const storedUser = JSON.parse(window.localStorage.getItem('OpenKnowUser'))
+    dispatch(setNewUser(storedUser))
+    if (storedUser) {
+      getActiveCourses()
+    }
     setCourses(null)
   },[])
   return (
@@ -76,6 +80,7 @@ const App = () =>{
             element={<Navigate replace to='/' />}
           />
           <Route path='/course/:id' element={<CourseView />}/>
+          <Route path='/course/:id/materials' element={<CourseMaterials />}/>
           <Route path="*" element={<Navigate to='/' />} />
         </Routes>
       
