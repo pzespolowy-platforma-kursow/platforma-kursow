@@ -66,7 +66,7 @@ async function main() {
     // try to find by name+author to avoid duplicates
     let existing = await prisma.courses.findFirst({ where: { name: c.name, author: authorId } });
     if (!existing) {
-      const created = await prisma.courses.create({ data: { name: c.name, access: c.access, users: { connect: { id: authorId } } } });
+      const created = await prisma.courses.create({ data: { name: c.name, access: c.access, author: authorId } });
       coursesCreated.push(created.id);
     } else {
       coursesCreated.push(existing.id);
