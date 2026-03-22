@@ -1,10 +1,10 @@
 import { useSelector,useDispatch } from "react-redux"
-import { setDraftCourseName,setDraftCourseAccess,setDraftCourseTags, setNewCourse } from "../reducers/newCourseReducer"
+import { setDraftCourseName,setDraftCourseAccess,setDraftCourseTags, setDraftCourse } from "../reducers/newCourseReducer"
 import { PrimaryButtonSubmit } from "./PrimaryButton"
 import SecondaryButton from "./SecondaryButton"
 import { Navigate } from "react-router-dom"
 export const CourseForm = ({handleSubmit,primaryLabel}) => {
-    const draftCourse = useSelector(state=>state.newCourse)
+    const draftCourse = useSelector(state=>state.draftCourse)
     const dispatch = useDispatch()
     if (!draftCourse)
         return <Navigate to="../"/>
@@ -14,7 +14,7 @@ export const CourseForm = ({handleSubmit,primaryLabel}) => {
         {name:'hidden',id:3},
     ]
     const cancelHandler = () => {
-        dispatch(setNewCourse(null))
+        dispatch(setDraftCourse(null))
     }
     return(
     <form className="w-7/10 flex flex-col gap-y-4" onSubmit={handleSubmit} method="POST">

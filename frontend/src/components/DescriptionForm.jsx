@@ -1,15 +1,15 @@
 import { useDispatch, useSelector } from "react-redux"
-import { addCourseDescription, setNewCourse } from "../reducers/newCourseReducer"
+import { addCourseDescription, setDraftCourse } from "../reducers/newCourseReducer"
 import { PrimaryButtonSubmit } from "./PrimaryButton"
 import SecondaryButton from "./SecondaryButton"
 import { Navigate } from "react-router-dom"
 export const DescriptionForm = ({handleSubmit}) => {
     const dispatch = useDispatch()
-    const draftCourse= useSelector(state=>state.newCourse)
+    const draftCourse= useSelector(state=>state.draftCourse)
     if(!draftCourse)
         return <Navigate to="../"/>
     const cancelHandler = () => {
-        dispatch(setNewCourse(null))
+        dispatch(setDraftCourse(null))
     }
     
     return (

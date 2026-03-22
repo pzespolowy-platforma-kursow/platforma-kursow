@@ -6,7 +6,7 @@ import { setMaterialElement,setDraftMaterial } from "../reducers/draftMaterial"
 import PrimaryButton from "./PrimaryButton"
 import { PrimaryButtonSubmit } from "./PrimaryButton"
 import SecondaryButton from './SecondaryButton'
-import { setNewCourse } from "../reducers/newCourseReducer"
+import { setDraftCourse } from "../reducers/newCourseReducer"
 import { CourseForm } from "./CourseForm"
 import { DescriptionForm } from "./DescriptionForm"
 import { updateAuthoredCourse } from "../reducers/userReducer"
@@ -180,7 +180,7 @@ export const CourseEditForm = () => {
         //navigate()
     }
     const handleEditGeneral = () => {
-        dispatch(setNewCourse(editedCourse))
+        dispatch(setDraftCourse(editedCourse))
     }
     if(!editedCourse)
         return <Navigate to="../" />
@@ -432,7 +432,7 @@ export const EditGeneral = () => {
 export const EditDescription = () => {
     const navigate =useNavigate()
     const dispatch = useDispatch()
-    const draftCourse = useSelector(state=>state.newCourse)
+    const draftCourse = useSelector(state=>state.draftCourse)
     const onSubmit = async (e) => {
         e.preventDefault()
         const updatedCourse = await coursesService.updateCourseDescription(draftCourse.description,draftCourse.id)
