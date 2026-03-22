@@ -76,6 +76,15 @@ const getCourseDescription = async (id) =>{
     const resultData = (await axios.get(`${baseUrl}/courses/${id}/description`)).data
     return resultData
 }
+const updateCourseDescription = async (description,id) => {
+    const token = JSON.parse(window.localStorage.getItem('OpenKnowUser')).accessToken
+    const result = (await axios.post(`${baseUrl}/courses/${id}/description`,{description},{
+        headers:{
+            Authorization:`Bearer ${token}`
+        }
+    })).data
+    return result
+}
 export default {
     getAllCourses,
     getMyCourses,
@@ -85,5 +94,6 @@ export default {
     enrollToCourse,
     leaveCourse,
     getCourseDescription,
-    getMaterials
+    getMaterials,
+    updateCourseDescription
 }
