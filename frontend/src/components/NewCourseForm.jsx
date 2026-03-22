@@ -1,6 +1,6 @@
 import { PrimaryButtonSubmit } from "./PrimaryButton"
 import { useSelector,useDispatch  } from "react-redux"
-import { addCourseDescription} from "../reducers/newCourseReducer";
+import { addCourseDescription} from "../reducers/draftCourseReducer";
 import { Navigate, useNavigate, useParams } from "react-router-dom";
 import coursesService from "../service/courses";
 import { CourseForm } from "./CourseForm";

@@ -1,5 +1,4 @@
 import { createSlice } from "@reduxjs/toolkit";
-import { addPage } from "./newCourseReducer";
 
 const draftMaterialSlice = createSlice({
     name:'draftMaterial',

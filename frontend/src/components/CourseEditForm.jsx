@@ -6,7 +6,7 @@ import { setMaterialElement,setDraftMaterial } from "../reducers/draftMaterial"
 import PrimaryButton from "./PrimaryButton"
 import { PrimaryButtonSubmit } from "./PrimaryButton"
 import SecondaryButton from './SecondaryButton'
-import { setDraftCourse } from "../reducers/newCourseReducer"
+import { setDraftCourse } from "../reducers/draftCourseReducer"
 import { CourseForm } from "./CourseForm"
 import { DescriptionForm } from "./DescriptionForm"
 import { updateAuthoredCourse } from "../reducers/userReducer"
