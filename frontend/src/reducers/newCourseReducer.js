@@ -6,7 +6,7 @@ const initialCourse = {
     tags:''
 }
 const newCourseSlice = createSlice({
-    name:'newCourse',
+    name:'draftCourse',
     initialState:null,
     reducers:{
         setCourse(state,action){
@@ -65,7 +65,7 @@ export const {
     setCourseAccess,
     setCourseTags
 } = newCourseSlice.actions
-export const setNewCourse = (newCourse) =>{
+export const setDraftCourse = (newCourse) =>{
     return (dispatch) => {
         dispatch(setCourse(newCourse))
     }
@@ -109,7 +109,7 @@ export const setDraftCourseTags = (tags) => {
 }
 export const initDraftCourse = () =>{
     return dispatch => {
-        dispatch(setNewCourse(initialCourse))
+        dispatch(setDraftCourse(initialCourse))
     }
 }
 export default newCourseSlice.reducer
