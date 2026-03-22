@@ -1,5 +1,5 @@
 import { useDispatch, useSelector } from "react-redux"
-import { addCourseDescription, setDraftCourse } from "../reducers/newCourseReducer"
+import { addCourseDescription, setDraftCourse } from "../reducers/draftCourseReducer"
 import { PrimaryButtonSubmit } from "./PrimaryButton"
 import SecondaryButton from "./SecondaryButton"
 import { Navigate } from "react-router-dom"
