@@ -9,7 +9,7 @@ import coursesService from '../service/courses'
 import { useDispatch } from "react-redux";
 import { setUserAuthoredCourses, setUserCourses } from "../reducers/userReducer";
 import { CourseForm } from "./CourseForm";
-import { initDraftCourse } from "../reducers/newCourseReducer";
+import { initDraftCourse } from "../reducers/draftCourseReducer";
 const coursesTableHeaders = ['Nazwa kursu','Data utworzenia','Dostęp','Liczba uczestników']
 const MyCourses = () =>{
     const user = useSelector(state=>state.user)
@@ -288,7 +288,7 @@ const MenuItem = (props) => {
 }
 
 const UserDashboard = () =>{
-    const newCourse = useSelector(state=>state.newCourse)
+    const newCourse = useSelector(state=>state.draftCourse)
     const [selectedItem,setSelectedItem] = useState(menuItems[0])
     
     return(
