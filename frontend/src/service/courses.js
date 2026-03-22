@@ -25,6 +25,17 @@ const getMyCourses = async () => {
     })).data
     return activeCourses
 }
+const getMaterials = async (courseId) => {
+  const token = JSON.parse(window.localStorage.getItem("OpenKnowUser"))?.accessToken
+
+  const response = await axios.get(`${baseUrl}/courses/${courseId}/materials`, {
+    headers: token
+      ? { Authorization: `Bearer ${token}` }
+      : {},
+  })
+
+  return response.data
+}
 const createCourse = async (course) => {
     const token = JSON.parse(window.localStorage.getItem('OpenKnowUser')).accessToken
     const createdCourse = (await axios.post(`${baseUrl}/courses`,course,{
@@ -62,12 +73,7 @@ const leaveCourse = async (id) => {
     return resultData
 }
 const getCourseDescription = async (id) =>{
-    const token = JSON.parse(window.localStorage.getItem('OpenKnowUser')).accessToken
-    const resultData = (await axios.get(`${baseUrl}/courses/${id}/description`,{
-        headers:{
-            Authorization:`Bearer ${token}`
-        }
-    })).data
+    const resultData = (await axios.get(`${baseUrl}/courses/${id}/description`)).data
     return resultData
 }
 export default {
@@ -78,5 +84,6 @@ export default {
     createCourseContent,
     enrollToCourse,
     leaveCourse,
-    getCourseDescription
+    getCourseDescription,
+    getMaterials
 }

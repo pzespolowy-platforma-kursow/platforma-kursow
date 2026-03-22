@@ -61,18 +61,11 @@ export const CourseView = () => {
         setModalVisible(false)
     }
     useEffect(()=>{
-        async function getActiveCourses(){
-            const myCourses  = await coursesService.getActiveCourses()
-            console.log(myCourses)
-            dispatch(setUserCourses(myCourses))
-        }
-        
         async function  getDescription(){
             const description = await coursesService.getCourseDescription(id);
             setDescription(description)
         }
         getDescription()  
-        user && getActiveCourses() 
     },[])
     const currentCourse = user && user.courses &&  user.courses.filter(c=>c.id==id)[0]
     
@@ -82,6 +75,8 @@ export const CourseView = () => {
         {name:'Prywatny',apiName:'hidden', icon: <LockClosedIcon className="size-5"/>}
     ]
     const courseDesc = "Lorem ipsum dolor sit amet consectetur, adipisicing elit. Impedit ducimus est quas delectus vel saepe eius? Ipsum dolore quidem similique aperiam. Beatae nesciunt laborum cupiditate praesentium repudiandae. Ratione culpa et, enim dolore, mollitia, hic praesentium rerum voluptatem dolor cum quis nesciunt ullam vero! Impedit excepturi assumenda natus. Id eaque fuga dolorem architecto error quidem beatae atque deserunt nostrum soluta. Inventore ab provident nesciunt magni fuga explicabo odio at est laudantium soluta aperiam, voluptatum quibusdam iure tenetur cum quia reiciendis neque libero voluptates, vero velit illum aspernatur. Aperiam, ab? Totam cupiditate deserunt fuga dolorem nam, dicta eum laborum amet culpa, sapiente qui quis alias sit? Ipsa expedita eius ex cupiditate tenetur sint incidunt omnis praesentium autem excepturi atque odio commodi nemo quas laborum labore tempora quisquam magnam itaque, fugit distinctio beatae voluptas! Molestias nisi aliquid unde."
+    const isEnrolled = Boolean(currentCourse)
+    const hasMaterials = Array.isArray(description.materials) && description.materials.length > 0
     return (
         <div className="flex justify-center py-4 gap-y-1">
             {modalVisible && <WarnModal 
@@ -112,6 +107,13 @@ export const CourseView = () => {
                 <div className="mt-5">{description.description || courseDesc}</div>
                 
                 <Tree elems={description.materials} title={'Materiały'}/>
+                    {isEnrolled && (
+                      <div className="mt-auto flex justify-end pt-6">
+                        <PrimaryButton href={`/course/${id}/materials`}>
+                          Zobacz materiały
+                        </PrimaryButton>
+                      </div>
+                    )}
             </div>
         </div>
     )

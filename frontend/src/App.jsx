@@ -4,7 +4,7 @@ import { useDispatch, useSelector} from "react-redux";
 import { displayErrorMessage } from './reducers/errorMessageReducer'
 import loginService from './service/login'
 import coursesService from "./service/courses";
-import { setNewUser,deleteUser } from "./reducers/userReducer";
+import { setNewUser,deleteUser, setUserCourses } from "./reducers/userReducer";
 import AppNavbar from "./components/AppNavbar";
 import Courses from "./components/Courses";
 import './App.css'
@@ -13,6 +13,7 @@ import { Navigate, Route, BrowserRouter as Router, Routes } from "react-router-d
 import UserDashboard from "./components/UserDashboard";
 import RegisterForm from "./components/RegisterForm";
 import { CourseView } from "./components/CourseView";
+import CourseMaterials from "./components/CourseMaterials";
 const App = () =>{
   const dispatch =useDispatch();
   const [username,setUsername] =useState('')
@@ -43,7 +44,16 @@ const App = () =>{
       const courses= await coursesService.getAllCourses()
       dispatch(setNewCourses(courses))
     }
-    dispatch(setNewUser(JSON.parse(window.localStorage.getItem('OpenKnowUser'))))
+    async function getActiveCourses(){
+          const myCourses  = await coursesService.getActiveCourses()
+          console.log(myCourses)
+          dispatch(setUserCourses(myCourses))
+    }
+    const storedUser = JSON.parse(window.localStorage.getItem('OpenKnowUser'))
+    dispatch(setNewUser(storedUser))
+    if (storedUser) {
+      getActiveCourses()
+    }
     setCourses(null)
   },[])
   return (
@@ -70,6 +80,7 @@ const App = () =>{
             element={<Navigate replace to='/' />}
           />
           <Route path='/course/:id' element={<CourseView />}/>
+          <Route path='/course/:id/materials' element={<CourseMaterials />}/>
           <Route path="*" element={<Navigate to='/' />} />
         </Routes>
       
