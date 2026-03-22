@@ -1,5 +1,10 @@
 import { createSlice } from "@reduxjs/toolkit";
 
+const initialCourse = {
+    name:'',
+    access:'public',
+    tags:''
+}
 const newCourseSlice = createSlice({
     name:'newCourse',
     initialState:null,
@@ -27,11 +32,39 @@ const newCourseSlice = createSlice({
                 ...state,
                 description:action.payload
             }
+        },
+        setCourseName(state,action){
+            return {
+                ...state,
+                name:action.payload
+            }
+        },
+        setCourseTags(state,action) {
+            return {
+                ...state,
+                tags: action.payload
+            }
+        },
+        setCourseAccess(state,action){
+            return {
+                ...state,
+                access:action.payload
+            }
         }
     }
 })
 
-export const {setCourse,addPage,updatePage,removePage,removeCourse,addDescription} = newCourseSlice.actions
+export const {
+    setCourse,
+    addPage,
+    updatePage,
+    removePage,
+    removeCourse,
+    addDescription,
+    setCourseName,
+    setCourseAccess,
+    setCourseTags
+} = newCourseSlice.actions
 export const setNewCourse = (newCourse) =>{
     return (dispatch) => {
         dispatch(setCourse(newCourse))
@@ -57,6 +90,26 @@ export const updateCoursePage = (page) =>{
 export const addCourseDescription = (desc) => {
     return dispatch => {
         dispatch(addDescription(desc))
+    }
+}
+export const setDraftCourseName = (name) => {
+    return dispatch => {
+        dispatch(setCourseName(name))
+    }
+}
+export const setDraftCourseAccess = (access) => {
+    return dispatch => {
+        dispatch(setCourseAccess(access))
+    }
+}
+export const setDraftCourseTags = (tags) => {
+    return dispatch => {
+        dispatch(setCourseTags(tags))
+    }
+}
+export const initDraftCourse = () =>{
+    return dispatch => {
+        dispatch(setNewCourse(initialCourse))
     }
 }
 export default newCourseSlice.reducer
