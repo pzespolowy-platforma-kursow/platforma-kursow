@@ -11,7 +11,7 @@ import { NewMaterialChapterForm } from "./CourseEditForm";
 const NewCourseDescriptionForm = () => {
     const dispatch = useDispatch()
     const navigate = useNavigate()
-    const newCourse = useSelector(state=>state.newCourse)
+    const newCourse = useSelector(state=>state.draftCourse)
     if(!newCourse)
         return <Navigate to="../" />
     
