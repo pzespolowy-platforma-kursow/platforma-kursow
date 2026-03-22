@@ -6,9 +6,10 @@ import { AuthModule } from './auth/auth.module';
 import { MaterialsController } from './materials/materials.controller';
 import { MaterialsService } from './materials/materials.service';
 import { MaterialsModule } from './materials/materials.module';
+import { InvitesModule } from './invite/invites.module';
 
 @Module({
-  imports: [PrismaModule, UsersModule, CoursesModule, AuthModule, MaterialsModule],
+  imports: [PrismaModule, UsersModule, CoursesModule, AuthModule, MaterialsModule, InvitesModule],
   controllers: [MaterialsController],
   providers: [MaterialsService],
 })

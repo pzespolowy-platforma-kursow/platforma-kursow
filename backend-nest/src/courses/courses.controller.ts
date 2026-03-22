@@ -4,6 +4,7 @@ import {
     Get,
     Param,
     Post,
+    Query,
     Req,
     UseGuards,
 } from '@nestjs/common';
@@ -13,10 +14,12 @@ import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { CreateMaterialDto } from './dto/create-material.dto';
 import { CreateMaterialPageDto } from './dto/create-material-page.dto';
 import { UpdateCourseDescriptionDto } from './dto/update-course-description.dto';
+import { InvitesService } from 'src/invite/invite.service';
+import { ApiBearerAuth, ApiBody, ApiQuery } from '@nestjs/swagger';
 
 @Controller('courses')
 export class CoursesController {
-    constructor(private coursesService: CoursesService) { }
+    constructor(private coursesService: CoursesService, private inviteService: InvitesService) { }
 
     // GET /courses
     @Get()
@@ -24,12 +27,14 @@ export class CoursesController {
         return this.coursesService.findPublic();
     }
     
+    @ApiBearerAuth()
     @UseGuards(JwtAuthGuard)
     @Get("my")
     getMyCourses(@Req() req) {
         return this.coursesService.getMyCourses(req.user.userId);
     }
- 
+    
+    @ApiBearerAuth()
     @UseGuards(JwtAuthGuard)
     @Get('authored')
     getAuthoredCourses(@Req() req) {
@@ -37,10 +42,15 @@ export class CoursesController {
 
     }
 
-
+    @ApiBearerAuth()
     @Get(':id/description')
-    getDescription(@Param('id') id: string, @Req() req) {
-        return this.coursesService.getDescription(Number(id), req?.user?.userId);
+    @ApiQuery({name: 'code', required:false})
+    getDescription(
+        @Param('id') id: string, 
+        @Req() req,
+        @Query('code') inviteCode?: string
+    ) {
+        return this.coursesService.getDescription(Number(id), req?.user?.userId, inviteCode);
     }
 
     // GET /courses/:id
@@ -50,12 +60,14 @@ export class CoursesController {
     }
 
     // POST /courses (użytkownik zalogowany)
+    @ApiBearerAuth()
     @UseGuards(JwtAuthGuard)
     @Post()
     create(@Body() dto: CreateCourseDto, @Req() req: any) {
         return this.coursesService.create(dto, req.user.userId);
     }
 
+    @ApiBearerAuth()
     @UseGuards(JwtAuthGuard)
     @Post(':id/description')
     updateDescription(
@@ -66,18 +78,31 @@ export class CoursesController {
         return this.coursesService.updateDescription(Number(id), req.user.userId, dto.description);
     }
 
+    @ApiBearerAuth()
     @UseGuards(JwtAuthGuard)
     @Post(':id/enroll')
+    @ApiBody({
+        schema: {
+            properties: {
+                code: {type: 'string'}
+            }
+        },
+        required: false
+    })
     enroll(
         @Param('id') courseId: string,
         @Req() req,
+        @Body("code") code? : string
     ) {
+        const userId : number = req.user.userId;
         return this.coursesService.enroll(
-            req.user.userId,
+            userId,
             Number(courseId),
+            code
         );
     }
 
+    @ApiBearerAuth()
     @UseGuards(JwtAuthGuard)
     @Post(':id/unenroll')
     unenroll(
@@ -90,6 +115,7 @@ export class CoursesController {
         );
     }
 
+    @ApiBearerAuth()
     @UseGuards(JwtAuthGuard)
     @Get(':id/content')
     getContent(
@@ -102,6 +128,7 @@ export class CoursesController {
         );
     }
 
+    @ApiBearerAuth()
     @UseGuards(JwtAuthGuard)
     @Post(':id/content')
     createContent(
@@ -117,6 +144,7 @@ export class CoursesController {
     }
 
     // GET /courses/:id/materials (zalogowany)
+    @ApiBearerAuth()
     @UseGuards(JwtAuthGuard)
     @Get(':id/materials')
     getMaterials(
@@ -129,6 +157,7 @@ export class CoursesController {
         );
     }
 
+    @ApiBearerAuth()
     @UseGuards(JwtAuthGuard)
     @Post(':courseId/materials/:materialId/complete')
     completeMaterial(
@@ -188,6 +217,7 @@ export class CoursesController {
         );
     }
 
+    @ApiBearerAuth()
     @UseGuards(JwtAuthGuard)
     @Post(':courseId/materials/:materialId/page/:page/view')
     viewMaterialPage(
@@ -204,6 +234,7 @@ export class CoursesController {
         );
     }
 
+    @ApiBearerAuth()
     @UseGuards(JwtAuthGuard)
     @Post(':courseId/materials/:materialId/pages')
     createMaterialPage(

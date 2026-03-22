@@ -25,6 +25,6 @@
 __pycache__
 .pytest_cache
 .venv
-backend-nest/prisma
+backend-nest/prisma/generated
 .nvimlog
 .pymon

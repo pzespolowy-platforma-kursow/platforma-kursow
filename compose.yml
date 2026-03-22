@@ -31,7 +31,18 @@ services:
       - database
     env_file:
       - .env
-
+    develop:
+      watch:
+        - path: ./backend-nest/package.json
+          action: rebuild
+        - path: ./backend-nest
+          action: sync
+          ignore:
+            - ./backend-nest/node_modules
+            - ./backend-nest/package-lock.json
+            - ./backend-nest/package.json
+            - ./backend-nest/prisma/generated
+          target: /app
 
   frontend:
     build:

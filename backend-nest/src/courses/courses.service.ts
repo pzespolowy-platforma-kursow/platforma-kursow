@@ -3,10 +3,11 @@ import { PrismaService } from '../prisma/prisma.service';
 import { CreateCourseDto } from './dto/create-course.dto';
 import { CreateMaterialDto } from './dto/create-material.dto';
 import { CreateMaterialPageDto } from './dto/create-material-page.dto';
+import { InvitesService } from 'src/invite/invite.service';
 
 @Injectable()
 export class CoursesService {
-    constructor(private prisma: PrismaService) { }
+    constructor(private prisma: PrismaService, private inviteService: InvitesService) { }
 
     // GET /courses
     findPublic() {
@@ -52,7 +53,7 @@ export class CoursesService {
     }
 
     // GET /courses/:id/description
-    async getDescription(courseId: number, userId?: number) {
+    async getDescription(courseId: number, userId?: number, inviteCode? : string) {
         const course = await this.prisma.courses.findUnique({ where: { id: courseId } });
         const author = await this.prisma.users.findUnique({where: {id:course?.author}});
         const materials = await this.prisma.coursematerials.findMany({
@@ -60,7 +61,6 @@ export class CoursesService {
             orderBy: { created_at: 'asc' },
         });
         if (!course) throw new NotFoundException('Course not found');
-
         // public: everyone can see
         if (course.access === 'public') return { 
             name:course.name,
@@ -87,14 +87,15 @@ export class CoursesService {
                 })) 
             };
         }
-
+        
         // partial: only enrolled users or author
         if (course.access === 'partial') {
-            if (!userId) throw new UnauthorizedException();
+            if(inviteCode == undefined && userId == undefined) throw new UnauthorizedException("You need to at least provide either invite code or userId")
             const enrolled = await this.prisma.userscourses.findUnique({
-                where: { userid_courseid: { userid: userId, courseid: courseId } },
+                where: { userid_courseid: { userid: userId ?? -1, courseid: courseId } },
             });
-            if (!enrolled && course.author !== userId) throw new ForbiddenException();
+            if (!enrolled && course.author !== userId && inviteCode != undefined) await this.inviteService.ensureCanAcceptInvite(userId ?? -1, inviteCode, courseId);
+            else if(inviteCode == undefined) throw new ForbiddenException();
             return { 
                 name:course.name,
                 description: course.description ,
@@ -132,7 +133,36 @@ export class CoursesService {
         });
     }
 
-    async enroll(userId: number, courseId: number) {
+    /**
+     * Method enrolls user in a course
+     * @param userId Id of the user to enroll
+     * @param courseId Id of the course
+     * @param inviteCode Invite code. Optional
+     * @returns 
+     */
+    async enroll(userId: number, courseId: number, inviteCode?: string) {
+
+        const course = await this.prisma.courses.findUnique(
+            {
+                where: {id: courseId},
+                select: {access: true}
+            }
+        );
+
+        if(course == null) throw new NotFoundException("Course not found");
+        const notAllowedToJoin = new ForbiddenException("User is not allowed to join this course.");
+        const noCode = new ForbiddenException("User is missing a code needed to join this course.");
+        switch(course.access){
+            case 'public': break;                             // Anyone can join
+            case 'partial': 
+                if(inviteCode) this.inviteService.ensureCanAcceptInvite(userId, inviteCode ?? "", courseId);
+                else throw noCode;
+                break;
+            case 'hidden': throw notAllowedToJoin;              // Should user be allowed to join hidden courses with an invite code?
+            default:
+                break;
+        }
+
         return this.prisma.userscourses.create({
             data: {
                 userid: userId,
