@@ -1,0 +1,109 @@
+import { useSelector,useDispatch } from "react-redux"
+import { setDraftCourseName,setDraftCourseAccess,setDraftCourseTags, setNewCourse } from "../reducers/newCourseReducer"
+import { PrimaryButtonSubmit } from "./PrimaryButton"
+import SecondaryButton from "./SecondaryButton"
+import { Navigate } from "react-router-dom"
+export const CourseForm = ({handleSubmit,primaryLabel}) => {
+    const draftCourse = useSelector(state=>state.newCourse)
+    const dispatch = useDispatch()
+    if (!draftCourse)
+        return <Navigate to="../"/>
+    const accessLevels=[
+        {name:'public',id:1},
+        {name:'partial',id:2},
+        {name:'hidden',id:3},
+    ]
+    const cancelHandler = () => {
+        dispatch(setNewCourse(null))
+    }
+    return(
+    <form className="w-7/10 flex flex-col gap-y-4" onSubmit={handleSubmit} method="POST">
+            <div className="text-medium" >Nazwa kursu</div>
+            <div >
+                <input className="
+                    block 
+                    w-full
+                    rounded-md 
+                    px-3 py-1.5 
+                    text-base 
+                    text-black 
+                    outline-2
+                    outline-open-know-tertiary 
+                    -outline-offset-1 
+                    placeholder:text-gray-500 
+                    focus:outline-2 
+                    focus:-outline-offset-2 
+                    focus:outline-open-know-secondary
+                    sm:text-sm/6" 
+                    required
+                    value={draftCourse && draftCourse.name}
+                    onChange={(e)=>dispatch(setDraftCourseName(e.target.value))}
+                    name='name'
+                />
+            </div>
+            <div>Rodzaj dostępu</div>
+            <div>
+                <select name="accessLevel" 
+                className="
+                block 
+                w-full
+                rounded-md 
+                px-3 py-2.5 
+                text-base 
+                text-black 
+                outline-2
+                outline-open-know-tertiary 
+                -outline-offset-1 
+                placeholder:text-gray-500 
+                focus:outline-2 
+                focus:-outline-offset-2 
+                focus:outline-open-know-secondary
+                sm:text-sm/6"
+                 value={draftCourse && draftCourse.access.name}
+                 onChange={(e)=>dispatch(setDraftCourseAccess(accessLevels.find(l=>l.name==e.target.value)))}
+                 >
+                    
+                    {
+                        accessLevels.map(_level=>
+                            <option
+                            value={_level.name} 
+                            key={_level.id}
+                            >
+                                {_level.name}
+                            </option>
+                        )
+                    }
+                </select>
+                
+            </div>
+            <div>Tagi</div>
+            <div>
+                 <input className="
+                    block 
+                    w-full
+                    rounded-md 
+                    px-3 py-1.5 
+                    text-base 
+                    text-black 
+                    outline-2
+                    outline-open-know-tertiary 
+                    -outline-offset-1 
+                    placeholder:text-gray-500 
+                    focus:outline-2 
+                    focus:-outline-offset-2 
+                    focus:outline-open-know-secondary
+                    sm:text-sm/6"  
+                    placeholder="#openknow #docker #projekt-zespołowy"
+                    value={draftCourse && draftCourse.tags}
+                    onChange={(e)=>dispatch(setDraftCourseTags(e.target.value.split(' ')))}
+                    name='tags'
+                />
+            </div>
+            <div className="flex justify-end gap-x-2">
+                 <SecondaryButton clickHandler={cancelHandler} href='../'>Anuluj</SecondaryButton>
+                <PrimaryButtonSubmit>{primaryLabel}</PrimaryButtonSubmit>
+            </div>
+        
+        </form>
+   )
+}
