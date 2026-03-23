@@ -10,6 +10,7 @@ import { setDraftCourse } from "../reducers/draftCourseReducer"
 import { CourseForm } from "./CourseForm"
 import { DescriptionForm } from "./DescriptionForm"
 import { updateAuthoredCourse } from "../reducers/userReducer"
+import { validate } from "../service/schemaValidator"
 export const NewMaterialChapterForm =({handleSave}) =>{
     const draftMaterial = useSelector(state =>state.draftMaterial)
     console.log(draftMaterial)
@@ -194,14 +195,17 @@ export const CourseEditForm = () => {
                 <MaterialEditElem href='general' clickHandler={() =>handleEditGeneral()}>Podstawowe informacje</MaterialEditElem>
                 <MaterialEditElem href='description' clickHandler={() =>handleEditGeneral()}>Opis kursu</MaterialEditElem>
                 <div className="text-xl">Materiały:</div>
+                <NewMaterialElem >Dodaj materiał</NewMaterialElem>
+                <div className="flex flex-col overflow-y-auto max-h-[200px] gap-y-2">
                 {materials && materials.map(
-                    material => (
+                    material => validate(material.content) && (
                     <MaterialEditElem key={material.uniqueid} clickHandler={() => handleEdit(material)} href={`materials/${material.uniqueid}/1`}>
                         {material.name}
                     </MaterialEditElem>
                 ))
                 }
-                <NewMaterialElem >Dodaj materiał</NewMaterialElem>
+                </div>
+                
             </div>
             </div>
         </div>
@@ -453,22 +457,7 @@ export const EditMaterial = () =>{
     const {courseId} = useParams();
     const draftMaterial = useSelector(state=>state.draftMaterial)
     const handleSave = async () => {
-        // const createdContent = await coursesService.createCourseContent({
-        //     name : draftMaterial.name,
-        //     type: draftMaterial.type,
-        //     content:{
-        //        points:draftMaterial.points,
-        //        difficulty:draftMaterial.difficulty,
-        //        elements:draftMaterial.elements
-        //         //UWAGA POWYŻSZY SCHEMAT JEST NA RAZIE WIĄŻĄCY
-        //         // WSZYSTKICH.
-        //         //Json opisujący materiały/content danego kursu,
-        //         //  który przechowujemy w bazie  jest zdefinowany
-        //         // przez użytkownika, tzn jeśli
-        //         // zapomnimy o tych polach to serwer i tak odpowie poprawnie,
-        //     }
-            
-        // },courseId)
+      
     }
     return draftMaterial.type =='text' ?
         (
