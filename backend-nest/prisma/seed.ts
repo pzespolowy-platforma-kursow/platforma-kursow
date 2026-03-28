@@ -146,6 +146,168 @@ async function main() {
     });
   }
 
+  const reactBasicMaterialPages = [
+    {
+      materialName: 'Wstęp do React',
+      pages: [
+        {
+          page_number: 1,
+          title: 'Czym jest React',
+          content: {
+            type: 'article',
+            lead: 'React to biblioteka do budowania interfejsów użytkownika z małych, wielokrotnego użytku komponentów.',
+            sections: [
+              {
+                heading: 'Dlaczego komponenty są ważne',
+                paragraphs: [
+                  'Komponent pozwala zamknąć logikę i wygląd jednego fragmentu interfejsu w jednym miejscu.',
+                  'Dzięki temu łatwiej utrzymać kod, testować go i ponownie wykorzystywać w innych widokach.',
+                ],
+              },
+              {
+                heading: 'Jak React aktualizuje widok',
+                paragraphs: [
+                  'Widok jest wynikiem stanu komponentu oraz jego propsów.',
+                  'Po zmianie danych React przelicza nowy opis UI i aktualizuje tylko potrzebne fragmenty drzewa DOM.',
+                ],
+              },
+            ],
+            bullets: [
+              'Komponenty dzielą interfejs na mniejsze części.',
+              'Props przekazują dane z rodzica do dziecka.',
+              'Stan przechowuje dane zmieniające się w czasie.',
+            ],
+          },
+        },
+        {
+          page_number: 2,
+          title: 'JSX w praktyce',
+          content: {
+            type: 'article',
+            lead: 'JSX pozwala opisywać strukturę interfejsu składnią przypominającą HTML, ale nadal wewnątrz JavaScriptu.',
+            sections: [
+              {
+                heading: 'Co daje JSX',
+                paragraphs: [
+                  'Kod widoku jest czytelniejszy, bo struktura komponentu i logika są blisko siebie.',
+                  'Możesz wstawiać wyrażenia JavaScript w nawiasach klamrowych, np. imię użytkownika lub wynik funkcji.',
+                ],
+              },
+            ],
+            note: 'Pod spodem JSX jest zamieniany na wywołania funkcji React tworzących elementy interfejsu.',
+          },
+        },
+      ],
+    },
+    {
+      materialName: 'Renderowanie i Props',
+      pages: [
+        {
+          page_number: 1,
+          title: 'Przepływ danych przez propsy',
+          content: {
+            type: 'video-outline',
+            description: 'Ten materiał omawia, jak komponent rodzica przekazuje dane do komponentu dziecka oraz jak planować prosty interfejs API komponentu.',
+            sections: [
+              {
+                heading: 'Na co zwrócić uwagę',
+                paragraphs: [
+                  'Props powinny być nazwane tak, aby jasno opisywały przeznaczenie danych.',
+                  'Dziecko nie powinno modyfikować propsów, tylko traktować je jako dane wejściowe.',
+                ],
+              },
+            ],
+            timestamps: [
+              '00:00 Wprowadzenie do renderowania',
+              '03:10 Props jako kontrakt komponentu',
+              '07:45 Przykład z listą i kartą użytkownika',
+            ],
+            takeaway: 'Jeżeli komponent ma zbyt wiele propsów, często jest to sygnał, że warto go podzielić.',
+          },
+        },
+      ],
+    },
+    {
+      materialName: 'Quiz: Podstawy React',
+      pages: [
+        {
+          page_number: 1,
+          title: 'Przed rozpoczęciem quizu',
+          content: {
+            type: 'quiz-intro',
+            description: 'Sprawdź, czy rozumiesz komponenty, JSX i podstawowy przepływ danych w React.',
+            bullets: [
+              'Przeczytaj pytanie do końca przed zaznaczeniem odpowiedzi.',
+              'Skup się na zrozumieniu pojęć, a nie zapamiętywaniu definicji.',
+            ],
+            sampleQuestion: {
+              question: 'Które stwierdzenie najlepiej opisuje JSX?',
+              answers: [
+                'To składnia do opisu UI wewnątrz JavaScriptu.',
+                'To osobny język uruchamiany w przeglądarce.',
+                'To baza danych dla komponentów.',
+              ],
+              correctIndex: 0,
+            },
+          },
+        },
+      ],
+    },
+  ];
+
+  const reactBasicsCourseId = coursesCreated[0];
+
+  for (const materialSeed of reactBasicMaterialPages) {
+    const material = await prisma.coursematerials.findFirst({
+      where: {
+        courseid: reactBasicsCourseId,
+        name: materialSeed.materialName,
+      },
+    });
+
+    if (!material) {
+      continue;
+    }
+
+    for (const pageSeed of materialSeed.pages) {
+      const existingPage = await prisma.materialpages.findUnique({
+        where: {
+          materialid_page_number: {
+            materialid: material.uniqueid,
+            page_number: pageSeed.page_number,
+          },
+        },
+      });
+
+      if (existingPage) {
+        await prisma.materialpages.update({
+          where: { uniqueid: existingPage.uniqueid },
+          data: {
+            title: pageSeed.title,
+            content: pageSeed.content,
+            pages_count: materialSeed.pages.length,
+          },
+        });
+        continue;
+      }
+
+      await prisma.materialpages.create({
+        data: {
+          materialid: material.uniqueid,
+          page_number: pageSeed.page_number,
+          title: pageSeed.title,
+          content: pageSeed.content,
+          pages_count: materialSeed.pages.length,
+        },
+      });
+    }
+
+    await prisma.coursematerials.update({
+      where: { uniqueid: material.uniqueid },
+      data: { pages_count: materialSeed.pages.length },
+    });
+  }
+
   
   // Create invites
   const courses = await prisma.courses.findMany();
