@@ -151,7 +151,7 @@ async function main() {
   const courses = await prisma.courses.findMany();
 
   for(const course of courses){
-    await prisma.invites.createMany({
+    await prisma.invites_hidden.createMany({
       data: [
         {
           courseId: course.id,

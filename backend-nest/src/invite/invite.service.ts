@@ -17,7 +17,7 @@ export class InvitesService{
      * @param inviteCode Invite code used
      */
     async isValid(inviteCode : string){
-        const invite = await this.prisma.invites.findUnique({
+        const invite = await this.prisma.invites_hidden.findUnique({
             where: {
                 code: inviteCode
             },
@@ -50,7 +50,7 @@ export class InvitesService{
      */
 
     async getCourseIdFromInvite(inviteCode : string) {
-        const invite = await this.prisma.invites.findUnique({
+        const invite = await this.prisma.invites_hidden.findUnique({
             where: {
                 code: inviteCode
             },
@@ -69,7 +69,7 @@ export class InvitesService{
      * @returns list of elements as InvitesManagerDTO
      */
     private async getInvitesManagerDTO(where) {
-        const invites = await this.prisma.invites.findMany({
+        const invites = await this.prisma.invites_hidden.findMany({
             where: where,
             select: {
                 uniqueId: true,
@@ -162,7 +162,7 @@ export class InvitesService{
      */
 
     private async isCodeUnique(code : string){
-        const invites = await this.prisma.invites.findUnique({
+        const invites = await this.prisma.invites_hidden.findUnique({
             where: {
                 code: code
             }
@@ -208,7 +208,7 @@ export class InvitesService{
         }
 
         
-        const ret = await this.prisma.invites.create({
+        const ret = await this.prisma.invites_hidden.create({
             data: {
                 friendlyName: inviteCreateDTO.friendlyName,
                 code: code,
@@ -232,7 +232,7 @@ export class InvitesService{
      */
 
     async updateInvite(userId : number, inviteId : number, inviteUpdateDTO : UpdateInviteDTO){
-        const invite = await this.prisma.invites.findUnique({
+        const invite = await this.prisma.invites_hidden.findUnique({
             where: {
                 uniqueId: inviteId
             },
@@ -244,7 +244,7 @@ export class InvitesService{
             throw new ForbiddenException("User is not authorized to modify invites for this course");
         }
 
-        await this.prisma.invites.update({
+        await this.prisma.invites_hidden.update({
             where: {
                 uniqueId: inviteId
             },
@@ -262,7 +262,7 @@ export class InvitesService{
      * @param inviteId ID of the invite
      */
     async deleteInvite(userId : number, inviteId : number){
-        const invite = await this.prisma.invites.findUnique({
+        const invite = await this.prisma.invites_hidden.findUnique({
             where: {
                 uniqueId: inviteId
             },
@@ -274,7 +274,7 @@ export class InvitesService{
             throw new ForbiddenException("User is not authorized to modify invites for this course");
         }
 
-        await this.prisma.invites.delete({
+        await this.prisma.invites_hidden.delete({
             where: {
                 uniqueId: inviteId
             }
@@ -289,7 +289,7 @@ export class InvitesService{
      * @param courseId The course user is trying to join. Makes sure it matches the id of the course for which the invite is valid.
      */
     async ensureCanAcceptInvite(userId : number, inviteCode : string, courseId: number) {
-        const invite = await this.prisma.invites.findUnique({
+        const invite = await this.prisma.invites_hidden.findUnique({
             where: {
                 code: inviteCode
             }
