@@ -1,4 +1,4 @@
-import { AcademicCapIcon,CircleStackIcon,ChartBarIcon,TrashIcon,PencilIcon } from "@heroicons/react/24/outline";
+import { AcademicCapIcon,CircleStackIcon,ChartBarIcon,TrashIcon,PencilIcon, ClipboardDocumentListIcon } from "@heroicons/react/24/outline";
 import { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
 import  PrimaryButton from "./PrimaryButton";
@@ -156,10 +156,19 @@ const Statistics = (props) =>{
     return null
 }
 
+const Applications = () => {
+    return (
+        <div className="text-gray-700">
+            <h1 className="text-xl font-medium">Aplikacje do moich kursów</h1>
+        </div>
+    )
+}
+
 
 const menuItems=[
     ['Aktywne kursy',<AcademicCapIcon className="h-6 w-6 " />,'/dashboard/activecourses'],
     ['Moje kursy',<CircleStackIcon className="h-6 w-6 " />,'/dashboard/mycourses'],
+    ['Aplikacje do kursów',<ClipboardDocumentListIcon className="h-6 w-6 " />,'/dashboard/applications'],
     ['Statystyki',<ChartBarIcon className="h-6 w-6 " />,'/dashboard/statistics'] 
 ]
 const MenuItem = (props) => {
@@ -215,6 +224,7 @@ const UserDashboard = () =>{
                             : <Navigate replace to="../new" />
                         }/>
                     </Route>
+                    <Route path='/applications' element={<Applications />} />
                     <Route path='/statistics' element={<Statistics />} />
                 </Routes>
             
