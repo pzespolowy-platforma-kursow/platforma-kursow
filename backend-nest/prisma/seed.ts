@@ -51,7 +51,12 @@ async function main() {
     { name: 'Node.js API Development', author: 2, access: CourseAccess.public },
     { name: 'PostgreSQL Fundamentals', author: 3, access: CourseAccess.partial },
     { name: 'Fullstack Project Workshop', author: 1, access: CourseAccess.hidden },
-    { name: 'Advanced React Patterns', author: 1, access: CourseAccess.partial },
+    {
+      name: 'Advanced React Patterns',
+      author: 1,
+      access: CourseAccess.partial,
+      description: 'Kurs o wzorcach React dla osób, które znają już podstawy i chcą lepiej projektować komponenty, custom hooki oraz współdzielenie logiki.',
+    },
     { name: 'TypeScript for JS Developers', author: 2, access: CourseAccess.public },
     { name: 'Docker & Containers', author: 4, access: CourseAccess.public },
     { name: 'Data Modeling with SQL', author: 3, access: CourseAccess.partial },
@@ -66,9 +71,15 @@ async function main() {
     // try to find by name+author to avoid duplicates
     let existing = await prisma.courses.findFirst({ where: { name: c.name, author: authorId } });
     if (!existing) {
-      const created = await prisma.courses.create({ data: { name: c.name, access: c.access, author: authorId } });
+      const created = await prisma.courses.create({
+        data: { name: c.name, access: c.access, author: authorId, description: c.description },
+      });
       coursesCreated.push(created.id);
     } else {
+      existing = await prisma.courses.update({
+        where: { id: existing.id },
+        data: { access: c.access, description: c.description ?? existing.description },
+      });
       coursesCreated.push(existing.id);
     }
 
@@ -108,12 +119,28 @@ async function main() {
     { courseid: 1, name: 'Wstęp do React', type: 'text', content: { type: 'text', difficulty: 'beginner', topics: ['components', 'jsx'], body: 'Wprowadzenie do komponentów i JSX.' } },
     { courseid: 1, name: 'Renderowanie i Props', type: 'video', content: { type: 'video', difficulty: 'beginner', duration: 780, url: 'https://videos.example.com/react-basics-1.mp4' } },
     { courseid: 1, name: 'Quiz: Podstawy React', type: 'quiz', content: { type: 'quiz', difficulty: 'beginner', questions: [{ q: 'Co to JSX?', a: ['Rozszerzenie JavaScript do opisu UI', 'Serwer HTTP', 'Biblioteka stanów'], correct: 0 }] } },
+    { courseid: 5, name: 'Kompozycja komponentów', type: 'text', content: { type: 'text', difficulty: 'intermediate', topics: ['composition', 'children', 'api design'], body: 'Jak projektować komponenty wielokrotnego użytku z wykorzystaniem composition i props.children.' } },
+    { courseid: 5, name: 'Custom Hooks w praktyce', type: 'video', content: { type: 'video', difficulty: 'intermediate', duration: 1120, url: 'https://videos.example.com/advanced-react-patterns-hooks.mp4' } },
+    { courseid: 5, name: 'Render Props i Compound Components', type: 'text', content: { type: 'text', difficulty: 'intermediate', topics: ['render props', 'compound components', 'state sharing'], body: 'Porównanie dwóch popularnych wzorców organizacji złożonych interfejsów w React.' } },
+    { courseid: 5, name: 'Quiz: Advanced React Patterns', type: 'quiz', content: { type: 'quiz', difficulty: 'intermediate', questions: [{ q: 'Kiedy warto użyć custom hooka zamiast render props?', a: ['Gdy chcemy współdzielić logikę bez narzucania struktury UI', 'Zawsze zamiast komponentu funkcyjnego', 'Tylko przy klasowych komponentach'], correct: 0 }] } },
     // ... analogicznie dla reszty materiałów (skrócone dla czytelności)
   ];
 
   // Przykład pętli dla materiałów (możesz dodać wszystkie dane z SQL tutaj)
   for (const m of materials) {
     const mappedCourseId = coursesCreated[m.courseid - 1];
+    const existingMaterial = await prisma.coursematerials.findFirst({
+      where: { courseid: mappedCourseId, name: m.name },
+    });
+
+    if (existingMaterial) {
+      await prisma.coursematerials.update({
+        where: { uniqueid: existingMaterial.uniqueid },
+        data: { type: m.type, content: m.content, pages_count: existingMaterial.pages_count ?? 0 },
+      });
+      continue;
+    }
+
     await prisma.coursematerials.create({
       data: { courseid: mappedCourseId, name: m.name, type: m.type, content: m.content, pages_count: 0 },
     });

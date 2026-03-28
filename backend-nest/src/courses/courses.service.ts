@@ -13,7 +13,9 @@ export class CoursesService {
     findPublic() {
         return this.prisma.courses.findMany({
             where: {
-                access: 'public',
+                access: {
+                    in: ['public', 'partial'],
+                },
             },
             select: {
                 id: true,
@@ -88,14 +90,8 @@ export class CoursesService {
             };
         }
         
-        // partial: only enrolled users or author
+        // partial: description is public, but materials stay restricted
         if (course.access === 'partial') {
-            if(inviteCode == undefined && userId == undefined) throw new UnauthorizedException("You need to at least provide either invite code or userId")
-            const enrolled = await this.prisma.userscourses.findUnique({
-                where: { userid_courseid: { userid: userId ?? -1, courseid: courseId } },
-            });
-            if (!enrolled && course.author !== userId && inviteCode != undefined) await this.inviteService.ensureCanAcceptInvite(userId ?? -1, inviteCode, courseId);
-            else if(inviteCode == undefined) throw new ForbiddenException();
             return { 
                 name:course.name,
                 description: course.description ,
