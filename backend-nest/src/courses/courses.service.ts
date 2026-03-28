@@ -1,4 +1,4 @@
-import { ForbiddenException, Injectable, NotFoundException, UnauthorizedException } from '@nestjs/common';
+import { ConflictException, ForbiddenException, Injectable, NotFoundException, UnauthorizedException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateCourseDto } from './dto/create-course.dto';
 import { CreateMaterialDto } from './dto/create-material.dto';
@@ -36,6 +36,106 @@ export class CoursesService {
                 },
             },
         });
+    }
+
+    getApplicationsForAuthor(userId: number) {
+        return this.prisma.invites_partial.findMany({
+            where: {
+                course: {
+                    author: userId,
+                },
+            },
+            select: {
+                uniqueId: true,
+                applicantName: true,
+                courseName: true,
+                appliedAt: true,
+                status: true,
+            },
+            orderBy: {
+                appliedAt: 'desc',
+            },
+        });
+    }
+
+    private async getApplicationForAuthor(applicationId: number, userId: number) {
+        const application = await this.prisma.invites_partial.findUnique({
+            where: { uniqueId: applicationId },
+            include: {
+                course: {
+                    select: {
+                        id: true,
+                        author: true,
+                    },
+                },
+            },
+        });
+
+        if (!application) {
+            throw new NotFoundException('Application not found');
+        }
+
+        if (application.course.author !== userId) {
+            throw new ForbiddenException('Only author can manage applications for this course');
+        }
+
+        return application;
+    }
+
+    private async setApplicationStatus(
+        applicationId: number,
+        userId: number,
+        status: 'accepted' | 'not_accepted',
+    ) {
+        const application = await this.getApplicationForAuthor(applicationId, userId);
+
+        await this.prisma.invites_partial.update({
+            where: { uniqueId: applicationId },
+            data: { status },
+        });
+
+        return application;
+    }
+
+    async acceptApplication(applicationId: number, userId: number) {
+        const application = await this.setApplicationStatus(applicationId, userId, 'accepted');
+
+        await this.prisma.userscourses.upsert({
+            where: {
+                userid_courseid: {
+                    userid: application.applicantId,
+                    courseid: application.courseId,
+                },
+            },
+            update: {},
+            create: {
+                userid: application.applicantId,
+                courseid: application.courseId,
+            },
+        });
+
+        return { success: true, status: 'accepted' };
+    }
+
+    async rejectApplication(applicationId: number, userId: number) {
+        const application = await this.setApplicationStatus(applicationId, userId, 'not_accepted');
+
+        const existingEnrollment = await this.prisma.userscourses.findUnique({
+            where: {
+                userid_courseid: {
+                    userid: application.applicantId,
+                    courseid: application.courseId,
+                },
+            },
+        });
+
+        if (existingEnrollment) {
+            await this.prisma.userscourses.delete({
+                where: { uniqueid: existingEnrollment.uniqueid },
+            });
+        }
+
+        return { success: true, status: 'not_accepted' };
     }
 
 
@@ -127,6 +227,82 @@ export class CoursesService {
                 }
             },
         });
+    }
+
+    async applyToPartialCourse(courseId: number, userId: number) {
+        const course = await this.prisma.courses.findUnique({
+            where: { id: courseId },
+            select: {
+                id: true,
+                name: true,
+                access: true,
+                author: true,
+            },
+        });
+
+        if (!course) {
+            throw new NotFoundException('Course not found');
+        }
+
+        if (course.access !== 'partial') {
+            throw new ForbiddenException('Applications are available only for partial courses');
+        }
+
+        if (course.author === userId) {
+            throw new ForbiddenException('Author cannot apply to their own course');
+        }
+
+        const user = await this.prisma.users.findUnique({
+            where: { id: userId },
+            select: {
+                id: true,
+                name: true,
+                email: true,
+            },
+        });
+
+        if (!user) {
+            throw new UnauthorizedException('User not found');
+        }
+
+        const existingEnrollment = await this.prisma.userscourses.findUnique({
+            where: {
+                userid_courseid: {
+                    userid: userId,
+                    courseid: courseId,
+                },
+            },
+        });
+
+        if (existingEnrollment) {
+            throw new ConflictException('User is already enrolled in this course');
+        }
+
+        const existingApplication = await this.prisma.invites_partial.findUnique({
+            where: {
+                applicantId_courseId: {
+                    applicantId: userId,
+                    courseId,
+                },
+            },
+        });
+
+        if (existingApplication) {
+            return { success: true, alreadyApplied: true, status: existingApplication.status };
+        }
+
+        const application = await this.prisma.invites_partial.create({
+            data: {
+                applicantId: user.id,
+                applicantName: user.name,
+                applicantEmail: user.email,
+                courseId: course.id,
+                courseName: course.name,
+                courseAccess: course.access,
+            },
+        });
+
+        return { success: true, alreadyApplied: false, status: application.status };
     }
 
     /**

@@ -41,6 +41,8 @@ export const CourseView = () => {
     const id = useParams().id
     const [modalVisible,setModalVisible] = useState(false)
     const [description,setDescription] = useState({})
+    const [isApplying, setIsApplying] = useState(false)
+    const [hasApplied, setHasApplied] = useState(false)
     const modalAbortHandler = () => {
         setModalVisible(false)
     }
@@ -48,6 +50,23 @@ export const CourseView = () => {
         user &&  await coursesService.enrollToCourse(id)
         const myCourses  = await coursesService.getActiveCourses()
         dispatch(setUserCourses(myCourses))
+    }
+    const applyToPartialCourseHandler = async () => {
+        if (!user) {
+            return
+        }
+
+        try {
+            setIsApplying(true)
+            const result = await coursesService.applyToPartialCourse(id)
+            if (result?.success) {
+                setHasApplied(true)
+            }
+        } catch (error) {
+            alert('Nie udało się wysłać zgłoszenia. Spróbój ponownie')
+        } finally {
+            setIsApplying(false)
+        }
     }
     const courseLeaveHandler = () => {
         try{
@@ -69,7 +88,7 @@ export const CourseView = () => {
     },[])
     const currentCourse = user && user.courses &&  user.courses.filter(c=>c.id==id)[0]
     const isPartialCourse = description.access === 'partial'
-    const showEnrollPlaceholder = isPartialCourse && !currentCourse
+    const canApplyToPartialCourse = isPartialCourse && !currentCourse
     
     const accessCategories = [
         {name:'Publiczny',apiName:'public', icon: <GlobeAltIcon className="size-5"/>},
@@ -93,12 +112,14 @@ export const CourseView = () => {
                         {
                         currentCourse ? 
                         <WarnButton clickHandler={()=>setModalVisible(true)}>Wypisz się</WarnButton>
-                        : showEnrollPlaceholder ?
+                        : canApplyToPartialCourse && user ?
                         <button
                             type="button"
-                            className="bg-open-know-primary text-white dark:open-know-primary rounded-md px-3 py-2 text-sm font-medium opacity-80"
+                            onClick={applyToPartialCourseHandler}
+                            disabled={isApplying || hasApplied}
+                            className="bg-open-know-primary text-white dark:open-know-primary rounded-md px-3 py-2 text-sm font-medium disabled:opacity-80"
                         >
-                            Zapisz się
+                            {hasApplied ? 'Zgłoszenie wysłane' : isApplying ? 'Zapisywanie...' : 'Zapisz się'}
                         </button>
                         :
                         <PrimaryButton clickHandler={enrollHandler} href={user ? null : '/login'}>Zapisz się</PrimaryButton>    
