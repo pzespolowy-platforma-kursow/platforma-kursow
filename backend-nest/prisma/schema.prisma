@@ -23,6 +23,19 @@ model coursematerials {
   @@index([courseid], map: "idx_coursematerials_courseid")
 }
 
+model Draft {
+  uniqueid   Int       @id @default(autoincrement())
+  content    Json
+  type       String    @db.VarChar(50)
+  name       String    @db.VarChar(255)
+  courseid   Int
+  pages_count Int      @default(0)
+  created_at DateTime? @default(now()) @db.Timestamp(6)
+  courses    courses   @relation(fields: [courseid], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([courseid], map: "idx_draft_courseid")
+}
+
 model Invites {
   uniqueId            Int      @id @default(autoincrement())
   friendlyName        String   @unique
@@ -44,9 +57,11 @@ model courses {
   description     String?           @db.Text
   author          Int
   access          accesslevel
+  draft           Boolean           @default(false)
   created_at      DateTime?         @default(now()) @db.Timestamp(6)
   percentage      Int               @default(0)
   coursematerials coursematerials[]
+  drafts          Draft[]
   users           users             @relation(fields: [author], references: [id], onDelete: Cascade, onUpdate: NoAction)
   userscourses    userscourses[]
   relatedInvites  Invites[]
