@@ -9,19 +9,33 @@ async function main() {
   console.log('Rozpoczynanie seedowania bazy danych...');
 
   const saltRounds = 1
+
+
+
+
   // 1. Users
   const usersData = [
+    { name: 'Alice Lee', email: 'alice.lee@example.com', password:(await bcrypt.hash('password1',saltRounds)) },
+    { name: 'Bob Martin', email: 'bob.martin@example.com', password:(await bcrypt.hash('password1',saltRounds)) },
+    { name: 'Carol Nguyen', email: 'carol.nguyen@example.com', password:(await bcrypt.hash('password1',saltRounds)) },
+    { name: 'Dave Kowalski', email: 'dave.kowalski@example.com', password:(await bcrypt.hash('password1',saltRounds)) },
+    { name: 'Eve Nowak', email: 'eve.nowak@example.com', password:(await bcrypt.hash('password1',saltRounds)) },
+    { name: 'Frank Zielinski', email: 'frank.zielinski@example.com', password:(await bcrypt.hash('password1',saltRounds)) },
+    { name: 'Grace Chen', email: 'grace.chen@example.com', password:(await bcrypt.hash('password1',saltRounds)) },
+    { name: 'Hank Adams', email: 'hank.adams@example.com', password:(await bcrypt.hash('password1',saltRounds)) },
+    { name: 'Ivy Kaczmarek', email: 'ivy.kaczmarek@example.com', password:(await bcrypt.hash('password1',saltRounds)) },
+    { name: 'Jack Smith', email: 'jack.smith@example.com', password:(await bcrypt.hash('password1',saltRounds)) },
 
-    { name: 'Alice Lee', email: 'alice@example.com', password:(await bcrypt.hash('password1',saltRounds)) },
-    { name: 'Bob Martin', email: 'bob@example.com', password:(await bcrypt.hash('password1',saltRounds)) },
-    { name: 'Carol Nguyen', email: 'carol@example.com', password:(await bcrypt.hash('password1',saltRounds)) },
-    { name: 'Dave Kowalski', email: 'dave@example.com', password:(await bcrypt.hash('password1',saltRounds)) },
-    { name: 'Eve Nowak', email: 'eve@example.com', password:(await bcrypt.hash('password1',saltRounds)) },
-    { name: 'Frank Zielinski', email: 'frank@example.com', password:(await bcrypt.hash('password1',saltRounds)) },
-    { name: 'Grace Chen', email: 'grace@example.com', password:(await bcrypt.hash('password1',saltRounds)) },
-    { name: 'Hank Adams', email: 'hank@example.com', password:(await bcrypt.hash('password1',saltRounds)) },
-    { name: 'Ivy Kaczmarek', email: 'ivy@example.com', password:(await bcrypt.hash('password1',saltRounds)) },
-    { name: 'Jack Smith', email: 'jack@example.com', password:(await bcrypt.hash('password1',saltRounds)) },
+    { name: 'Laura Kowalska', email: 'laura.kowalska@example.com', password:(await bcrypt.hash('password1',saltRounds)) },
+    { name: 'Michał Nowak', email: 'michal.nowak@example.com', password:(await bcrypt.hash('password1',saltRounds)) },
+    { name: 'Anna Wiśniewska', email: 'anna.wisniewska@example.com', password:(await bcrypt.hash('password1',saltRounds)) },
+    { name: 'Piotr Zieliński', email: 'piotr.zielinski@example.com', password:(await bcrypt.hash('password1',saltRounds)) },
+    { name: 'Katarzyna Szymańska', email: 'katarzyna.szymanska@example.com', password:(await bcrypt.hash('password1',saltRounds)) },
+    { name: 'Marcin Jabłoński', email: 'marcin.jablonski@example.com', password:(await bcrypt.hash('password1',saltRounds)) },
+    { name: 'Olga Krawczyk', email: 'olga.krawczyk@example.com', password:(await bcrypt.hash('password1',saltRounds)) },
+    { name: 'Tomasz Lewandowski', email: 'tomasz.lewandowski@example.com', password:(await bcrypt.hash('password1',saltRounds)) },
+    { name: 'Natalia Dąbrowska', email: 'natalia.dabrowska@example.com', password:(await bcrypt.hash('password1',saltRounds)) },
+    { name: 'Jakub Kaczmarek', email: 'jakub.kaczmarek@example.com', password:(await bcrypt.hash('password1',saltRounds)) },
 
   ];
 
@@ -40,10 +54,6 @@ async function main() {
   }
 
 
-  // Ensure `percentage` column exists (DB might be older schema)
-  //await prisma.$executeRaw`ALTER TABLE courses ADD COLUMN IF NOT EXISTS percentage integer DEFAULT 0;`;
-  // Ensure `pages_count` column exists on course materials
-  //await prisma.$executeRaw`ALTER TABLE coursematerials ADD COLUMN IF NOT EXISTS pages_count integer DEFAULT 0;`;
 
   // 2. Courses
   const coursesData = [
@@ -62,12 +72,37 @@ async function main() {
     { name: 'Data Modeling with SQL', author: 3, access: CourseAccess.partial },
     { name: 'UI/UX Essentials', author: 7, access: CourseAccess.public },
     { name: 'Web Security Basics', author: 5, access: CourseAccess.hidden },
+    { name: 'Frontend Performance Tuning', author: 6, access: CourseAccess.public },
+    { name: 'Testing with Jest', author: 7, access: CourseAccess.public },
+    { name: 'CI/CD with GitHub Actions', author: 8, access: CourseAccess.public },
+    { name: 'Kubernetes Basics', author: 9, access: CourseAccess.partial },
+    { name: 'GraphQL API Design', author: 10, access: CourseAccess.partial },
+    { name: 'Advanced TypeScript', author: 11, access: CourseAccess.public },
+    { name: 'Accessibility Fundamentals', author: 12, access: CourseAccess.public },
+    { name: 'Design Systems', author: 13, access: CourseAccess.public },
+    { name: 'Refactoring Legacy Code', author: 14, access: CourseAccess.public },
+    { name: 'Introduction to DevOps', author: 15, access: CourseAccess.partial },
+    { name: 'Data Structures in JS', author: 16, access: CourseAccess.public },
+    { name: 'Secure Authentication', author: 17, access: CourseAccess.hidden },
+    { name: 'Performance Monitoring', author: 18, access: CourseAccess.public },
+    { name: 'Serverless Patterns', author: 19, access: CourseAccess.public },
+    { name: 'Microservices with NestJS', author: 20, access: CourseAccess.partial },
+    { name: 'Postgres Advanced', author: 21, access: CourseAccess.partial },
+    { name: 'Redis for Caching', author: 22, access: CourseAccess.public },
+    { name: 'Docker Compose in Practice', author: 23, access: CourseAccess.public },
+    { name: 'UX Research Basics', author: 24, access: CourseAccess.public },
+    { name: 'Intro to Machine Learning', author: 25, access: CourseAccess.public },
+    { name: 'Web Accessibility Level AA', author: 26, access: CourseAccess.public },
+    { name: 'Project Management for Engineers', author: 27, access: CourseAccess.public },
+    { name: 'Effective Code Reviews', author: 28, access: CourseAccess.public },
+    { name: 'Database Migrations Best Practices', author: 29, access: CourseAccess.public },
+    { name: 'End-to-end Testing with Cypress', author: 30, access: CourseAccess.public },
   ];
 
   const coursesCreated: number[] = [];
   for (const c of coursesData) {
     // map author index (1-based in the original data) to actual user id
-    const authorId = usersCreated[c.author - 1];
+    const authorId = usersCreated[(c.author - 1) % usersCreated.length];
     // try to find by name+author to avoid duplicates
     let existing = await prisma.courses.findFirst({ where: { name: c.name, author: authorId } });
     if (!existing) {
@@ -85,6 +120,8 @@ async function main() {
 
   }
 
+  // (No separate extra courses block: additional courses were added into `coursesData` vector)
+
   // 3. UsersCourses (Relacja wiele do wielu)
   const usersCoursesData = [
     { userid: 1, courseid: 1 }, { userid: 1, courseid: 4 }, { userid: 1, courseid: 5 },
@@ -97,12 +134,21 @@ async function main() {
     { userid: 8, courseid: 2 }, { userid: 8, courseid: 7 },
     { userid: 9, courseid: 3 }, { userid: 9, courseid: 8 },
     { userid: 10, courseid: 6 },
+    // extra many-to-many relations (vector)
+    { userid: 11, courseid: 11 }, { userid: 12, courseid: 12 }, { userid: 13, courseid: 13 }, { userid: 14, courseid: 14 },
+    { userid: 15, courseid: 15 }, { userid: 16, courseid: 16 }, { userid: 17, courseid: 17 }, { userid: 18, courseid: 18 },
+    { userid: 19, courseid: 19 }, { userid: 20, courseid: 20 }, { userid: 21, courseid: 21 }, { userid: 22, courseid: 22 },
+    { userid: 23, courseid: 23 }, { userid: 24, courseid: 24 }, { userid: 25, courseid: 25 }, { userid: 26, courseid: 26 },
+    { userid: 27, courseid: 27 }, { userid: 28, courseid: 28 }, { userid: 29, courseid: 29 }, { userid: 30, courseid: 30 },
+    { userid: 1, courseid: 11 }, { userid: 2, courseid: 12 }, { userid: 3, courseid: 13 }, { userid: 4, courseid: 14 },
+    { userid: 5, courseid: 15 }, { userid: 6, courseid: 16 }, { userid: 7, courseid: 17 }, { userid: 8, courseid: 18 },
+    { userid: 9, courseid: 19 }, { userid: 10, courseid: 20 },
   ];
 
   for (const uc of usersCoursesData) {
     // Używamy upsert na tabeli łączącej (zakładając klucz złożony lub unikalny unqueId)
-    const mappedUserId = usersCreated[uc.userid - 1];
-    const mappedCourseId = coursesCreated[uc.courseid - 1];
+    const mappedUserId = usersCreated[(uc.userid - 1) % usersCreated.length];
+    const mappedCourseId = coursesCreated[(uc.courseid - 1) % coursesCreated.length];
     await prisma.userscourses.upsert({
       where: {
         userid_courseid: { userid: mappedUserId, courseid: mappedCourseId }
@@ -112,9 +158,10 @@ async function main() {
     });
   }
 
-  // 4. (Previously checkpoints) - progress is tracked per-material in usersmaterialprogress
 
-  // 5. Course Materials (JSONB)
+
+
+  // 6. Course Materials (JSONB)
   const materials = [
     { courseid: 1, name: 'Wstęp do React', type: 'text', content: { type: 'text', difficulty: 'beginner', topics: ['components', 'jsx'], body: 'Wprowadzenie do komponentów i JSX.' } },
     { courseid: 1, name: 'Renderowanie i Props', type: 'video', content: { type: 'video', difficulty: 'beginner', duration: 780, url: 'https://videos.example.com/react-basics-1.mp4' } },
@@ -125,6 +172,19 @@ async function main() {
     { courseid: 5, name: 'Quiz: Advanced React Patterns', type: 'quiz', content: { type: 'quiz', difficulty: 'intermediate', questions: [{ q: 'Kiedy warto użyć custom hooka zamiast render props?', a: ['Gdy chcemy współdzielić logikę bez narzucania struktury UI', 'Zawsze zamiast komponentu funkcyjnego', 'Tylko przy klasowych komponentach'], correct: 0 }] } },
     // ... analogicznie dla reszty materiałów (skrócone dla czytelności)
   ];
+
+  // Extra materials vector (~20) — declared first, then inserted
+  const materialsExtra = [] as Array<any>;
+  for (let i = 1; i <= 20; i++) {
+    materialsExtra.push({
+      courseid: ((i % 30) || 30),
+      name: `Extra Material ${i}`,
+      type: 'text',
+      content: { type: 'text', difficulty: 'beginner', body: `Extra material content ${i}` },
+    });
+  }
+  // merge into main materials vector
+  materials.push(...materialsExtra);
 
   // Przykład pętli dla materiałów (możesz dodać wszystkie dane z SQL tutaj)
   for (const m of materials) {
@@ -308,48 +368,121 @@ async function main() {
     });
   }
 
-  
-  // Create invites
-  const courses = await prisma.courses.findMany();
+  // --- Additional material pages for newly added materials (vector first) ---
+  const extraMaterials = await prisma.coursematerials.findMany({ where: { name: { contains: 'Extra Material' } } });
+  const materialPagesData: Array<any> = [];
+  let pageCounter = 1;
+  for (const mat of extraMaterials) {
+    // create up to 2 pages per extra material until we reach ~40 pages total
+    for (let p = 1; p <= 2; p++) {
+      materialPagesData.push({
+        materialid: mat.uniqueid,
+        page_number: p,
+        title: `Extra page ${p} for ${mat.name}`,
+        content: { type: 'article', body: `Extra page content ${pageCounter}` },
+        pages_count: 2,
+        created_at: new Date().toISOString(),
+      });
+      pageCounter++;
+    }
+  }
+  if (materialPagesData.length > 0) {
+    try {
+      await prisma.materialpages.createMany({ data: materialPagesData, skipDuplicates: true });
+    } catch (e) {
+      // ignore
+    }
+  }
 
-  for(const course of courses){
-    await prisma.invites_hidden.createMany({
-      data: [
-        {
-          courseId: course.id,
-          code: `${course.name}-valid`,
-          friendlyName: `Ważny dla ${course.name}`,
-          createdAt: new Date(Date.now()).toISOString(),
-          validFrom: new Date(Date.now()).toISOString(),
-          validTo: new Date(Date.now() + 1000 * 60 * 60 * 24 * 7).toISOString(),
-          maxUses: 999,
-          createdById: course.author
-        },
-        {
-          courseId: course.id,
-          code: `${course.name}-expired`,
-          friendlyName: `Przeterminowany dla ${course.name}`,
-          createdAt: new Date(Date.now()).toISOString(),
-          validFrom: new Date(Date.now()).toISOString(),
-          validTo: new Date(Date.now()).toISOString(),
-          maxUses: 999,
-          createdById: course.author
-        },
-        {
-          courseId: course.id,
-          code: `${course.name}-used`,
-          friendlyName: `Wszystkie miejsca zajęte dla ${course.name}`,
-          createdAt: new Date(Date.now()).toISOString(),
-          validFrom: new Date(Date.now()).toISOString(),
-          validTo: new Date(Date.now() + 1000 * 60 * 60 * 24 * 7).toISOString(),
-          maxUses: 0,
-          createdById: course.author
-        }
-      ],
-      skipDuplicates: true
+  
+  // Create invites (build data vector first, then insert)
+  const courses = await prisma.courses.findMany();
+  const invitesData: Array<any> = [];
+  for (const course of courses) {
+    invitesData.push({
+      courseId: course.id,
+      code: `${course.name}-valid`,
+      friendlyName: `Ważny dla ${course.name}`,
+      createdAt: new Date().toISOString(),
+      validFrom: new Date().toISOString(),
+      validTo: new Date(Date.now() + 1000 * 60 * 60 * 24 * 7).toISOString(),
+      maxUses: 999,
+      createdById: course.author,
     });
-    };
+    invitesData.push({
+      courseId: course.id,
+      code: `${course.name}-expired`,
+      friendlyName: `Przeterminowany dla ${course.name}`,
+      createdAt: new Date().toISOString(),
+      validFrom: new Date().toISOString(),
+      validTo: new Date().toISOString(),
+      maxUses: 999,
+      createdById: course.author,
+    });
+    invitesData.push({
+      courseId: course.id,
+      code: `${course.name}-used`,
+      friendlyName: `Wszystkie miejsca zajęte dla ${course.name}`,
+      createdAt: new Date().toISOString(),
+      validFrom: new Date().toISOString(),
+      validTo: new Date(Date.now() + 1000 * 60 * 60 * 24 * 7).toISOString(),
+      maxUses: 0,
+      createdById: course.author,
+    });
+  }
+  if (invitesData.length > 0) {
+    try {
+      await prisma.invites_hidden.createMany({ data: invitesData, skipDuplicates: true });
+    } catch (e) {
+      // ignore
+    }
+  }
     console.log('Seedowanie zakończone pomyślnie.');
+
+  // --- INVITES_PARTIAL (~30) — build data vector then insert with createMany ---
+  const usersForPartial = await prisma.users.findMany({ select: { id: true } });
+  const coursesForPartial = await prisma.courses.findMany({ select: { id: true } });
+  const invitesPartialData: Array<any> = [];
+  for (let i = 1; i <= 30; i++) {
+    const applicant = usersForPartial[i % usersForPartial.length].id;
+    const courseId = coursesForPartial[(i * 3) % coursesForPartial.length].id;
+    invitesPartialData.push({
+      applicantId: applicant,
+      applicantName: `Partial Applicant ${i}`,
+      applicantEmail: `partial.applicant.${i}@example.com`,
+      courseId,
+      courseName: `Course ${courseId}`,
+      courseAccess: 'partial',
+      appliedAt: new Date().toISOString(),
+      status: 'not_accepted',
+    });
+  }
+  if (invitesPartialData.length > 0) {
+    try {
+      await prisma.invites_partial.createMany({ data: invitesPartialData, skipDuplicates: true });
+    } catch (e) {
+      // ignore
+    }
+  }
+
+  // --- USERSMATERIALPROGRESS (~30) inserted after materials/pages seeding ---
+  const allUsersCourses = await prisma.userscourses.findMany({ select: { uniqueid: true } });
+  const allMaterials = await prisma.coursematerials.findMany({ select: { uniqueid: true } });
+  if (allUsersCourses.length > 0 && allMaterials.length > 0) {
+    const usersMaterialProgressData: Array<any> = [];
+    for (let i = 1; i <= 30; i++) {
+      const userscoursesid = allUsersCourses[i % allUsersCourses.length].uniqueid;
+      const materialid = allMaterials[(i * 5) % allMaterials.length].uniqueid;
+      usersMaterialProgressData.push({ userscoursesid, materialid, last_page: 0, completed: false, completed_at: null });
+    }
+    if (usersMaterialProgressData.length > 0) {
+      try {
+        await prisma.usersmaterialprogress.createMany({ data: usersMaterialProgressData, skipDuplicates: true });
+      } catch (e) {
+        // ignore
+      }
+    }
+  }
 }
 
 main()
