@@ -64,6 +64,7 @@ model courses {
   description     String?           @db.Text
   author          Int
   access          accesslevel
+  draft           Boolean           @default(false)
   created_at      DateTime?         @default(now()) @db.Timestamp(6)
   percentage      Int               @default(0)
   coursematerials coursematerials[]
