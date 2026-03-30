@@ -43,6 +43,39 @@ export class CoursesController {
     }
 
     @ApiBearerAuth()
+    @UseGuards(JwtAuthGuard)
+    @Get('applications')
+    getApplications(@Req() req) {
+        return this.coursesService.getApplicationsForAuthor(req.user.userId);
+    }
+
+    @ApiBearerAuth()
+    @UseGuards(JwtAuthGuard)
+    @Post('applications/:applicationId/accept')
+    acceptApplication(
+        @Param('applicationId') applicationId: string,
+        @Req() req,
+    ) {
+        return this.coursesService.acceptApplication(
+            Number(applicationId),
+            req.user.userId,
+        );
+    }
+
+    @ApiBearerAuth()
+    @UseGuards(JwtAuthGuard)
+    @Post('applications/:applicationId/reject')
+    rejectApplication(
+        @Param('applicationId') applicationId: string,
+        @Req() req,
+    ) {
+        return this.coursesService.rejectApplication(
+            Number(applicationId),
+            req.user.userId,
+        );
+    }
+
+    @ApiBearerAuth()
     @Get(':id/description')
     @ApiQuery({name: 'code', required:false})
     getDescription(
@@ -99,6 +132,19 @@ export class CoursesController {
             userId,
             Number(courseId),
             code
+        );
+    }
+
+    @ApiBearerAuth()
+    @UseGuards(JwtAuthGuard)
+    @Post(':id/apply')
+    applyToPartialCourse(
+        @Param('id') courseId: string,
+        @Req() req,
+    ) {
+        return this.coursesService.applyToPartialCourse(
+            Number(courseId),
+            req.user.userId,
         );
     }
 

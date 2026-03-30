@@ -41,6 +41,8 @@ export const CourseView = () => {
     const id = useParams().id
     const [modalVisible,setModalVisible] = useState(false)
     const [description,setDescription] = useState({})
+    const [isApplying, setIsApplying] = useState(false)
+    const [hasApplied, setHasApplied] = useState(false)
     const modalAbortHandler = () => {
         setModalVisible(false)
     }
@@ -48,6 +50,23 @@ export const CourseView = () => {
         user &&  await coursesService.enrollToCourse(id)
         const myCourses  = await coursesService.getActiveCourses()
         dispatch(setUserCourses(myCourses))
+    }
+    const applyToPartialCourseHandler = async () => {
+        if (!user) {
+            return
+        }
+
+        try {
+            setIsApplying(true)
+            const result = await coursesService.applyToPartialCourse(id)
+            if (result?.success) {
+                setHasApplied(true)
+            }
+        } catch (error) {
+            alert('Nie udało się wysłać zgłoszenia. Spróbój ponownie')
+        } finally {
+            setIsApplying(false)
+        }
     }
     const courseLeaveHandler = () => {
         try{
@@ -68,10 +87,12 @@ export const CourseView = () => {
         getDescription()  
     },[])
     const currentCourse = user && user.courses &&  user.courses.filter(c=>c.id==id)[0]
+    const isPartialCourse = description.access === 'partial'
+    const canApplyToPartialCourse = isPartialCourse && !currentCourse
     
     const accessCategories = [
         {name:'Publiczny',apiName:'public', icon: <GlobeAltIcon className="size-5"/>},
-        {name:'Chroniony',apiName:'protected', icon: <UserGroupIcon className="size-5"/>},
+        {name:'Chroniony',apiName:'partial', icon: <UserGroupIcon className="size-5"/>},
         {name:'Prywatny',apiName:'hidden', icon: <LockClosedIcon className="size-5"/>}
     ]
     const courseDesc = "Lorem ipsum dolor sit amet consectetur, adipisicing elit. Impedit ducimus est quas delectus vel saepe eius? Ipsum dolore quidem similique aperiam. Beatae nesciunt laborum cupiditate praesentium repudiandae. Ratione culpa et, enim dolore, mollitia, hic praesentium rerum voluptatem dolor cum quis nesciunt ullam vero! Impedit excepturi assumenda natus. Id eaque fuga dolorem architecto error quidem beatae atque deserunt nostrum soluta. Inventore ab provident nesciunt magni fuga explicabo odio at est laudantium soluta aperiam, voluptatum quibusdam iure tenetur cum quia reiciendis neque libero voluptates, vero velit illum aspernatur. Aperiam, ab? Totam cupiditate deserunt fuga dolorem nam, dicta eum laborum amet culpa, sapiente qui quis alias sit? Ipsa expedita eius ex cupiditate tenetur sint incidunt omnis praesentium autem excepturi atque odio commodi nemo quas laborum labore tempora quisquam magnam itaque, fugit distinctio beatae voluptas! Molestias nisi aliquid unde."
@@ -91,6 +112,15 @@ export const CourseView = () => {
                         {
                         currentCourse ? 
                         <WarnButton clickHandler={()=>setModalVisible(true)}>Wypisz się</WarnButton>
+                        : canApplyToPartialCourse && user ?
+                        <button
+                            type="button"
+                            onClick={applyToPartialCourseHandler}
+                            disabled={isApplying || hasApplied}
+                            className="bg-open-know-primary text-white dark:open-know-primary rounded-md px-3 py-2 text-sm font-medium disabled:opacity-80"
+                        >
+                            {hasApplied ? 'Zgłoszenie wysłane' : isApplying ? 'Zapisywanie...' : 'Zapisz się'}
+                        </button>
                         :
                         <PrimaryButton clickHandler={enrollHandler} href={user ? null : '/login'}>Zapisz się</PrimaryButton>    
                         }

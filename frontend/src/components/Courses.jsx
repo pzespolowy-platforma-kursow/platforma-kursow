@@ -5,6 +5,7 @@ import { useState } from "react"
 const Courses = () => {
   const courses = useSelector(state=>state.courses)
   const [filter,setFilter] =useState('')
+  const normalizedFilter = filter.trim().toLowerCase()
   return (
     <div className="py-24 sm:py-16">
       <div className="mx-auto max-w-7xl px-6 lg:px-8">
@@ -32,7 +33,7 @@ const Courses = () => {
 
         </div>
         <div className="mx-auto mt-10 grid max-w-2xl grid-cols-1 gap-x-8 gap-y-16 border-t border-gray-700 pt-10 sm:mt-16 sm:pt-16 lg:mx-0 lg:max-w-none lg:grid-cols-3">
-          {courses.filter(course=>course.name.startsWith(filter)).map((course) => (
+          {courses.filter(course => course.name.toLowerCase().includes(normalizedFilter)).map((course) => (
             <Course key={course.id} course={course}/>
           ))}
         </div>
