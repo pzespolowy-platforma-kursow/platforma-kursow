@@ -104,6 +104,9 @@ function CourseMaterialPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [navigationLoading, setNavigationLoading] = useState(false);
+  const [completionLoading, setCompletionLoading] = useState(false);
+  const [completionMessage, setCompletionMessage] = useState(null);
+  const [materialCompleted, setMaterialCompleted] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -112,6 +115,8 @@ function CourseMaterialPage() {
       try {
         setLoading(true);
         setError(null);
+        setCompletionMessage(null);
+        setMaterialCompleted(false);
 
         const [courseData, page] = await Promise.all([
           coursesService.getCourseDescription(id),
@@ -169,6 +174,7 @@ function CourseMaterialPage() {
     try {
       setNavigationLoading(true);
       setError(null);
+      setCompletionMessage(null);
 
       const page = await coursesService.getMaterialPage(id, materialId, targetPage);
 
@@ -179,6 +185,29 @@ function CourseMaterialPage() {
       setError("Nie udało się przełączyć strony materiału.");
     } finally {
       setNavigationLoading(false);
+    }
+  }
+
+  async function completeMaterial() {
+    try {
+      setCompletionLoading(true);
+      setError(null);
+
+      const result = await coursesService.completeMaterial(id, materialId);
+
+      if (result?.alreadyCompleted) {
+        setCompletionMessage("Materiał był już oznaczony jako przeczytany.");
+      } else if (typeof result?.percentage === "number") {
+        setCompletionMessage(`Materiał oznaczony jako przeczytany. Postęp kursu: ${result.percentage}%.`);
+      } else {
+        setCompletionMessage("Materiał oznaczony jako przeczytany.");
+      }
+
+      setMaterialCompleted(true);
+    } catch (err) {
+      setError(err?.message || "Nie udało się oznaczyć materiału jako przeczytanego.");
+    } finally {
+      setCompletionLoading(false);
     }
   }
 
@@ -227,6 +256,12 @@ function CourseMaterialPage() {
         </div>
       ) : null}
 
+      {completionMessage ? (
+        <div className="mt-4 rounded-xl bg-green-50 px-4 py-3 text-sm text-green-700">
+          {completionMessage}
+        </div>
+      ) : null}
+
       <div className="mt-6 flex items-center justify-between gap-4">
         <button
           type="button"
@@ -237,14 +272,25 @@ function CourseMaterialPage() {
           Poprzednia strona
         </button>
 
-        <button
-          type="button"
-          onClick={() => changePage(currentPage + 1)}
-          disabled={isLastPage || navigationLoading}
-          className="rounded-md bg-open-know-primary px-4 py-2 text-sm font-medium text-white disabled:cursor-not-allowed disabled:opacity-60"
-        >
-          Następna strona
-        </button>
+        {isLastPage ? (
+          <button
+            type="button"
+            onClick={completeMaterial}
+            disabled={completionLoading || materialCompleted}
+            className="rounded-md bg-open-know-primary px-4 py-2 text-sm font-medium text-white disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            {completionLoading ? "Zapisywanie..." : "Przeczytano materiał"}
+          </button>
+        ) : (
+          <button
+            type="button"
+            onClick={() => changePage(currentPage + 1)}
+            disabled={navigationLoading}
+            className="rounded-md bg-open-know-primary px-4 py-2 text-sm font-medium text-white disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            Następna strona
+          </button>
+        )}
       </div>
     </div>
   );

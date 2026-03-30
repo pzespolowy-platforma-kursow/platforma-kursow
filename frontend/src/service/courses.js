@@ -63,6 +63,16 @@ const viewMaterialPage = async (courseId, materialId, page) => {
     const response = await axios.post(`${baseUrl}/courses/${courseId}/materials/${materialId}/page/${page}/view`, null, authConfig)
     return response.data
 }
+const completeMaterial = async (courseId, materialId) => {
+    const authConfig = getAuthConfig(true)
+
+    if (!authConfig) {
+        throw new Error('Musisz być zalogowany, aby oznaczyć materiał jako przeczytany.')
+    }
+
+    const response = await axios.post(`${baseUrl}/courses/${courseId}/materials/${materialId}/complete`, null, authConfig)
+    return response.data
+}
 const createCourse = async (course) => {
     const createdCourse = (await axios.post(`${baseUrl}/courses`,course, getAuthConfig(true))).data
     return createdCourse
@@ -102,5 +112,6 @@ export default {
     getCourseDescription,
     getMaterials,
     getMaterialPage,
-    viewMaterialPage
+    viewMaterialPage,
+    completeMaterial
 }
