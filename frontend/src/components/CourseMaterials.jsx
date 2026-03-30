@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useParams } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
 import coursesService from "../service/courses";
 
 function CourseMaterials() {
@@ -55,9 +55,17 @@ function CourseMaterials() {
           {materials.map((material) => (
             <li
               key={material.uniqueid}
-              className="rounded-xl bg-gray-100 px-5 py-4"
+              className="rounded-xl bg-gray-100 transition-colors hover:bg-gray-200"
             >
-              <h2 className="text-xl font-medium text-black">{material.name}</h2>
+              <Link
+                to={`/course/${id}/materials/${material.uniqueid}`}
+                className="block px-5 py-4"
+              >
+                <h2 className="text-xl font-medium text-black">{material.name}</h2>
+                <p className="mt-2 text-sm text-gray-600">
+                  Otwórz osobną stronę materiału
+                </p>
+              </Link>
             </li>
           ))}
         </ul>

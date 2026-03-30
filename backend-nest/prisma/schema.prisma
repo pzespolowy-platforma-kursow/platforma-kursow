@@ -23,29 +23,69 @@ model coursematerials {
   @@index([courseid], map: "idx_coursematerials_courseid")
 }
 
+model Invites_hidden {
+  uniqueId            Int      @id @default(autoincrement())
+  friendlyName        String   @unique
+  code                String   @unique
+  courseId            Int
+  course              courses  @relation(fields: [courseId], references: [id])
+  validFrom           DateTime
+  validTo             DateTime
+  maxUses             Int
+  createdById        Int @map("assignedById")
+  createdBy          users    @relation(fields: [createdById], references: [id])
+  createdAt          DateTime @map("assignedAt")
+  relatedUserscourses userscourses[]   
+
+  @@map("Invites")
+}
+
+model Invites_partial {
+  uniqueId            Int                      @id @default(autoincrement())
+  applicantId         Int
+  applicant           users                    @relation("PartialInviteApplicant", fields: [applicantId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  applicantName       String                   @db.VarChar(255)
+  applicantEmail      String                   @db.VarChar(255)
+  courseId            Int
+  course              courses                  @relation("PartialInviteCourse", fields: [courseId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  courseName          String                   @db.VarChar(255)
+  courseAccess        accesslevel
+  appliedAt           DateTime                 @default(now()) @db.Timestamp(6)
+  status              partialapplicationstatus @default(not_accepted)
+
+  @@unique([applicantId, courseId], map: "unique_partial_application_user_course")
+  @@index([courseId], map: "idx_partial_invites_courseid")
+  @@index([applicantId], map: "idx_partial_invites_applicantid")
+}
+
 model courses {
   id              Int               @id @default(autoincrement())
   name            String            @db.VarChar(255)
   description     String?           @db.Text
   author          Int
   access          accesslevel
+  draft           Boolean           @default(false)
   created_at      DateTime?         @default(now()) @db.Timestamp(6)
   percentage      Int               @default(0)
   coursematerials coursematerials[]
+  partialInvites  Invites_partial[] @relation("PartialInviteCourse")
   users           users             @relation(fields: [author], references: [id], onDelete: Cascade, onUpdate: NoAction)
   userscourses    userscourses[]
+  relatedInvites  Invites_hidden[]
 
   @@index([author], map: "idx_courses_author")
 }
 
 model users {
-  id           Int            @id @default(autoincrement())
-  email        String         @unique @db.VarChar(255)
-  name         String         @db.VarChar(255)
-  password     String         @db.VarChar(255)
-  created_at   DateTime?      @default(now()) @db.Timestamp(6)
-  courses      courses[]
-  userscourses userscourses[]
+  id              Int             @id @default(autoincrement())
+  email           String          @unique @db.VarChar(255)
+  name            String          @db.VarChar(255)
+  password        String          @db.VarChar(255)
+  created_at      DateTime?       @default(now()) @db.Timestamp(6)
+  courses         courses[]
+  partialInvites  Invites_partial[] @relation("PartialInviteApplicant")
+  userscourses    userscourses[]
+  invitesCreated  Invites_hidden[]
 }
 
 model userscourses {
@@ -55,6 +95,8 @@ model userscourses {
   usersmaterialprogress usersmaterialprogress[]
   courses     courses       @relation(fields: [courseid], references: [id], onDelete: Cascade, onUpdate: NoAction)
   users       users         @relation(fields: [userid], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  inviteUsedId Int?
+  inviteUsed  Invites_hidden?      @relation(fields: [inviteUsedId], references: [uniqueId])
 
   @@unique([userid, courseid], map: "unique_userid_courseid")
   @@index([courseid], map: "idx_userscourses_courseid")
@@ -93,4 +135,9 @@ enum accesslevel {
   public
   partial
   hidden
+}
+
+enum partialapplicationstatus {
+  accepted
+  not_accepted
 }

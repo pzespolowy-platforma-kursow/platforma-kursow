@@ -1,4 +1,4 @@
-import { AcademicCapIcon,CircleStackIcon,ChartBarIcon,TrashIcon,PencilIcon } from "@heroicons/react/24/outline";
+import { AcademicCapIcon,CircleStackIcon,ChartBarIcon,TrashIcon,PencilIcon, ClipboardDocumentListIcon } from "@heroicons/react/24/outline";
 import { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
 import  PrimaryButton from "./PrimaryButton";
@@ -156,10 +156,118 @@ const Statistics = (props) =>{
     return null
 }
 
+const Applications = () => {
+    const [applications, setApplications] = useState([])
+    const [busyId, setBusyId] = useState(null)
+
+    useEffect(() => {
+        async function getApplications() {
+            const applicationsData = await coursesService.getCourseApplications()
+            setApplications(applicationsData)
+        }
+
+        getApplications()
+    }, [])
+
+    const updateApplicationStatus = (applicationId, status) => {
+        setApplications(currentApplications =>
+            currentApplications.map(application =>
+                application.uniqueId === applicationId
+                    ? { ...application, status }
+                    : application,
+            ),
+        )
+    }
+
+    const acceptApplicationHandler = async (applicationId) => {
+        try {
+            setBusyId(applicationId)
+            const result = await coursesService.acceptCourseApplication(applicationId)
+            if (result?.success) {
+                updateApplicationStatus(applicationId, result.status)
+            }
+        } finally {
+            setBusyId(null)
+        }
+    }
+
+    const rejectApplicationHandler = async (applicationId) => {
+        try {
+            setBusyId(applicationId)
+            const result = await coursesService.rejectCourseApplication(applicationId)
+            if (result?.success) {
+                updateApplicationStatus(applicationId, result.status)
+            }
+        } finally {
+            setBusyId(null)
+        }
+    }
+
+    return (
+        <div className="text-gray-700">
+            <h1 className="text-xl font-medium">Aplikacje do moich kursów</h1>
+            {applications.length === 0 ? (
+                <div className="mt-6 rounded-md bg-open-know-tertiary px-4 py-3 text-black">
+                    Brak zgłoszeń do Twoich kursów.
+                </div>
+            ) : (
+                <div className="mt-6 space-y-4">
+                    {applications.map((application) => (
+                        <div
+                            key={application.uniqueId}
+                            className="rounded-md border border-open-know-tertiary px-4 py-4"
+                        >
+                            <div className="flex flex-wrap items-center justify-between gap-4">
+                                <div className="flex min-w-0 flex-1 flex-wrap gap-x-8 gap-y-2 text-sm text-black">
+                                    <div>
+                                        <span className="font-semibold">Użytkownik: </span>
+                                        {application.applicantName}
+                                    </div>
+                                    <div>
+                                        <span className="font-semibold">Kurs: </span>
+                                        {application.courseName}
+                                    </div>
+                                    <div>
+                                        <span className="font-semibold">Data zgłoszenia: </span>
+                                        {new Date(application.appliedAt).toLocaleString()}
+                                    </div>
+                                    <div>
+                                        <span className="font-semibold">Status: </span>
+                                        {application.status === 'accepted' ? 'zaakceptowany' : 'niezaakceptowany'}
+                                    </div>
+                                </div>
+                                <div className="flex flex-wrap gap-2">
+                                    <button
+                                        type="button"
+                                        onClick={() => acceptApplicationHandler(application.uniqueId)}
+                                        disabled={busyId === application.uniqueId}
+                                        className="rounded-md bg-open-know-primary px-3 py-2 text-sm font-medium text-white"
+                                    >
+                                        Zaakceptuj
+                                    </button>
+                                    <button
+                                        type="button"
+                                        onClick={() => rejectApplicationHandler(application.uniqueId)}
+                                        disabled={busyId === application.uniqueId}
+                                        className="rounded-md bg-open-know-warn px-3 py-2 text-sm font-medium text-white"
+                                    >
+                                        Odrzuć
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    ))}
+                </div>
+            )}
+        </div>
+    )
+}
+
 
 const menuItems=[
     ['Aktywne kursy',<AcademicCapIcon className="h-6 w-6 " />,'/dashboard/activecourses'],
     ['Moje kursy',<CircleStackIcon className="h-6 w-6 " />,'/dashboard/mycourses'],
+    ['Aplikacje do kursów',<ClipboardDocumentListIcon className="h-6 w-6 " />,'/dashboard/applications'],
     ['Statystyki',<ChartBarIcon className="h-6 w-6 " />,'/dashboard/statistics'] 
 ]
 const MenuItem = (props) => {
@@ -215,6 +323,7 @@ const UserDashboard = () =>{
                             : <Navigate replace to="../new" />
                         }/>
                     </Route>
+                    <Route path='/applications' element={<Applications />} />
                     <Route path='/statistics' element={<Statistics />} />
                 </Routes>
             
