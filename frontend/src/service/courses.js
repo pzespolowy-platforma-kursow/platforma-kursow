@@ -2,74 +2,85 @@ import axios from "axios"
 import {courses} from "../data"
 const PORT='3000'
 const baseUrl=`http://localhost:${PORT}`
+
+const getToken = () => JSON.parse(window.localStorage.getItem('OpenKnowUser'))?.accessToken
+
+const getAuthConfig = (required = false) => {
+    const token = getToken()
+
+    if (!token) {
+        return required ? null : { headers: {} }
+    }
+
+    return {
+        headers: {
+            Authorization: `Bearer ${token}`
+        }
+    }
+}
+
 const getAllCourses = async (user) => {
     const coursesData = (await axios.get(`${baseUrl}/courses`)).data
     return coursesData
 }
 const getActiveCourses = async () => {
-    const token = JSON.parse(window.localStorage.getItem('OpenKnowUser')).accessToken
-    const myCourses = (await axios.get(`${baseUrl}/courses/my`,{
-        headers:{
-            Authorization:`Bearer ${token}`
-        }
-    })).data
+    const myCourses = (await axios.get(`${baseUrl}/courses/my`, getAuthConfig(true))).data
     return myCourses
 }
 
 const getMyCourses = async () => {
-    const token = JSON.parse(window.localStorage.getItem('OpenKnowUser')).accessToken
-    const activeCourses = (await axios.get(`${baseUrl}/courses/authored`,{
-        headers:{
-            Authorization:`Bearer ${token}`
-        }
-    })).data
+    const activeCourses = (await axios.get(`${baseUrl}/courses/authored`, getAuthConfig(true))).data
     return activeCourses
 }
+const getCourseApplications = async () => {
+    const applications = (await axios.get(`${baseUrl}/courses/applications`, getAuthConfig(true))).data
+    return applications
+}
+const acceptCourseApplication = async (applicationId) => {
+    const result = (await axios.post(`${baseUrl}/courses/applications/${applicationId}/accept`,null, getAuthConfig(true))).data
+    return result
+}
+const rejectCourseApplication = async (applicationId) => {
+    const result = (await axios.post(`${baseUrl}/courses/applications/${applicationId}/reject`,null, getAuthConfig(true))).data
+    return result
+}
 const getMaterials = async (courseId) => {
-  const token = JSON.parse(window.localStorage.getItem("OpenKnowUser"))?.accessToken
-
-  const response = await axios.get(`${baseUrl}/courses/${courseId}/materials`, {
-    headers: token
-      ? { Authorization: `Bearer ${token}` }
-      : {},
-  })
+  const response = await axios.get(`${baseUrl}/courses/${courseId}/materials`, getAuthConfig())
 
   return response.data
 }
+const getMaterialPage = async (courseId, materialId, page = 1) => {
+    const response = await axios.get(`${baseUrl}/courses/${courseId}/materials/${materialId}/page/${page}`, getAuthConfig())
+    return response.data
+}
+const viewMaterialPage = async (courseId, materialId, page) => {
+    const authConfig = getAuthConfig()
+
+    if (!authConfig?.headers?.Authorization) {
+        return null
+    }
+
+    const response = await axios.post(`${baseUrl}/courses/${courseId}/materials/${materialId}/page/${page}/view`, null, authConfig)
+    return response.data
+}
 const createCourse = async (course) => {
-    const token = JSON.parse(window.localStorage.getItem('OpenKnowUser')).accessToken
-    const createdCourse = (await axios.post(`${baseUrl}/courses`,course,{
-        headers:{
-            Authorization:`Bearer ${token}`
-        }
-    })).data
+    const createdCourse = (await axios.post(`${baseUrl}/courses`,course, getAuthConfig(true))).data
     return createdCourse
 }
 const createCourseContent = async (content,id) => {
-    const token = JSON.parse(window.localStorage.getItem('OpenKnowUser')).accessToken
-    const createdContent = (await axios.post(`${baseUrl}/courses/${id}/content`,content,{
-        headers:{
-            Authorization:`Bearer ${token}`
-        }
-    })).data
+    const createdContent = (await axios.post(`${baseUrl}/courses/${id}/content`,content, getAuthConfig(true))).data
     return createdContent
 }
 const enrollToCourse = async (id) => {
-    const token = JSON.parse(window.localStorage.getItem('OpenKnowUser')).accessToken
-    const enrollmentData = (await axios.post(`${baseUrl}/courses/${id}/enroll`,null,{
-        headers:{
-            Authorization:`Bearer ${token}`
-        }
-    })).data
+    const enrollmentData = (await axios.post(`${baseUrl}/courses/${id}/enroll`,null, getAuthConfig(true))).data
     return enrollmentData
 }
+const applyToPartialCourse = async (id) => {
+    const applicationData = (await axios.post(`${baseUrl}/courses/${id}/apply`,null, getAuthConfig(true))).data
+    return applicationData
+}
 const leaveCourse = async (id) => {
-    const token = JSON.parse(window.localStorage.getItem('OpenKnowUser')).accessToken
-    const resultData = (await axios.post(`${baseUrl}/courses/${id}/unenroll`,null,{
-        headers:{
-            Authorization:`Bearer ${token}`
-        }
-    })).data
+    const resultData = (await axios.post(`${baseUrl}/courses/${id}/unenroll`,null, getAuthConfig(true))).data
     return resultData
 }
 const getCourseDescription = async (id) =>{
@@ -79,11 +90,17 @@ const getCourseDescription = async (id) =>{
 export default {
     getAllCourses,
     getMyCourses,
+    getCourseApplications,
+    acceptCourseApplication,
+    rejectCourseApplication,
     getActiveCourses,
     createCourse,
     createCourseContent,
     enrollToCourse,
+    applyToPartialCourse,
     leaveCourse,
     getCourseDescription,
-    getMaterials
+    getMaterials,
+    getMaterialPage,
+    viewMaterialPage
 }
