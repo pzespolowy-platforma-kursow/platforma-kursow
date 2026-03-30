@@ -1,18 +1,23 @@
 import { useSelector,useDispatch } from "react-redux"
-import { setDraftCourseName,setDraftCourseAccess,setDraftCourseTags, setDraftCourse } from "../reducers/draftCourseReducer"
+import { setDraftCourseName,setDraftCourseAccess,setDraftCourseTags, setDraftCourse, setCourseAccess } from "../reducers/draftCourseReducer"
 import { PrimaryButtonSubmit } from "./PrimaryButton"
 import SecondaryButton from "./SecondaryButton"
 import { Navigate } from "react-router-dom"
+import { useEffect } from "react"
 export const CourseForm = ({handleSubmit,primaryLabel}) => {
     const draftCourse = useSelector(state=>state.draftCourse)
     const dispatch = useDispatch()
-    if (!draftCourse)
-        return <Navigate to="../"/>
     const accessLevels=[
         {name:'public',id:1},
         {name:'partial',id:2},
         {name:'hidden',id:3},
     ]
+    useEffect(()=>{
+        dispatch(setDraftCourseAccess(accessLevels[0]))
+    },[])
+    if (!draftCourse)
+        return <Navigate to="../"/>
+    
     const cancelHandler = () => {
         dispatch(setDraftCourse(null))
     }
@@ -36,7 +41,7 @@ export const CourseForm = ({handleSubmit,primaryLabel}) => {
                     focus:outline-open-know-secondary
                     sm:text-sm/6" 
                     required
-                    value={draftCourse && draftCourse.name}
+                    value={draftCourse ? draftCourse.name : accessLevels[0].name}
                     onChange={(e)=>dispatch(setDraftCourseName(e.target.value))}
                     name='name'
                 />

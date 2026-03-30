@@ -20,7 +20,7 @@ const NewCourseDescriptionForm = () => {
         dispatch(addCourseDescription(newCourse.description))
         const createdCourse = await coursesService.createCourse({
             name : newCourse.name,
-            access : newCourse.access, //minus 1, bo różnica indeksowań
+            access : newCourse.access.name,
             description:newCourse.description
         })
         dispatch(addUserAuthoredCourse(createdCourse))
