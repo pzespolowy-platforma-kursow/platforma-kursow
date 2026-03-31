@@ -1,6 +1,6 @@
 import { useSelector,useDispatch } from "react-redux"
 import { useEffect,useState } from "react"
-import { useParams,useNavigate, Navigate } from "react-router-dom"
+import { useParams,useNavigate, Navigate, Link } from "react-router-dom"
 import coursesService from "../service/courses"
 import { setMaterialElement,setDraftMaterial } from "../reducers/draftMaterial"
 import PrimaryButton from "./PrimaryButton"
@@ -187,7 +187,8 @@ export const CourseEditForm = () => {
         return <Navigate to="../" />
     return (
         <div className="flex min-h-full justify-center">
-            <div className="w-7/10 flex flex-col gap-y-4">
+            <div className="w-7/10 flex flex-col gap-y-2">
+            <Link className="text-sm font-medium text-open-know-secondary" to='../'>Powrót</Link>
             <div className="w-full font-semibold text-2xl text-open-know-secondary">
                 Edytujesz kurs "{editedCourse?.name}"
             </div>
