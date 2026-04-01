@@ -9,9 +9,12 @@ async function main() {
   console.log('Rozpoczynanie seedowania bazy danych...');
 
   const saltRounds = 1
+
+
+
+
   // 1. Users
   const usersData = [
-
     { name: 'Alice Lee', email: 'alice@example.com', password:(await bcrypt.hash('password1',saltRounds)) },
     { name: 'Bob Martin', email: 'bob@example.com', password:(await bcrypt.hash('password1',saltRounds)) },
     { name: 'Carol Nguyen', email: 'carol@example.com', password:(await bcrypt.hash('password1',saltRounds)) },
@@ -22,6 +25,16 @@ async function main() {
     { name: 'Hank Adams', email: 'hank@example.com', password:(await bcrypt.hash('password1',saltRounds)) },
     { name: 'Ivy Kaczmarek', email: 'ivy@example.com', password:(await bcrypt.hash('password1',saltRounds)) },
     { name: 'Jack Smith', email: 'jack@example.com', password:(await bcrypt.hash('password1',saltRounds)) },
+    { name: 'Laura Kowalska', email: 'laura@example.com', password:(await bcrypt.hash('password1',saltRounds)) },
+    { name: 'Michał Nowak', email: 'michal@example.com', password:(await bcrypt.hash('password1',saltRounds)) },
+    { name: 'Anna Wiśniewska', email: 'anna@example.com', password:(await bcrypt.hash('password1',saltRounds)) },
+    { name: 'Piotr Zieliński', email: 'piotr@example.com', password:(await bcrypt.hash('password1',saltRounds)) },
+    { name: 'Katarzyna Szymańska', email: 'katarzyna@example.com', password:(await bcrypt.hash('password1',saltRounds)) },
+    { name: 'Marcin Jabłoński', email: 'marcin@example.com', password:(await bcrypt.hash('password1',saltRounds)) },
+    { name: 'Olga Krawczyk', email: 'olga@example.com', password:(await bcrypt.hash('password1',saltRounds)) },
+    { name: 'Tomasz Lewandowski', email: 'tomasz@example.com', password:(await bcrypt.hash('password1',saltRounds)) },
+    { name: 'Natalia Dąbrowska', email: 'natalia@example.com', password:(await bcrypt.hash('password1',saltRounds)) },
+    { name: 'Jakub Kaczmarek', email: 'jakub@example.com', password:(await bcrypt.hash('password1',saltRounds)) },
 
   ];
 
@@ -40,50 +53,84 @@ async function main() {
   }
 
 
-  // Ensure `percentage` column exists (DB might be older schema)
-  //await prisma.$executeRaw`ALTER TABLE courses ADD COLUMN IF NOT EXISTS percentage integer DEFAULT 0;`;
-  // Ensure `pages_count` column exists on course materials
-  //await prisma.$executeRaw`ALTER TABLE coursematerials ADD COLUMN IF NOT EXISTS pages_count integer DEFAULT 0;`;
 
   // 2. Courses
-  const coursesData = [
-    { name: 'React Basics', author: 1, access: CourseAccess.public },
-    { name: 'Node.js API Development', author: 2, access: CourseAccess.public },
-    { name: 'PostgreSQL Fundamentals', author: 3, access: CourseAccess.partial },
-    { name: 'Fullstack Project Workshop', author: 1, access: CourseAccess.hidden },
+  type CourseSeed = {
+    name: string;
+    author: number;
+    access: CourseAccess;
+    description?: string;
+    shortDescription?: string;
+  };
+
+  const coursesData: CourseSeed[] = [
+    { name: 'React Basics', author: 1, access: CourseAccess.public, description: 'Kompletny przegląd podstaw React: JSX, komponenty, props i stan.', shortDescription: 'Podstawy React: komponenty i JSX' },
+    { name: 'Node.js API Development', author: 2, access: CourseAccess.public, description: 'Budowa i projektowanie RESTful API w Node.js z użyciem Express i middleware.', shortDescription: 'Tworzenie API w Node.js' },
+    { name: 'PostgreSQL Fundamentals', author: 3, access: CourseAccess.partial, description: 'Nauczysz się modelować dane, pisać zapytania i optymalizować bazy Postgres.', shortDescription: 'Podstawy PostgreSQL i zapytań' },
+    { name: 'Fullstack Project Workshop', author: 1, access: CourseAccess.hidden, description: 'Warsztat projektowy: od pomysłu do działającej aplikacji fullstack.', shortDescription: 'Buduj aplikacje fullstack krok po kroku' },
     {
       name: 'Advanced React Patterns',
       author: 1,
       access: CourseAccess.partial,
-      description: 'Kurs o wzorcach React dla osób, które znają już podstawy i chcą lepiej projektować komponenty, custom hooki oraz współdzielenie logiki.',
+      description: 'Wzorce projektowe w React: kompozycja, custom hooki, render props i optymalizacje.',
+      shortDescription: 'Wzorce i architektura komponentów React',
     },
-    { name: 'TypeScript for JS Developers', author: 2, access: CourseAccess.public },
-    { name: 'Docker & Containers', author: 4, access: CourseAccess.public },
-    { name: 'Data Modeling with SQL', author: 3, access: CourseAccess.partial },
-    { name: 'UI/UX Essentials', author: 7, access: CourseAccess.public },
-    { name: 'Web Security Basics', author: 5, access: CourseAccess.hidden },
+    { name: 'TypeScript for JS Developers', author: 2, access: CourseAccess.public, description: 'Wprowadzenie do TypeScript: typy, interfejsy, konfigurowanie projektu i migracja z JS.', shortDescription: 'TypeScript dla programistów JavaScript' },
+    { name: 'Docker & Containers', author: 4, access: CourseAccess.public, description: 'Praktyczne użycie Dockera: obrazy, Dockerfile, kontenery i najlepsze praktyki.', shortDescription: 'Podstawy Dockera i konteneryzacji' },
+    { name: 'Data Modeling with SQL', author: 3, access: CourseAccess.partial, description: 'Tworzenie ERD, normalizacja i projektowanie relacyjnych schematów danych.', shortDescription: 'Modelowanie danych i ERD' },
+    { name: 'UI/UX Essentials', author: 7, access: CourseAccess.public, description: 'Fundamenty projektowania interfejsów: hierarchia, typografia, użyteczność i prototypowanie.', shortDescription: 'Podstawy UI/UX i dobre praktyki' },
+    { name: 'Web Security Basics', author: 5, access: CourseAccess.hidden, description: 'Najważniejsze zagrożenia webowe i sposoby ich przeciwdziałania (XSS, CSRF, injection).', shortDescription: 'Podstawy bezpieczeństwa aplikacji webowych' },
+    { name: 'Frontend Performance Tuning', author: 6, access: CourseAccess.public, description: 'Optymalizacja ładowania i renderowania frontendu: lazy loading, code-splitting, caching.', shortDescription: 'Optymalizacja wydajności frontend' },
+    { name: 'Testing with Jest', author: 7, access: CourseAccess.public, description: 'Pisanie testów jednostkowych i integracyjnych przy użyciu Jest i mockowania.', shortDescription: 'Testowanie aplikacji z Jest' },
+    { name: 'CI/CD with GitHub Actions', author: 8, access: CourseAccess.public, description: 'Automatyzacja buildów, testów i deploymentu z GitHub Actions.', shortDescription: 'CI/CD z GitHub Actions' },
+    { name: 'Kubernetes Basics', author: 9, access: CourseAccess.partial, description: 'Wprowadzenie do Kubernetes: pod, service, deployment i skalowanie aplikacji.', shortDescription: 'Podstawy Kubernetes' },
+    { name: 'GraphQL API Design', author: 10, access: CourseAccess.partial, description: 'Projektowanie efektywnych API w GraphQL: schema design, resolvery i cache.', shortDescription: 'Projektowanie API w GraphQL' },
+    { name: 'Advanced TypeScript', author: 11, access: CourseAccess.public, description: 'Zaawansowane typy TypeScript: conditional, mapped i utility types.', shortDescription: 'Zaawansowane techniki w TypeScript' },
+    { name: 'Accessibility Fundamentals', author: 12, access: CourseAccess.public, description: 'Dostępność cyfrowa: ARIA, role, semantyczny HTML i testy A11Y.', shortDescription: 'Dostępność aplikacji webowych (A11Y)' },
+    { name: 'Design Systems', author: 13, access: CourseAccess.public, description: 'Tworzenie i utrzymanie design systemów: tokeny, komponenty i dokumentacja.', shortDescription: 'Budowanie i zarządzanie design systemem' },
+    { name: 'Refactoring Legacy Code', author: 14, access: CourseAccess.public, description: 'Strategie bezpiecznej refaktoryzacji kodu i zmniejszania długu technologicznego.', shortDescription: 'Refaktoryzacja i redukcja długu technologicznego' },
+    { name: 'Introduction to DevOps', author: 15, access: CourseAccess.partial, description: 'Kultura DevOps, narzędzia i praktyki integracji zespołów developerskich i operacyjnych.', shortDescription: 'Wprowadzenie do DevOps i praktyk' },
+    { name: 'Data Structures in JS', author: 16, access: CourseAccess.public, description: 'Przegląd struktur danych i algorytmów implementowanych w JavaScript.', shortDescription: 'Struktury danych i algorytmy w JS' },
+    { name: 'Secure Authentication', author: 17, access: CourseAccess.hidden, description: 'Bezpieczne schematy uwierzytelniania: JWT, OAuth2, sesje i przechowywanie haseł.', shortDescription: 'Bezpieczne uwierzytelnianie i sesje' },
+    { name: 'Performance Monitoring', author: 18, access: CourseAccess.public, description: 'Monitorowanie aplikacji: metryki, logi i tracing (Prometheus/Grafana).', shortDescription: 'Monitorowanie i metryki aplikacji' },
+    { name: 'Serverless Patterns', author: 19, access: CourseAccess.public, description: 'Wzorce dla architektur serverless: funkcje, eventy i projekt kosztów.', shortDescription: 'Wzorce architektury serverless' },
+    { name: 'Microservices with NestJS', author: 20, access: CourseAccess.partial, description: 'Budowa mikroserwisów z NestJS: moduły, komunikacja i deploy.', shortDescription: 'Mikroserwisy w NestJS' },
+    { name: 'Postgres Advanced', author: 21, access: CourseAccess.partial, description: 'Zaawansowane funkcje Postgres: indeksy, replikacja, JSONB i optymalizacje.', shortDescription: 'Zaawansowane techniki w Postgres' },
+    { name: 'Redis for Caching', author: 22, access: CourseAccess.public, description: 'Użycie Redis do cache, kolejek i prostych struktur danych.', shortDescription: 'Redis jako cache i broker' },
+    { name: 'Docker Compose in Practice', author: 23, access: CourseAccess.public, description: 'Praktyczne wzorce użycia docker-compose w lokalnym rozwoju i testach.', shortDescription: 'Docker Compose: praktyczne przykłady' },
+    { name: 'UX Research Basics', author: 24, access: CourseAccess.public, description: 'Metody badań UX: wywiady, testy użyteczności i analiza danych jakościowych.', shortDescription: 'Podstawy badań UX' },
+    { name: 'Intro to Machine Learning', author: 25, access: CourseAccess.public, description: 'Wprowadzenie do ML: modele, trening, ewaluacja i podstawowe algorytmy.', shortDescription: 'Wprowadzenie do uczenia maszynowego' },
+    { name: 'Web Accessibility Level AA', author: 26, access: CourseAccess.public, description: 'Praktyczne wymagania poziomu AA WCAG i ich wdrażanie w projektach.', shortDescription: 'Wdrożenie WCAG AA w projektach' },
+    { name: 'Project Management for Engineers', author: 27, access: CourseAccess.public, description: 'Zarządzanie projektami technicznymi: planowanie, estymacja i komunikacja.', shortDescription: 'Zarządzanie projektami technicznymi' },
+    { name: 'Effective Code Reviews', author: 28, access: CourseAccess.public, description: 'Jak przeprowadzać konstruktywne i skuteczne code review w zespole.', shortDescription: 'Praktyki skutecznych code reviews' },
+    { name: 'Database Migrations Best Practices', author: 29, access: CourseAccess.public, description: 'Strategie migracji bazy danych: tworzenie, testowanie i rollback.', shortDescription: 'Dobre praktyki migracji baz danych' },
+    { name: 'End-to-end Testing with Cypress', author: 30, access: CourseAccess.public, description: 'Testy end-to-end z Cypress: pisanie scenariuszy, izolacja i CI.', shortDescription: 'Testy E2E z Cypress' },
   ];
 
   const coursesCreated: number[] = [];
   for (const c of coursesData) {
     // map author index (1-based in the original data) to actual user id
-    const authorId = usersCreated[c.author - 1];
+    const authorId = usersCreated[(c.author - 1) % usersCreated.length];
     // try to find by name+author to avoid duplicates
     let existing = await prisma.courses.findFirst({ where: { name: c.name, author: authorId } });
     if (!existing) {
+      const shortDesc = c.shortDescription ?? (c.description ? String(c.description).split('.')[0] : null);
       const created = await prisma.courses.create({
-        data: { name: c.name, access: c.access, author: authorId, description: c.description },
+        data: { name: c.name, access: c.access, author: authorId, description: c.description, shortDescription: shortDesc },
       });
       coursesCreated.push(created.id);
     } else {
+      const shortDescUpdate = c.shortDescription ?? (c.description ? String(c.description).split('.')[0] : existing.shortDescription);
       existing = await prisma.courses.update({
         where: { id: existing.id },
-        data: { access: c.access, description: c.description ?? existing.description },
+        data: { access: c.access, description: c.description ?? existing.description, shortDescription: shortDescUpdate },
       });
       coursesCreated.push(existing.id);
     }
 
   }
+
+  // (No separate extra courses block: additional courses were added into `coursesData` vector)
 
   // 3. UsersCourses (Relacja wiele do wielu)
   const usersCoursesData = [
@@ -97,12 +144,20 @@ async function main() {
     { userid: 8, courseid: 2 }, { userid: 8, courseid: 7 },
     { userid: 9, courseid: 3 }, { userid: 9, courseid: 8 },
     { userid: 10, courseid: 6 },
+    // extra many-to-many relations (vector)
+    { userid: 11, courseid: 11 }, { userid: 12, courseid: 12 }, { userid: 13, courseid: 13 }, { userid: 14, courseid: 14 },
+    { userid: 15, courseid: 15 }, { userid: 16, courseid: 16 }, { userid: 17, courseid: 17 }, { userid: 18, courseid: 18 },
+    { userid: 19, courseid: 19 }, { userid: 20, courseid: 20 }, { userid: 21, courseid: 21 }, { userid: 22, courseid: 22 },
+    { userid: 23, courseid: 23 }, { userid: 24, courseid: 24 }, { userid: 25, courseid: 25 }, { userid: 26, courseid: 26 },
+    { userid: 27, courseid: 27 }, { userid: 28, courseid: 28 }, { userid: 29, courseid: 29 }, { userid: 30, courseid: 30 },
+    { userid: 1, courseid: 11 }, { userid: 2, courseid: 12 }, { userid: 3, courseid: 13 }, { userid: 4, courseid: 14 },
+    { userid: 5, courseid: 15 }, { userid: 6, courseid: 16 }, { userid: 7, courseid: 17 }, { userid: 8, courseid: 18 },
+    { userid: 9, courseid: 19 }, { userid: 10, courseid: 20 },
   ];
 
   for (const uc of usersCoursesData) {
-    // Używamy upsert na tabeli łączącej (zakładając klucz złożony lub unikalny unqueId)
-    const mappedUserId = usersCreated[uc.userid - 1];
-    const mappedCourseId = coursesCreated[uc.courseid - 1];
+    const mappedUserId = usersCreated[(uc.userid - 1) % usersCreated.length];
+    const mappedCourseId = coursesCreated[(uc.courseid - 1) % coursesCreated.length];
     await prisma.userscourses.upsert({
       where: {
         userid_courseid: { userid: mappedUserId, courseid: mappedCourseId }
@@ -112,21 +167,223 @@ async function main() {
     });
   }
 
-  // 4. (Previously checkpoints) - progress is tracked per-material in usersmaterialprogress
 
-  // 5. Course Materials (JSONB)
+
+
+  // 6. Course Materials (JSONB)
   const materials = [
-    { courseid: 1, name: 'Wstęp do React', type: 'text', content: { type: 'text', difficulty: 'beginner', topics: ['components', 'jsx'], body: 'Wprowadzenie do komponentów i JSX.' } },
-    { courseid: 1, name: 'Renderowanie i Props', type: 'video', content: { type: 'video', difficulty: 'beginner', duration: 780, url: 'https://videos.example.com/react-basics-1.mp4' } },
-    { courseid: 1, name: 'Quiz: Podstawy React', type: 'quiz', content: { type: 'quiz', difficulty: 'beginner', questions: [{ q: 'Co to JSX?', a: ['Rozszerzenie JavaScript do opisu UI', 'Serwer HTTP', 'Biblioteka stanów'], correct: 0 }] } },
-    { courseid: 5, name: 'Kompozycja komponentów', type: 'text', content: { type: 'text', difficulty: 'intermediate', topics: ['composition', 'children', 'api design'], body: 'Jak projektować komponenty wielokrotnego użytku z wykorzystaniem composition i props.children.' } },
-    { courseid: 5, name: 'Custom Hooks w praktyce', type: 'video', content: { type: 'video', difficulty: 'intermediate', duration: 1120, url: 'https://videos.example.com/advanced-react-patterns-hooks.mp4' } },
-    { courseid: 5, name: 'Render Props i Compound Components', type: 'text', content: { type: 'text', difficulty: 'intermediate', topics: ['render props', 'compound components', 'state sharing'], body: 'Porównanie dwóch popularnych wzorców organizacji złożonych interfejsów w React.' } },
-    { courseid: 5, name: 'Quiz: Advanced React Patterns', type: 'quiz', content: { type: 'quiz', difficulty: 'intermediate', questions: [{ q: 'Kiedy warto użyć custom hooka zamiast render props?', a: ['Gdy chcemy współdzielić logikę bez narzucania struktury UI', 'Zawsze zamiast komponentu funkcyjnego', 'Tylko przy klasowych komponentach'], correct: 0 }] } },
-    // ... analogicznie dla reszty materiałów (skrócone dla czytelności)
+    // Course 1: React Basics
+    { courseid: 1, name: 'Wstęp do React', type: 'text', content: { type: 'text', difficulty: 'beginner', topics: ['components','jsx'], body: 'Wprowadzenie do komponentów i JSX.' } },
+    { courseid: 1, name: 'JSX w praktyce', type: 'article', content: { type: 'text', difficulty: 'beginner', topics: ['jsx','syntax'], body: 'Jak pisać czytelny JSX, wstawianie wyrażeń i najlepsze praktyki.' } },
+    { courseid: 1, name: 'Renderowanie i Props (wideo)', type: 'video', content: { type: 'video', difficulty: 'beginner', duration: 780, url: 'https://videos.example.com/react-basics-render-props.mp4' } },
+    { courseid: 1, name: 'Quiz: Podstawy React', type: 'quiz', content: { type: 'quiz', difficulty: 'beginner', questions: [{ q: 'Co to JSX?', a: ['Rozszerzenie JavaScript do opisu UI','Serwer HTTP','Biblioteka stanów'], correct: 0 }, { q: 'Jak przekazywane są dane do komponentu?', a: ['Przez props','Przez SQL','Przez CSS'], correct: 0 }] } },
+    { courseid: 1, name: 'Cheatsheet: Hooki podstawowe', type: 'file', content: { type: 'file', filename: 'react-hooks-cheatsheet.pdf', url: 'https://files.example.com/react-hooks-cheatsheet.pdf' } },
+
+    // Course 2: Node.js API Development
+    { courseid: 2, name: 'Utworzenie prostego API w Node.js', type: 'text', content: { type: 'text', difficulty: 'beginner', topics: ['express','routing','middleware'], body: 'Prowadzenie przez budowę prostego REST API z użyciem Express.' } },
+    { courseid: 2, name: 'Routing i middleware', type: 'article', content: { type: 'text', difficulty: 'beginner', topics: ['routing','middleware'], body: 'Jak organizować routing i pisać middleware w Express.' } },
+    { courseid: 2, name: 'Autoryzacja JWT (wideo)', type: 'video', content: { type: 'video', difficulty: 'intermediate', duration: 900, url: 'https://videos.example.com/node-jwt-auth.mp4' } },
+    { courseid: 2, name: 'Quiz: REST vs GraphQL', type: 'quiz', content: { type: 'quiz', difficulty: 'beginner', questions: [{ q: 'Które stwierdzenie opisuje GraphQL?', a: ['Klient precyzuje strukturę odpowiedzi','To typ bazy danych','To framework CSS'], correct: 0 }] } },
+    { courseid: 2, name: 'Przykładowy projekt API', type: 'file', content: { type: 'file', filename: 'node-api-sample.zip', url: 'https://files.example.com/node-api-sample.zip' } },
+
+    // Course 3: PostgreSQL Fundamentals
+    { courseid: 3, name: 'SQL: JOINy w praktyce', type: 'text', content: { type: 'text', difficulty: 'beginner', topics: ['joins','select'], body: 'Omówienie INNER/LEFT/RIGHT JOIN z przykładami zapytań.' } },
+    { courseid: 3, name: 'Tworzenie tabel i typy danych', type: 'article', content: { type: 'text', difficulty: 'beginner', topics: ['create table','types'], body: 'Definiowanie schematu, typów kolumn i ograniczeń.' } },
+    { courseid: 3, name: 'Indeksy i wydajność', type: 'text', content: { type: 'text', difficulty: 'intermediate', topics: ['indexes','query plan'], body: 'Kiedy używać indeksów i jak czytać plan zapytania.' } },
+    { courseid: 3, name: 'Quiz: Normalizacja baz danych', type: 'quiz', content: { type: 'quiz', difficulty: 'beginner', questions: [{ q: 'Co opisuje 3NF?', a: ['Trzecią postać normalną','Rodzaj indeksu','Typ kolumny'], correct: 0 }] } },
+    { courseid: 3, name: 'Zestaw zapytań przykładowych', type: 'file', content: { type: 'file', filename: 'sql-examples.sql', url: 'https://files.example.com/sql-examples.sql' } },
+
+    // Course 4: Docker & Containers
+    { courseid: 4, name: 'Dockerfile: krok po kroku', type: 'text', content: { type: 'text', difficulty: 'beginner', topics: ['dockerfile','layers'], body: 'Jak pisać Dockerfile zoptymalizowany pod rozmiar obrazu.' } },
+    { courseid: 4, name: 'Budowanie wieloetapowe', type: 'article', content: { type: 'text', difficulty: 'intermediate', topics: ['multistage','optimization'], body: 'Techniki multistage build dla mniejszych obrazów.' } },
+    { courseid: 4, name: 'Docker Compose w praktyce (wideo)', type: 'video', content: { type: 'video', difficulty: 'beginner', duration: 720, url: 'https://videos.example.com/docker-compose-practice.mp4' } },
+    { courseid: 4, name: 'Praktyczne przykłady docker-compose', type: 'file', content: { type: 'file', filename: 'docker-compose.yml', url: 'https://files.example.com/docker-compose-sample.yml' } },
+    { courseid: 4, name: 'Checklist: bezpieczeństwo kontenerów', type: 'slides', content: { type: 'slides', difficulty: 'intermediate', url: 'https://slides.example.com/docker-security.pdf', notes: 'Najważniejsze praktyki bezpieczeństwa dla kontenerów.' } },
+
+    // Course 5: Advanced React Patterns
+    { courseid: 5, name: 'Kompozycja komponentów', type: 'text', content: { type: 'text', difficulty: 'intermediate', topics: ['composition','children','api design'], body: 'Jak projektować komponenty wielokrotnego użytku z wykorzystaniem composition i props.children.' } },
+    { courseid: 5, name: 'Custom Hooks w praktyce (wideo)', type: 'video', content: { type: 'video', difficulty: 'intermediate', duration: 1120, url: 'https://videos.example.com/advanced-react-hooks.mp4' } },
+    { courseid: 5, name: 'Render Props i Compound Components', type: 'text', content: { type: 'text', difficulty: 'intermediate', topics: ['render props','compound components','state sharing'], body: 'Porównanie dwóch popularnych wzorców organizacji złożonych interfejsów w React.' } },
+    { courseid: 5, name: 'Quiz: Advanced React Patterns', type: 'quiz', content: { type: 'quiz', difficulty: 'intermediate', questions: [{ q: 'Kiedy warto użyć custom hooka zamiast render props?', a: ['Gdy chcemy współdzielić logikę bez narzucania struktury UI','Zawsze zamiast komponentu funkcyjnego','Tylko przy klasowych komponentach'], correct: 0 }] } },
+    { courseid: 5, name: 'Przykładowy pakiet komponentów', type: 'file', content: { type: 'file', filename: 'react-component-kit.zip', url: 'https://files.example.com/react-component-kit.zip' } },
+
+    // Course 6: TypeScript for JS Developers
+    { courseid: 6, name: 'Wprowadzenie do TypeScript', type: 'text', content: { type: 'text', difficulty: 'beginner', topics: ['types','interfaces'], body: 'Podstawowe typy, interfejsy i konfiguracja projektu TypeScript.' } },
+    { courseid: 6, name: 'Konfiguracja tsconfig', type: 'article', content: { type: 'text', difficulty: 'beginner', topics: ['tsconfig'], body: 'Omówienie najważniejszych opcji tsconfig.json.' } },
+    { courseid: 6, name: 'Generics i zaawansowane typy (wideo)', type: 'video', content: { type: 'video', difficulty: 'intermediate', duration: 850, url: 'https://videos.example.com/ts-generics.mp4' } },
+    { courseid: 6, name: 'Quiz: Typy i interfejsy', type: 'quiz', content: { type: 'quiz', difficulty: 'beginner', questions: [{ q: 'Do czego służy interface w TypeScript?', a: ['Do opisania kształtu obiektu','Do tworzenia hooków','Do stylowania komponentów'], correct: 0 }] } },
+    { courseid: 6, name: 'Przykładowy projekt TypeScript', type: 'file', content: { type: 'file', filename: 'ts-sample.zip', url: 'https://files.example.com/ts-sample.zip' } },
+
+    // Course 7: Docker & Containers (duplicate from earlier author mapping) - using courseid 7 for UI/UX earlier, but following list
+    { courseid: 7, name: 'UI Patterns for Components', type: 'text', content: { type: 'text', difficulty: 'beginner', topics: ['ui','patterns'], body: 'Wzorce interfejsu: atomy, molekuły, organizmy.' } },
+    { courseid: 7, name: 'Design Tokens', type: 'article', content: { type: 'text', difficulty: 'intermediate', topics: ['design tokens','theming'], body: 'Jak używać design tokens do spójnego stylowania.' } },
+    { courseid: 7, name: 'A/B Testing podstawy (wideo)', type: 'video', content: { type: 'video', difficulty: 'beginner', duration: 600, url: 'https://videos.example.com/ab-testing-basics.mp4' } },
+    { courseid: 7, name: 'Quiz: UX heuristics', type: 'quiz', content: { type: 'quiz', difficulty: 'beginner', questions: [{ q: 'Co opisuje heurystyka Nielsena?', a: ['Zbiór zasad użyteczności','Typ bazy danych','Sposób renderowania'], correct: 0 }] } },
+    { courseid: 7, name: 'UX Research checklist', type: 'file', content: { type: 'file', filename: 'ux-research-checklist.pdf', url: 'https://files.example.com/ux-research-checklist.pdf' } },
+
+    // Course 8: Data Modeling with SQL
+    { courseid: 8, name: 'Modelowanie danych: ERD', type: 'text', content: { type: 'text', difficulty: 'beginner', topics: ['erd','modeling'], body: 'Jak tworzyć diagramy ER i mapować encje na tabele.' } },
+    { courseid: 8, name: 'Normalizacja przykład', type: 'article', content: { type: 'text', difficulty: 'intermediate', topics: ['normalization'], body: 'Przykłady normalizacji od 1NF do 3NF.' } },
+    { courseid: 8, name: 'Query tuning (wideo)', type: 'video', content: { type: 'video', difficulty: 'intermediate', duration: 720, url: 'https://videos.example.com/query-tuning.mp4' } },
+    { courseid: 8, name: 'Quiz: Modelowanie ER', type: 'quiz', content: { type: 'quiz', difficulty: 'beginner', questions: [{ q: 'Co reprezentuje encja?', a: ['Obiekt domenowy','Typ indeksu','Kolor UI'], correct: 0 }] } },
+    { courseid: 8, name: 'Przykładowe diagramy ER', type: 'file', content: { type: 'file', filename: 'erd-examples.pdf', url: 'https://files.example.com/erd-examples.pdf' } },
+
+    // Course 9: UI/UX Essentials
+    { courseid: 9, name: 'Zasady dostępności (A11Y)', type: 'slides', content: { type: 'slides', difficulty: 'beginner', url: 'https://slides.example.com/accessibility-a11y.pdf', notes: 'Najważniejsze wytyczne i checklisty.' } },
+    { courseid: 9, name: 'Kontrast i kolor', type: 'article', content: { type: 'text', difficulty: 'beginner', topics: ['contrast','color'], body: 'Dlaczego kontrast jest ważny i jak go mierzyć.' } },
+    { courseid: 9, name: 'Tworzenie prototypów', type: 'video', content: { type: 'video', difficulty: 'beginner', duration: 540, url: 'https://videos.example.com/prototyping.mp4' } },
+    { courseid: 9, name: 'Quiz: A11Y podstawy', type: 'quiz', content: { type: 'quiz', difficulty: 'beginner', questions: [{ q: 'Co oznacza A11Y?', a: ['Accessibility','Autonomy','Analytics'], correct: 0 }] } },
+    { courseid: 9, name: 'Zasoby: pattern library', type: 'file', content: { type: 'file', filename: 'pattern-library.zip', url: 'https://files.example.com/pattern-library.zip' } },
+
+    // Course 10: Web Security Basics
+    { courseid: 10, name: 'Podstawowe ataki sieciowe', type: 'text', content: { type: 'text', difficulty: 'beginner', topics: ['xss','csrf','injection'], body: 'Przykłady XSS, CSRF i podstawowych środków zaradczych.' } },
+    { courseid: 10, name: 'Bezpieczne przechowywanie haseł', type: 'article', content: { type: 'text', difficulty: 'intermediate', topics: ['bcrypt','salt'], body: 'Dobre praktyki hashowania haseł i zarządzania sekretami.' } },
+    { courseid: 10, name: 'HTTPS i certyfikaty (wideo)', type: 'video', content: { type: 'video', difficulty: 'beginner', duration: 420, url: 'https://videos.example.com/https-basics.mp4' } },
+    { courseid: 10, name: 'Quiz: Podstawy bezpieczeństwa', type: 'quiz', content: { type: 'quiz', difficulty: 'beginner', questions: [{ q: 'Co to XSS?', a: ['Cross-Site Scripting','Typ bazy danych','Sposób testowania'], correct: 0 }] } },
+    { courseid: 10, name: 'Lista kontrolna bezpieczeństwa', type: 'file', content: { type: 'file', filename: 'security-checklist.pdf', url: 'https://files.example.com/security-checklist.pdf' } },
+
+    // Course 11: Frontend Performance Tuning
+    { courseid: 11, name: 'Optymalizacja ładowania', type: 'text', content: { type: 'text', difficulty: 'intermediate', topics: ['lazy loading','code splitting'], body: 'Techniki optymalizacji ładowania zasobów frontendowych.' } },
+    { courseid: 11, name: 'Analiza bundle', type: 'article', content: { type: 'text', difficulty: 'intermediate', topics: ['bundle','webpack'], body: 'Jak analizować i zmniejszać rozmiar paczki.' } },
+    { courseid: 11, name: 'Krytyczne renderowanie (wideo)', type: 'video', content: { type: 'video', difficulty: 'intermediate', duration: 780, url: 'https://videos.example.com/critical-rendering.mp4' } },
+    { courseid: 11, name: 'Quiz: Performance basics', type: 'quiz', content: { type: 'quiz', difficulty: 'beginner', questions: [{ q: 'Co to lazy loading?', a: ['Ładowanie gdy potrzebne','Szybsze kompilowanie','Typ bazy danych'], correct: 0 }] } },
+    { courseid: 11, name: 'Przykładowe narzędzia do profilowania', type: 'file', content: { type: 'file', filename: 'perf-tools.txt', url: 'https://files.example.com/perf-tools.txt' } },
+
+    // Course 12: Testing with Jest
+    { courseid: 12, name: 'Pisanie testów jednostkowych', type: 'video', content: { type: 'video', difficulty: 'beginner', duration: 640, url: 'https://videos.example.com/jest-getting-started.mp4' } },
+    { courseid: 12, name: 'Mockowanie i asercje', type: 'text', content: { type: 'text', difficulty: 'intermediate', topics: ['mocks','spies'], body: 'Jak mockować zależności oraz pisać stabilne asercje.' } },
+    { courseid: 12, name: 'Testy integracyjne', type: 'article', content: { type: 'text', difficulty: 'intermediate', topics: ['integration','e2e'], body: 'Różnice między testami jednostkowymi i integracyjnymi oraz przykłady.' } },
+    { courseid: 12, name: 'Quiz: Testowanie w JS', type: 'quiz', content: { type: 'quiz', difficulty: 'beginner', questions: [{ q: 'Co sprawdza test jednostkowy?', a: ['Pojedynczą jednostkę kodu','Integrację systemu','UI w przeglądarce'], correct: 0 }] } },
+    { courseid: 12, name: 'Przykłady konfiguracji Jest', type: 'file', content: { type: 'file', filename: 'jest.config.js', url: 'https://files.example.com/jest.config.js' } },
+
+    // Course 13: CI/CD with GitHub Actions
+    { courseid: 13, name: 'CI/CD: przykładowy workflow', type: 'file', content: { type: 'file', filename: 'github-actions.yml', url: 'https://files.example.com/github-actions-sample.yml' } },
+    { courseid: 13, name: 'Testy i deployment', type: 'article', content: { type: 'text', difficulty: 'intermediate', topics: ['ci','deploy'], body: 'Jak zintegrować testy z pipeline i automatyczny deployment.' } },
+    { courseid: 13, name: 'Wersjonowanie i semver (wideo)', type: 'video', content: { type: 'video', difficulty: 'beginner', duration: 480, url: 'https://videos.example.com/semver-basics.mp4' } },
+    { courseid: 13, name: 'Quiz: CI/CD concepts', type: 'quiz', content: { type: 'quiz', difficulty: 'beginner', questions: [{ q: 'Co oznacza CI?', a: ['Continuous Integration','Code Inspection','Cloud Infrastructure'], correct: 0 }] } },
+    { courseid: 13, name: 'Przykładowe skrypty deploy', type: 'file', content: { type: 'file', filename: 'deploy-scripts.zip', url: 'https://files.example.com/deploy-scripts.zip' } },
+
+    // Course 14: Kubernetes Basics
+    { courseid: 14, name: 'Kubernetes: zasoby podstawowe', type: 'text', content: { type: 'text', difficulty: 'intermediate', topics: ['pod','service','deployment'], body: 'Opis obiektów Kubernetes i ich zastosowań.' } },
+    { courseid: 14, name: 'Deployments i skalowanie', type: 'article', content: { type: 'text', difficulty: 'intermediate', topics: ['scaling'], body: 'Jak definiować Deployment i skalować aplikacje.' } },
+    { courseid: 14, name: 'Kubectl cheat sheet (wideo)', type: 'video', content: { type: 'video', difficulty: 'beginner', duration: 420, url: 'https://videos.example.com/kubectl-cheatsheet.mp4' } },
+    { courseid: 14, name: 'Quiz: Kubernetes basics', type: 'quiz', content: { type: 'quiz', difficulty: 'beginner', questions: [{ q: 'Co to jest Pod?', a: ['Najmniejsza jednostka w K8s','Typ bazy danych','Sposób logowania'], correct: 0 }] } },
+    { courseid: 14, name: 'Przykładowe manifesty', type: 'file', content: { type: 'file', filename: 'k8s-manifests.zip', url: 'https://files.example.com/k8s-manifests.zip' } },
+
+    // Course 15: GraphQL API Design
+    { courseid: 15, name: 'GraphQL: podstawy schematu', type: 'text', content: { type: 'text', difficulty: 'beginner', topics: ['schema','queries','mutations'], body: 'Jak projektować schemat GraphQL i definicje typów.' } },
+    { courseid: 15, name: 'Resolvers i DataLoader', type: 'article', content: { type: 'text', difficulty: 'intermediate', topics: ['resolvers','dataloader'], body: 'Optymalizacje resolverów i zapobieganie N+1.' } },
+    { courseid: 15, name: 'Security w GraphQL (wideo)', type: 'video', content: { type: 'video', difficulty: 'intermediate', duration: 600, url: 'https://videos.example.com/graphql-security.mp4' } },
+    { courseid: 15, name: 'Quiz: GraphQL concepts', type: 'quiz', content: { type: 'quiz', difficulty: 'beginner', questions: [{ q: 'Czym jest resolver?', a: ['Funkcja odpowiadająca za zwrócenie danych','Typ bazy danych','Sposób testowania'], correct: 0 }] } },
+    { courseid: 15, name: 'Przykładowy serwer GraphQL', type: 'file', content: { type: 'file', filename: 'graphql-server-sample.zip', url: 'https://files.example.com/graphql-server-sample.zip' } },
+
+    // Course 16: Advanced TypeScript
+    { courseid: 16, name: 'Zaawansowane typy', type: 'text', content: { type: 'text', difficulty: 'advanced', topics: ['conditional types','mapped types'], body: 'Conditional i mapped types wraz z przykładami.' } },
+    { courseid: 16, name: 'Type inference i narzędzia', type: 'article', content: { type: 'text', difficulty: 'advanced', topics: ['inference','tools'], body: 'Jak czytać i poprawiać inferencję typów.' } },
+    { courseid: 16, name: 'Praktyczne generics (wideo)', type: 'video', content: { type: 'video', difficulty: 'advanced', duration: 900, url: 'https://videos.example.com/ts-advanced-generics.mp4' } },
+    { courseid: 16, name: 'Quiz: Advanced TS', type: 'quiz', content: { type: 'quiz', difficulty: 'advanced', questions: [{ q: 'Co to są conditional types?', a: ['Typy zależne od warunku','Framework CSS','Sposób bundlingu'], correct: 0 }] } },
+    { courseid: 16, name: 'Repozytorium przykładów TS', type: 'file', content: { type: 'file', filename: 'ts-advanced-examples.zip', url: 'https://files.example.com/ts-advanced-examples.zip' } },
+
+    // Course 17: Accessibility Fundamentals
+    { courseid: 17, name: 'Wprowadzenie do dostępności', type: 'text', content: { type: 'text', difficulty: 'beginner', topics: ['a11y','aria'], body: 'Podstawowe role ARIA i znaczniki poprawiające dostępność.' } },
+    { courseid: 17, name: 'Semantyczny HTML', type: 'article', content: { type: 'text', difficulty: 'beginner', topics: ['html','semantics'], body: 'Jak pisać semantyczny HTML dla lepszej dostępności.' } },
+    { courseid: 17, name: 'Testy automatyczne a11y (wideo)', type: 'video', content: { type: 'video', difficulty: 'beginner', duration: 480, url: 'https://videos.example.com/a11y-testing.mp4' } },
+    { courseid: 17, name: 'Quiz: Accessibility basics', type: 'quiz', content: { type: 'quiz', difficulty: 'beginner', questions: [{ q: 'Co to ARIA?', a: ['Accessible Rich Internet Applications','Typ bazy danych','Sposób formatowania'], correct: 0 }] } },
+    { courseid: 17, name: 'Checklist a11y', type: 'file', content: { type: 'file', filename: 'a11y-checklist.pdf', url: 'https://files.example.com/a11y-checklist.pdf' } },
+
+    // Course 18: Design Systems
+    { courseid: 18, name: 'Wprowadzenie do design systems', type: 'text', content: { type: 'text', difficulty: 'beginner', topics: ['design system','components'], body: 'Co to jest design system i dlaczego warto go mieć.' } },
+    { courseid: 18, name: 'Tokeny i theming', type: 'article', content: { type: 'text', difficulty: 'intermediate', topics: ['tokens','theming'], body: 'Zarządzanie kolorami i spacingiem przez tokeny.' } },
+    { courseid: 18, name: 'Biblioteka komponentów (wideo)', type: 'video', content: { type: 'video', difficulty: 'intermediate', duration: 700, url: 'https://videos.example.com/design-system-library.mp4' } },
+    { courseid: 18, name: 'Quiz: Design system concepts', type: 'quiz', content: { type: 'quiz', difficulty: 'beginner', questions: [{ q: 'Co to design token?', a: ['Abstrakcja wartości projektowych','Typ testu','Sposób komunikacji'], correct: 0 }] } },
+    { courseid: 18, name: 'Pattern library download', type: 'file', content: { type: 'file', filename: 'pattern-library.zip', url: 'https://files.example.com/pattern-library-v2.zip' } },
+
+    // Course 19: Refactoring Legacy Code
+    { courseid: 19, name: 'Podejścia do refaktoryzacji', type: 'text', content: { type: 'text', difficulty: 'intermediate', topics: ['refactor','tech debt'], body: 'Strategie bezpiecznej refaktoryzacji kodu.' } },
+    { courseid: 19, name: 'Test-driven refactor', type: 'article', content: { type: 'text', difficulty: 'intermediate', topics: ['tdd','refactor'], body: 'Jak pisać testy przed refaktoryzacją i dlaczego to pomaga.' } },
+    { courseid: 19, name: 'Case study (wideo)', type: 'video', content: { type: 'video', difficulty: 'intermediate', duration: 820, url: 'https://videos.example.com/refactor-case-study.mp4' } },
+    { courseid: 19, name: 'Quiz: Refactoring', type: 'quiz', content: { type: 'quiz', difficulty: 'intermediate', questions: [{ q: 'Jaki jest pierwszy krok refaktoryzacji?', a: ['Dodać testy','Usunąć kod','Zmienić API'], correct: 0 }] } },
+    { courseid: 19, name: 'Przykłady refactor pull requests', type: 'file', content: { type: 'file', filename: 'refactor-prs.zip', url: 'https://files.example.com/refactor-prs.zip' } },
+
+    // Course 20: Introduction to DevOps
+    { courseid: 20, name: 'Wprowadzenie do DevOps', type: 'text', content: { type: 'text', difficulty: 'beginner', topics: ['devops','culture'], body: 'Podstawowe koncepcje DevOps i współpraca zespołów.' } },
+    { courseid: 20, name: 'Monitoring i alerty', type: 'article', content: { type: 'text', difficulty: 'intermediate', topics: ['monitoring','alerts'], body: 'Najlepsze praktyki monitorowania aplikacji i konfiguracji alertów.' } },
+    { courseid: 20, name: 'CI/CD overview (wideo)', type: 'video', content: { type: 'video', difficulty: 'beginner', duration: 560, url: 'https://videos.example.com/devops-ci-cd.mp4' } },
+    { courseid: 20, name: 'Quiz: DevOps basics', type: 'quiz', content: { type: 'quiz', difficulty: 'beginner', questions: [{ q: 'Co oznacza CI?', a: ['Continuous Integration','Code Inspection','Cloud Initiative'], correct: 0 }] } },
+    { courseid: 20, name: 'DevOps checklist', type: 'file', content: { type: 'file', filename: 'devops-checklist.pdf', url: 'https://files.example.com/devops-checklist.pdf' } },
+
+    // Course 21: Data Structures in JS
+    { courseid: 21, name: 'Tablice i listy', type: 'text', content: { type: 'text', difficulty: 'beginner', topics: ['arrays','lists'], body: 'Przegląd podstawowych struktur danych w JS.' } },
+    { courseid: 21, name: 'Stosy i kolejki', type: 'article', content: { type: 'text', difficulty: 'beginner', topics: ['stack','queue'], body: 'Implementacje stosu i kolejki w JS.' } },
+    { courseid: 21, name: 'Algorytmy sortowania (wideo)', type: 'video', content: { type: 'video', difficulty: 'intermediate', duration: 900, url: 'https://videos.example.com/sorting-algorithms.mp4' } },
+    { courseid: 21, name: 'Quiz: Data structures', type: 'quiz', content: { type: 'quiz', difficulty: 'beginner', questions: [{ q: 'Co to LIFO?', a: ['Last In First Out','Longest In First Out','Lightweight Input Format'], correct: 0 }] } },
+    { courseid: 21, name: 'Zestaw implementacji', type: 'file', content: { type: 'file', filename: 'data-structures-js.zip', url: 'https://files.example.com/data-structures-js.zip' } },
+
+    // Course 22: Secure Authentication
+    { courseid: 22, name: 'Wprowadzenie do uwierzytelniania', type: 'text', content: { type: 'text', difficulty: 'beginner', topics: ['auth','sessions'], body: 'Różnice między sesjami a tokenami.' } },
+    { courseid: 22, name: 'OAuth2 i OpenID Connect', type: 'article', content: { type: 'text', difficulty: 'intermediate', topics: ['oauth2','oidc'], body: 'Jak działa OAuth2 i kiedy używać OIDC.' } },
+    { courseid: 22, name: 'Bezpieczne session cookies (wideo)', type: 'video', content: { type: 'video', difficulty: 'intermediate', duration: 540, url: 'https://videos.example.com/sessions-security.mp4' } },
+    { courseid: 22, name: 'Quiz: Authentication basics', type: 'quiz', content: { type: 'quiz', difficulty: 'beginner', questions: [{ q: 'Co to JWT?', a: ['JSON Web Token','Java Web Tool','Joint Web Transaction'], correct: 0 }] } },
+    { courseid: 22, name: 'Przykładowa konfiguracja OAuth', type: 'file', content: { type: 'file', filename: 'oauth-config-example.json', url: 'https://files.example.com/oauth-config-example.json' } },
+
+    // Course 23: Performance Monitoring
+    { courseid: 23, name: 'Wprowadzenie do monitoringu', type: 'text', content: { type: 'text', difficulty: 'beginner', topics: ['monitoring','metrics'], body: 'Podstawy METRICS, logs i tracing.' } },
+    { courseid: 23, name: 'Prometheus i Grafana', type: 'article', content: { type: 'text', difficulty: 'intermediate', topics: ['prometheus','grafana'], body: 'Jak zbierać metryki i tworzyć dashboardy.' } },
+    { courseid: 23, name: 'Distributed tracing (wideo)', type: 'video', content: { type: 'video', difficulty: 'advanced', duration: 780, url: 'https://videos.example.com/distributed-tracing.mp4' } },
+    { courseid: 23, name: 'Quiz: Monitoring concepts', type: 'quiz', content: { type: 'quiz', difficulty: 'beginner', questions: [{ q: 'Co to tracing?', a: ['Śledzenie żądań przez system','Typ bazy danych','Framework testowy'], correct: 0 }] } },
+    { courseid: 23, name: 'Eksportery i konfiguracje', type: 'file', content: { type: 'file', filename: 'monitoring-config.zip', url: 'https://files.example.com/monitoring-config.zip' } },
+
+    // Course 24: Serverless Patterns
+    { courseid: 24, name: 'Serverless: wprowadzenie', type: 'text', content: { type: 'text', difficulty: 'beginner', topics: ['serverless','functions'], body: 'Kiedy używać serverless i jakie są kompromisy.' } },
+    { courseid: 24, name: 'Funkcje i cold starts', type: 'article', content: { type: 'text', difficulty: 'intermediate', topics: ['cold start','performance'], body: 'Jak minimalizować wpływ cold starts na aplikację.' } },
+    { courseid: 24, name: 'Architectures for serverless (wideo)', type: 'video', content: { type: 'video', difficulty: 'intermediate', duration: 660, url: 'https://videos.example.com/serverless-arch.mp4' } },
+    { courseid: 24, name: 'Quiz: Serverless basics', type: 'quiz', content: { type: 'quiz', difficulty: 'beginner', questions: [{ q: 'Co to cold start?', a: ['Opóźnienie przy pierwszym uruchomieniu funkcji','Typ testu','Sposób deploy'], correct: 0 }] } },
+    { courseid: 24, name: 'Przykładowe funkcje', type: 'file', content: { type: 'file', filename: 'serverless-examples.zip', url: 'https://files.example.com/serverless-examples.zip' } },
+
+    // Course 25: Microservices with NestJS
+    { courseid: 25, name: 'Wprowadzenie do NestJS', type: 'text', content: { type: 'text', difficulty: 'beginner', topics: ['nestjs','architecture'], body: 'Podstawy architektury NestJS i modułów.' } },
+    { courseid: 25, name: 'Komunikacja między usługami', type: 'article', content: { type: 'text', difficulty: 'intermediate', topics: ['rpc','messaging'], body: 'Wzorce komunikacji: REST, gRPC, message broker.' } },
+    { courseid: 25, name: 'CQRS i Event Sourcing (wideo)', type: 'video', content: { type: 'video', difficulty: 'advanced', duration: 900, url: 'https://videos.example.com/cqrs-event-sourcing.mp4' } },
+    { courseid: 25, name: 'Quiz: Microservices patterns', type: 'quiz', content: { type: 'quiz', difficulty: 'intermediate', questions: [{ q: 'Co to jest saga pattern?', a: ['Koordynacja transakcji rozproszonych','Typ indeksu','Sposób deploy'], correct: 0 }] } },
+    { courseid: 25, name: 'Sample microservice repo', type: 'file', content: { type: 'file', filename: 'nestjs-microservice-sample.zip', url: 'https://files.example.com/nestjs-microservice-sample.zip' } },
+
+    // Course 26: Postgres Advanced
+    { courseid: 26, name: 'Zaawansowane typy w Postgres', type: 'text', content: { type: 'text', difficulty: 'advanced', topics: ['jsonb','arrays'], body: 'Wykorzystanie JSONB, tablic i typów niestandardowych.' } },
+    { courseid: 26, name: 'Funkcje i procedury', type: 'article', content: { type: 'text', difficulty: 'advanced', topics: ['functions','procedures'], body: 'Tworzenie funkcji PL/pgSQL i ich zastosowania.' } },
+    { courseid: 26, name: 'Replikacja i HA (wideo)', type: 'video', content: { type: 'video', difficulty: 'advanced', duration: 960, url: 'https://videos.example.com/postgres-replication.mp4' } },
+    { courseid: 26, name: 'Quiz: Postgres internals', type: 'quiz', content: { type: 'quiz', difficulty: 'advanced', questions: [{ q: 'Co to MVCC?', a: ['Multi-Version Concurrency Control','Model Version Control','Metric Versioning'], correct: 0 }] } },
+    { courseid: 26, name: 'Zestaw skryptów DBA', type: 'file', content: { type: 'file', filename: 'postgres-dba-scripts.zip', url: 'https://files.example.com/postgres-dba-scripts.zip' } },
+
+    // Course 27: Redis for Caching
+    { courseid: 27, name: 'Wprowadzenie do Redis', type: 'text', content: { type: 'text', difficulty: 'beginner', topics: ['redis','cache'], body: 'Podstawy modelu klucz-wartość i użycia jako cache.' } },
+    { courseid: 27, name: 'Schematy wygaśnięć i TTL', type: 'article', content: { type: 'text', difficulty: 'intermediate', topics: ['ttl','eviction'], body: 'Zarządzanie czasem życia kluczy i polityki eviction.' } },
+    { courseid: 27, name: 'Redis jako broker wiadomości (wideo)', type: 'video', content: { type: 'video', difficulty: 'intermediate', duration: 600, url: 'https://videos.example.com/redis-broker.mp4' } },
+    { courseid: 27, name: 'Quiz: Redis basics', type: 'quiz', content: { type: 'quiz', difficulty: 'beginner', questions: [{ q: 'Czy Redis jest bazą danych?', a: ['Tak, klucz-wartość','Nie, to narzędzie CI','Nie, to framework frontendowy'], correct: 0 }] } },
+    { courseid: 27, name: 'Skrypty i konfiguracje Redis', type: 'file', content: { type: 'file', filename: 'redis-scripts.zip', url: 'https://files.example.com/redis-scripts.zip' } },
+
+    // Course 28: Docker Compose in Practice
+    { courseid: 28, name: 'Docker Compose: podstawy', type: 'text', content: { type: 'text', difficulty: 'beginner', topics: ['compose','services'], body: 'Jak definiować usługi w docker-compose i powiązania sieciowe.' } },
+    { courseid: 28, name: 'Zależności usług', type: 'article', content: { type: 'text', difficulty: 'intermediate', topics: ['depends_on','healthcheck'], body: 'Jak zarządzać kolejnością uruchomienia i healthchecks.' } },
+    { courseid: 28, name: 'Przykłady docker-compose (wideo)', type: 'video', content: { type: 'video', difficulty: 'beginner', duration: 540, url: 'https://videos.example.com/docker-compose-examples.mp4' } },
+    { courseid: 28, name: 'Quiz: Compose basics', type: 'quiz', content: { type: 'quiz', difficulty: 'beginner', questions: [{ q: 'Co robi docker-compose up?', a: ['Uruchamia zdefiniowane usługi','Resetuje system','Instaluje zależności'], correct: 0 }] } },
+    { courseid: 28, name: 'Repo z przykładami', type: 'file', content: { type: 'file', filename: 'compose-examples.zip', url: 'https://files.example.com/compose-examples.zip' } },
+
+    // Course 29: UX Research Basics
+    { courseid: 29, name: 'Metody badawcze UX', type: 'text', content: { type: 'text', difficulty: 'beginner', topics: ['interviews','surveys'], body: 'Przegląd metod jakościowych i ilościowych w badaniach UX.' } },
+    { courseid: 29, name: 'Analiza wyników', type: 'article', content: { type: 'text', difficulty: 'intermediate', topics: ['analysis','synthesis'], body: 'Jak analizować dane i tworzyć insighty użytkowników.' } },
+    { courseid: 29, name: 'Moderowane testy użyteczności (wideo)', type: 'video', content: { type: 'video', difficulty: 'beginner', duration: 480, url: 'https://videos.example.com/moderated-usability.mp4' } },
+    { courseid: 29, name: 'Quiz: UX research', type: 'quiz', content: { type: 'quiz', difficulty: 'beginner', questions: [{ q: 'Co to persona?', a: ['Archetyp użytkownika','Typ pliku','Sposób deploy'], correct: 0 }] } },
+    { courseid: 29, name: 'Szablony wywiadów', type: 'file', content: { type: 'file', filename: 'interview-templates.docx', url: 'https://files.example.com/interview-templates.docx' } },
+
+    // Course 30: Intro to Machine Learning
+    { courseid: 30, name: 'Wprowadzenie do ML', type: 'text', content: { type: 'text', difficulty: 'beginner', topics: ['ml','supervised'], body: 'Podstawowe pojęcia: modele nadzorowane i nienadzorowane.' } },
+    { courseid: 30, name: 'Ekstrakcja cech', type: 'article', content: { type: 'text', difficulty: 'intermediate', topics: ['feature engineering'], body: 'Techniki przygotowania cech dla modeli ML.' } },
+    { courseid: 30, name: 'Trening modelu (wideo)', type: 'video', content: { type: 'video', difficulty: 'intermediate', duration: 920, url: 'https://videos.example.com/ml-training.mp4' } },
+    { courseid: 30, name: 'Quiz: ML basics', type: 'quiz', content: { type: 'quiz', difficulty: 'beginner', questions: [{ q: 'Co to supervised learning?', a: ['Uczenie z etykietami','Uczenie bez etykiet','Rodzaj bazy danych'], correct: 0 }] } },
+    { courseid: 30, name: 'Zestaw danych przykładowych', type: 'file', content: { type: 'file', filename: 'ml-sample-dataset.csv', url: 'https://files.example.com/ml-sample-dataset.csv' } },
   ];
 
-  // Przykład pętli dla materiałów (możesz dodać wszystkie dane z SQL tutaj)
+
   for (const m of materials) {
     const mappedCourseId = coursesCreated[m.courseid - 1];
     const existingMaterial = await prisma.coursematerials.findFirst({
@@ -147,6 +404,7 @@ async function main() {
   }
 
   const reactBasicMaterialPages = [
+    // Course 1 materials
     {
       materialName: 'Wstęp do React',
       pages: [
@@ -157,26 +415,10 @@ async function main() {
             type: 'article',
             lead: 'React to biblioteka do budowania interfejsów użytkownika z małych, wielokrotnego użytku komponentów.',
             sections: [
-              {
-                heading: 'Dlaczego komponenty są ważne',
-                paragraphs: [
-                  'Komponent pozwala zamknąć logikę i wygląd jednego fragmentu interfejsu w jednym miejscu.',
-                  'Dzięki temu łatwiej utrzymać kod, testować go i ponownie wykorzystywać w innych widokach.',
-                ],
-              },
-              {
-                heading: 'Jak React aktualizuje widok',
-                paragraphs: [
-                  'Widok jest wynikiem stanu komponentu oraz jego propsów.',
-                  'Po zmianie danych React przelicza nowy opis UI i aktualizuje tylko potrzebne fragmenty drzewa DOM.',
-                ],
-              },
+              { heading: 'Dlaczego komponenty są ważne', paragraphs: ['Komponent pozwala zamknąć logikę i wygląd jednego fragmentu interfejsu w jednym miejscu.', 'Dzięki temu łatwiej utrzymać kod, testować go i ponownie wykorzystywać w innych widokach.'] },
+              { heading: 'Jak React aktualizuje widok', paragraphs: ['Widok jest wynikiem stanu komponentu oraz jego propsów.', 'Po zmianie danych React przelicza nowy opis UI i aktualizuje tylko potrzebne fragmenty drzewa DOM.'] },
             ],
-            bullets: [
-              'Komponenty dzielą interfejs na mniejsze części.',
-              'Props przekazują dane z rodzica do dziecka.',
-              'Stan przechowuje dane zmieniające się w czasie.',
-            ],
+            bullets: ['Komponenty dzielą interfejs na mniejsze części.', 'Props przekazują dane z rodzica do dziecka.', 'Stan przechowuje dane zmieniające się w czasie.'],
           },
         },
         {
@@ -185,171 +427,575 @@ async function main() {
           content: {
             type: 'article',
             lead: 'JSX pozwala opisywać strukturę interfejsu składnią przypominającą HTML, ale nadal wewnątrz JavaScriptu.',
-            sections: [
-              {
-                heading: 'Co daje JSX',
-                paragraphs: [
-                  'Kod widoku jest czytelniejszy, bo struktura komponentu i logika są blisko siebie.',
-                  'Możesz wstawiać wyrażenia JavaScript w nawiasach klamrowych, np. imię użytkownika lub wynik funkcji.',
-                ],
-              },
-            ],
+            sections: [ { heading: 'Co daje JSX', paragraphs: ['Kod widoku jest czytelniejszy, bo struktura komponentu i logika są blisko siebie.', 'Możesz wstawiać wyrażenia JavaScript w nawiasach klamrowych, np. imię użytkownika lub wynik funkcji.'] } ],
             note: 'Pod spodem JSX jest zamieniany na wywołania funkcji React tworzących elementy interfejsu.',
           },
         },
-      ],
-    },
-    {
-      materialName: 'Renderowanie i Props',
-      pages: [
         {
-          page_number: 1,
-          title: 'Przepływ danych przez propsy',
+          page_number: 3,
+          title: 'Hooki: useState i useEffect',
           content: {
-            type: 'video-outline',
-            description: 'Ten materiał omawia, jak komponent rodzica przekazuje dane do komponentu dziecka oraz jak planować prosty interfejs API komponentu.',
-            sections: [
-              {
-                heading: 'Na co zwrócić uwagę',
-                paragraphs: [
-                  'Props powinny być nazwane tak, aby jasno opisywały przeznaczenie danych.',
-                  'Dziecko nie powinno modyfikować propsów, tylko traktować je jako dane wejściowe.',
-                ],
-              },
-            ],
-            timestamps: [
-              '00:00 Wprowadzenie do renderowania',
-              '03:10 Props jako kontrakt komponentu',
-              '07:45 Przykład z listą i kartą użytkownika',
-            ],
-            takeaway: 'Jeżeli komponent ma zbyt wiele propsów, często jest to sygnał, że warto go podzielić.',
+            type: 'article',
+            lead: 'Najważniejsze hooki w komponentach funkcyjnych: zarządzanie stanu i efektów.',
+            sections: [ { heading: 'useState', paragraphs: ['Służy do przechowywania lokalnego stanu komponentu.', 'Przykład: const [count, setCount] = useState(0).'] }, { heading: 'useEffect', paragraphs: ['Pozwala uruchomić efekt uboczny po renderze.', 'Używaj zależności, by kontrolować kiedy efekt się uruchamia.'] } ],
+            bullets: ['Unikaj efektów bez zależności.', 'Czyść subskrypcje w funkcji zwrotnej useEffect.'],
+          },
+        },
+        {
+          page_number: 4,
+          title: 'Przykłady praktyczne',
+          content: {
+            type: 'article',
+            lead: 'Kilka krótkich przykładów użycia komponentów, props i hooków.',
+            sections: [ { heading: 'Przykład 1', paragraphs: ['Mały komponent licznika z useState.'] }, { heading: 'Przykład 2', paragraphs: ['Efekt pobierający dane z API przy użyciu useEffect.'] } ],
           },
         },
       ],
     },
+
+    {
+      materialName: 'JSX w praktyce',
+      pages: [
+        { page_number: 1, title: 'Składnia i wyrażenia', content: { type: 'article', lead: 'Wstawianie wyrażeń JavaScript w JSX oraz obsługa atrybutów.', sections: [{ heading: 'Wyrażenia w JSX', paragraphs: ['Możesz wstawiać wyrażenia w nawiasach {}.', 'Nie możesz używać instrukcji warunkowych bezpośrednio — użyj operatora warunkowego lub funkcji.'] }], bullets: ['Używaj kluczy w listach.', 'Unikaj złożonych wyrażeń w renderze.'] } },
+        { page_number: 2, title: 'Atrybuty i dzieci', content: { type: 'article', lead: 'Jak przekazywać atrybuty i children do komponentów.', sections: [{ heading: 'Props.children', paragraphs: ['Props.children zawiera elementy zagnieżdżone przez rodzica.'] }] } },
+      ],
+    },
+
+    {
+      materialName: 'Renderowanie i Props (wideo)',
+      pages: [
+        { page_number: 1, title: 'Plan wideo', content: { type: 'video-outline', description: 'Omówienie renderowania oraz przykład przekazywania props.', sections: [{ heading: 'Wprowadzenie', paragraphs: ['Co to jest renderowanie.', 'Różnica między renderem a aktualizacją.'] }], timestamps: ['00:00 Intro', '02:30 Przykład props'] } },
+        { page_number: 2, title: 'Przykład kodu', content: { type: 'article', lead: 'Kod przykładowy komponentu rodzica i dziecka.', sections: [{ heading: 'Kod', paragraphs: ['Przykład z listą i kartą użytkownika.'] }] } },
+      ],
+    },
+
     {
       materialName: 'Quiz: Podstawy React',
       pages: [
-        {
-          page_number: 1,
-          title: 'Przed rozpoczęciem quizu',
-          content: {
-            type: 'quiz-intro',
-            description: 'Sprawdź, czy rozumiesz komponenty, JSX i podstawowy przepływ danych w React.',
-            bullets: [
-              'Przeczytaj pytanie do końca przed zaznaczeniem odpowiedzi.',
-              'Skup się na zrozumieniu pojęć, a nie zapamiętywaniu definicji.',
-            ],
-            sampleQuestion: {
-              question: 'Które stwierdzenie najlepiej opisuje JSX?',
-              answers: [
-                'To składnia do opisu UI wewnątrz JavaScriptu.',
-                'To osobny język uruchamiany w przeglądarce.',
-                'To baza danych dla komponentów.',
-              ],
-              correctIndex: 0,
-            },
-          },
-        },
+        { page_number: 1, title: 'Instrukcja', content: { type: 'quiz-intro', description: 'Kilka pytań sprawdzających podstawy React.', bullets: ['Czytaj uważnie.', 'Quiz wielokrotnego wyboru.'], sampleQuestion: { question: 'Które stwierdzenie najlepiej opisuje JSX?', answers: ['To składnia do opisu UI wewnątrz JavaScriptu', 'To osobny język', 'To baza danych'], correctIndex: 0 } } },
       ],
+    },
+
+    // Course 2 materials
+    {
+      materialName: 'Utworzenie prostego API w Node.js',
+      pages: [
+        { page_number: 1, title: 'Rozpoczęcie projektu', content: { type: 'article', lead: 'Inicjalizacja projektu, instalacja Express i pierwsze endpointy.', sections: [{ heading: 'Setup', paragraphs: ['npm init, instalacja express', 'Struktura projektu'] }] } },
+        { page_number: 2, title: 'Routing', content: { type: 'article', lead: 'Definiowanie ścieżek i parametry.', sections: [{ heading: 'Przykłady', paragraphs: ['GET /users', 'POST /users'] }] } },
+        { page_number: 3, title: 'Middleware', content: { type: 'article', lead: 'Obsługa błędów i middleware logujące.', sections: [{ heading: 'Error handling', paragraphs: ['Obsługa błędów za pomocą middleware z czterema argumentami.'] }] } },
+      ],
+    },
+
+    {
+      materialName: 'Autoryzacja JWT (wideo)',
+      pages: [
+        { page_number: 1, title: 'Wstęp do JWT', content: { type: 'video-outline', description: 'Co to jest JWT, budowa tokenu i przykłady użycia.', sections: [{ heading: 'Budowa tokenu', paragraphs: ['Header.Payload.Signature'] }] } },
+        { page_number: 2, title: 'Implementacja', content: { type: 'article', lead: 'Generowanie i weryfikacja tokenów w Node.js.', sections: [{ heading: 'Przykład', paragraphs: ['Użycie jsonwebtoken do sign/verify.'] }] } },
+      ],
+    },
+
+    {
+      materialName: 'Quiz: REST vs GraphQL',
+      pages: [ { page_number: 1, title: 'Pytania', content: { type: 'quiz-intro', description: 'Krótki quiz na temat różnic między REST a GraphQL', sampleQuestion: { question: 'Które stwierdzenie opisuje GraphQL?', answers: ['Klient precyzuje strukturę odpowiedzi','To typ bazy danych','To framework CSS'], correctIndex: 0 } } } ],
+    },
+
+    {
+      materialName: 'Przykładowy projekt API',
+      pages: [ { page_number: 1, title: 'Zawartość pakietu', content: { type: 'article', lead: 'Opis plików i jak uruchomić projekt z przykładowego archiwum.', sections: [{ heading: 'Instrukcje', paragraphs: ['Rozpakuj, npm install, npm start'] }] } } ],
+    },
+
+    // Course 3 materials
+    {
+      materialName: 'SQL: JOINy w praktyce',
+      pages: [
+        { page_number: 1, title: 'INNER JOIN', content: { type: 'article', lead: 'Przykłady oraz kiedy stosować INNER JOIN.', sections: [{ heading: 'Przykład', paragraphs: ['SELECT * FROM a INNER JOIN b ON a.id = b.a_id;'] }] } },
+        { page_number: 2, title: 'LEFT i RIGHT JOIN', content: { type: 'article', lead: 'Różnice między LEFT i RIGHT oraz przykłady.', sections: [{ heading: 'Left Join', paragraphs: ['Zwraca wszystkie wiersze z lewej tabeli.'] }] } },
+      ],
+    },
+
+    {
+      materialName: 'Indeksy i wydajność',
+      pages: [ { page_number: 1, title: 'Rola indeksów', content: { type: 'article', lead: 'Jak indeksy przyspieszają zapytania i kiedy je stosować.', sections: [{ heading: 'Przykłady', paragraphs: ['CREATE INDEX idx_name ON table(column);'] }] } } ],
+    },
+
+    {
+      materialName: 'Quiz: Normalizacja baz danych',
+      pages: [ { page_number: 1, title: 'Pytania kontrolne', content: { type: 'quiz-intro', description: 'Sprawdź wiedzę o normalizacji baz.', sampleQuestion: { question: 'Co opisuje 3NF?', answers: ['Trzecią postać normalną','Rodzaj indeksu','Typ kolumny'], correctIndex: 0 } } } ],
+    },
+
+    {
+      materialName: 'Zestaw zapytań przykładowych',
+      pages: [ { page_number: 1, title: 'Przykładowe zapytania', content: { type: 'article', lead: 'Zbiór przydatnych zapytań SELECT, JOIN i agregacji.', sections: [{ heading: 'Agregacje', paragraphs: ['GROUP BY, HAVING, COUNT, SUM'] }] } } ],
+    },
+
+    // Course 4 materials
+    {
+      materialName: 'Dockerfile: krok po kroku',
+      pages: [ { page_number: 1, title: 'Struktura Dockerfile', content: { type: 'article', lead: 'Instrukcje FROM, RUN, COPY, CMD i najlepsze praktyki.', sections: [{ heading: 'Multi-stage builds', paragraphs: ['Używaj ich, aby zmniejszyć końcowy obraz.'] }] } }, { page_number: 2, title: 'Przykłady', content: { type: 'article', lead: 'Przykładowe Dockerfile dla aplikacji Node.js.', sections: [{ heading: 'Przykład', paragraphs: ['FROM node:18-alpine ...'] }] } } ],
+    },
+
+    {
+      materialName: 'Budowanie wieloetapowe',
+      pages: [ { page_number: 1, title: 'Dlaczego multi-stage', content: { type: 'article', lead: 'Korzyści z budowania wieloetapowego i przykłady zastosowań.', sections: [{ heading: 'Korzyści', paragraphs: ['Mniejsze obrazy', 'Mniej zależności w runtime'] }] } } ],
+    },
+
+    {
+      materialName: 'Docker Compose w praktyce (wideo)',
+      pages: [ { page_number: 1, title: 'Plan wideo', content: { type: 'video-outline', description: 'Przegląd pliku docker-compose.yml i przykłady usług.', sections: [{ heading: 'Usługi', paragraphs: ['Definicja serwisów i sieci.'] }], timestamps: ['00:00 Intro','05:00 Przykład'] } } ],
+    },
+
+    // Course 5 materials (Advanced React Patterns)
+    {
+      materialName: 'Kompozycja komponentów',
+      pages: [
+        { page_number: 1, title: 'Wprowadzenie', content: { type: 'article', lead: 'Kompozycja jako sposób na budowanie elastycznych komponentów.', sections: [{ heading: 'Zalety', paragraphs: ['Łatwiejsze testowanie', 'Lepsza separacja odpowiedzialności'] }] } },
+        { page_number: 2, title: 'Przykłady użycia', content: { type: 'article', lead: 'Przykłady patternów composition i props.children.', sections: [{ heading: 'Pattern', paragraphs: ['Wrapper components', 'Render props'] }] } },
+      ],
+    },
+
+    {
+      materialName: 'Custom Hooks w praktyce (wideo)',
+      pages: [ { page_number: 1, title: 'Idea custom hooków', content: { type: 'video-outline', description: 'Kiedy tworzyć custom hooki i przykłady refaktoryzacji logiki.', sections: [{ heading: 'Przykład', paragraphs: ['useFetch, useAuth'] }] } } ],
+    },
+
+    {
+      materialName: 'Render Props i Compound Components',
+      pages: [ { page_number: 1, title: 'Porównanie wzorców', content: { type: 'article', lead: 'Różnice i przykłady implementacji render props oraz compound components.', sections: [{ heading: 'Render Props', paragraphs: ['Umożliwia przekazanie funkcji renderującej.'] }, { heading: 'Compound', paragraphs: ['Komponenty współpracujące przez kontekst.'] }] } } ],
+    },
+
+    // Course 6 materials (TypeScript)
+    {
+      materialName: 'Wprowadzenie do TypeScript',
+      pages: [ { page_number: 1, title: 'Podstawy typów', content: { type: 'article', lead: 'Typy proste, tablice, obiekty i interfejsy.', sections: [{ heading: 'Przykłady', paragraphs: ['string, number, boolean, any'] }] } } ],
+    },
+
+    {
+      materialName: 'Generics i zaawansowane typy (wideo)',
+      pages: [ { page_number: 1, title: 'Generics: wprowadzenie', content: { type: 'video-outline', description: 'Praktyczne zastosowania generics i ich korzyści.', sections: [{ heading: 'Przykłady', paragraphs: ['Funkcje generyczne, klasy generyczne'] }] } } ],
+    },
+
+    
+    // Course 7 materials
+    {
+      materialName: 'UI Patterns for Components',
+      pages: [
+        { page_number: 1, title: 'Atomic Design Overview', content: { type: 'article', lead: 'Wprowadzenie do atomów, molekuł i organizmów.', sections: [{ heading: 'Poziomy', paragraphs: ['Atom to najmniejszy element interfejsu.', 'Molekuła łączy atomy w funkcjonalne fragmenty.'] }] } },
+        { page_number: 2, title: 'Przykłady patternów', content: { type: 'article', lead: 'Przykładowe wzorce i kiedy ich użyć.', sections: [{ heading: 'Cards i Lists', paragraphs: ['Kiedy stosować karty zamiast list.'] }] } },
+      ],
+    },
+
+    {
+      materialName: 'Design Tokens',
+      pages: [
+        { page_number: 1, title: 'Czym są design tokens', content: { type: 'article', lead: 'Abstrakcja wartości projektowych używana w wielu platformach.', sections: [{ heading: 'Korzyści', paragraphs: ['Ujednolicenie styli', 'Łatwe themingowanie'] }] } },
+        { page_number: 2, title: 'Wdrażanie tokenów', content: { type: 'article', lead: 'Jak zorganizować tokeny w projekcie i synchronizować je z kodem.', sections: [{ heading: 'Strategie', paragraphs: ['JSON, CSS variables, platform-specific'] }] } },
+      ],
+    },
+
+    {
+      materialName: 'A/B Testing podstawy (wideo)',
+      pages: [
+        { page_number: 1, title: 'Plan wideo', content: { type: 'video-outline', description: 'Wprowadzenie do eksperymentów A/B i metryk sukcesu.', sections: [{ heading: 'KPI', paragraphs: ['Jak wybrać metryki', 'Analiza statystyczna'] }], timestamps: ['00:00 Intro','03:00 Metryki'] } },
+      ],
+    },
+
+    {
+      materialName: 'Quiz: UX heuristics',
+      pages: [ { page_number: 1, title: 'Pytania', content: { type: 'quiz-intro', description: 'Krótki quiz o heurystykach Nielsena.', sampleQuestion: { question: 'Co opisuje heurystyka widoczności statusu systemu?', answers: ['Informowanie użytkownika o stanie','Ukrywanie błędów','Zmiana stylów'], correctIndex: 0 } } } ],
+    },
+
+    {
+      materialName: 'UX Research checklist',
+      pages: [ { page_number: 1, title: 'Checklist', content: { type: 'article', lead: 'Lista zadań przed i po przeprowadzeniu badania.', sections: [{ heading: 'Przed badaniem', paragraphs: ['Zdefiniuj cele', 'Przygotuj skrypt wywiadu'] }] } } ],
+    },
+
+    // Course 8 materials
+    {
+      materialName: 'Modelowanie danych: ERD',
+      pages: [
+        { page_number: 1, title: 'Wprowadzenie do ERD', content: { type: 'article', lead: 'Elementy diagramu ER i relacje między encjami.', sections: [{ heading: 'Encje i relacje', paragraphs: ['Encja reprezentuje obiekt domenowy', 'Relacje definiują powiązania między encjami'] }] } },
+        { page_number: 2, title: 'Praktyczne wskazówki', content: { type: 'article', lead: 'Jak uprościć model i uniknąć nadmiernej normalizacji.', sections: [{ heading: 'Tipy', paragraphs: ['Zastanów się nad zapytaniami, nie tylko strukturą danych.'] }] } },
+      ],
+    },
+
+    {
+      materialName: 'Normalizacja przykład',
+      pages: [ { page_number: 1, title: 'Normalizacja od 1NF do 3NF', content: { type: 'article', lead: 'Krok po kroku: kiedy i jak normalizować schemat.', sections: [{ heading: 'Przykład', paragraphs: ['Przekształć powtarzające się dane do osobnych tabel.'] }] } }, { page_number: 2, title: 'Praktyczne kompromisy', content: { type: 'article', lead: 'Kiedy denormalizacja ma sens dla wydajności.', sections: [{ heading: 'Kiedy denormalizować', paragraphs: ['Gdy zapytania są kosztowne i czas reakcji jest krytyczny.'] }] } } ],
+    },
+
+    {
+      materialName: 'Query tuning (wideo)',
+      pages: [ { page_number: 1, title: 'Plan wideo', content: { type: 'video-outline', description: 'Jak analizować plany zapytań i optymalizować indeksy.', sections: [{ heading: 'EXPLAIN', paragraphs: ['Jak czytać plan zapytania'] }], timestamps: ['00:00 Intro','04:20 EXPLAIN'] } } ],
+    },
+
+    {
+      materialName: 'Quiz: Modelowanie ER',
+      pages: [ { page_number: 1, title: 'Pytania kontrolne', content: { type: 'quiz-intro', description: 'Sprawdź wiedzę o modelowaniu ER.', sampleQuestion: { question: 'Co reprezentuje encja?', answers: ['Obiekt domenowy','Indeks','Widok'], correctIndex: 0 } } } ],
+    },
+
+    {
+      materialName: 'Przykładowe diagramy ER',
+      pages: [ { page_number: 1, title: 'Zbiór diagramów', content: { type: 'article', lead: 'Kilka przykładów ERD dla typowych aplikacji.', sections: [{ heading: 'Przykłady', paragraphs: ['E-commerce', 'Blog i komentarze'] }] } } ],
+    },
+
+    // Course 9 materials
+    {
+      materialName: 'Zasady dostępności (A11Y)',
+      pages: [ { page_number: 1, title: 'Wprowadzenie', content: { type: 'article', lead: 'Podstawy dostępności internetowej i ARIA.', sections: [{ heading: 'Role ARIA', paragraphs: ['role=button, role=dialog i inne.'] }] } }, { page_number: 2, title: 'Checklist A11Y', content: { type: 'article', lead: 'Lista kontroli dostępności dla komponentów.', sections: [{ heading: 'Lista', paragraphs: ['Kontrast', 'Fokus keyboard'] }] } } ],
+    },
+
+    {
+      materialName: 'Kontrast i kolor',
+      pages: [ { page_number: 1, title: 'Kontrast: narzędzia i praktyka', content: { type: 'article', lead: 'Jak mierzyć kontrast i dobierać palety dostępne dla użytkowników.', sections: [{ heading: 'WCAG', paragraphs: ['Minimalne współczynniki kontrastu', 'Narzędzia do testowania'] }] } } ],
+    },
+
+    {
+      materialName: 'Tworzenie prototypów',
+      pages: [ { page_number: 1, title: 'Prototypy niskiej i wysokiej wierności', content: { type: 'article', lead: 'Kiedy używać szybkich szkiców, a kiedy klikalnych prototypów.', sections: [{ heading: 'Workflow', paragraphs: ['Szkic → wireframe → prototype'] }] } }, { page_number: 2, title: 'Narzędzia prototypowania', content: { type: 'article', lead: 'Przykłady narzędzi i ich zastosowania.', sections: [{ heading: 'Figma vs Sketch', paragraphs: ['Zalety współpracy w Figma'] }] } } ],
+    },
+
+    {
+      materialName: 'Quiz: A11Y podstawy',
+      pages: [ { page_number: 1, title: 'Quiz', content: { type: 'quiz-intro', description: 'Krótki test podstaw dostępności.', sampleQuestion: { question: 'Co to fokus klawiatury?', answers: ['Element aktywny przy nawigacji z klawiatury','Sposób testowania','Typ layoutu'], correctIndex: 0 } } } ],
+    },
+
+    {
+      materialName: 'Zasoby: pattern library',
+      pages: [ { page_number: 1, title: 'Zasoby', content: { type: 'article', lead: 'Lista przydatnych bibliotek i zasobów do tworzenia pattern library.', sections: [{ heading: 'Repo', paragraphs: ['Przykładowe repozytoria i komponenty'] }] } } ],
+    },
+
+    // Course 10 materials
+    {
+      materialName: 'Podstawowe ataki sieciowe',
+      pages: [
+        { page_number: 1, title: 'XSS i CSRF', content: { type: 'article', lead: 'Opis najczęstszych ataków i proste środki zaradcze.', sections: [{ heading: 'XSS', paragraphs: ['Walidacja i escaping danych wejściowych'] }, { heading: 'CSRF', paragraphs: ['Tokeny CSRF i nagłówki SameSite'] }] } },
+        { page_number: 2, title: 'Injection i SQLi', content: { type: 'article', lead: 'Jak unikać injection przez parametryzowane zapytania.', sections: [{ heading: 'Przykłady', paragraphs: ['Używaj prepared statements'] }] } },
+        { page_number: 3, title: 'Bezpieczne praktyki', content: { type: 'article', lead: 'Zbiór praktyk bezpieczeństwa dla aplikacji webowych.', sections: [{ heading: 'Checklist', paragraphs: ['Używaj HTTPS, waliduj wejścia'] }] } },
+      ],
+    },
+
+    {
+      materialName: 'Bezpieczne przechowywanie haseł',
+      pages: [ { page_number: 1, title: 'Hashing i salting', content: { type: 'article', lead: 'Dlaczego hashowanie i salt są ważne oraz dobry algorytm.', sections: [{ heading: 'bcrypt', paragraphs: ['Parametry i koszt obliczeniowy'] }] } }, { page_number: 2, title: 'Migracja haseł', content: { type: 'article', lead: 'Jak migrować starsze hashe do lepszych algorytmów.', sections: [{ heading: 'Strategie', paragraphs: ['Rehash przy logowaniu użytkownika'] }] } } ],
+    },
+
+    {
+      materialName: 'HTTPS i certyfikaty (wideo)',
+      pages: [ { page_number: 1, title: 'Plan wideo', content: { type: 'video-outline', description: 'Jak działają certyfikaty TLS i jak wystawiać je automatycznie.', sections: [{ heading: "Let's Encrypt", paragraphs: ['Automatyczne odnowienia certyfikatów'] }], timestamps: ['00:00 Intro', "02:00 Let's Encrypt"] } } ],
+    },
+
+    {
+      materialName: 'Quiz: Podstawy bezpieczeństwa',
+      pages: [ { page_number: 1, title: 'Quiz', content: { type: 'quiz-intro', description: 'Sprawdź podstawy bezpieczeństwa webowego.', sampleQuestion: { question: 'Co pomaga zapobiegać XSS?', answers: ['Escapowanie i CSP','Użycie HTTP/2','Większa pamięć RAM'], correctIndex: 0 } } } ],
+    },
+
+    {
+      materialName: 'Lista kontrolna bezpieczeństwa',
+      pages: [ { page_number: 1, title: 'Checklist bezpieczeństwa', content: { type: 'article', lead: 'Lista kontrolna kroków do zabezpieczenia aplikacji.', sections: [{ heading: 'Podstawy', paragraphs: ['HTTPS, walidacja, monitoring'] }] } } ],
+    },
+
+    // Course 11 materials
+    {
+      materialName: 'Optymalizacja ładowania',
+      pages: [ { page_number: 1, title: 'Lazy loading i code-splitting', content: { type: 'article', lead: 'Techniki asynchronicznego ładowania zasobów.', sections: [{ heading: 'Strategie', paragraphs: ['Dynamic imports', 'Prefetching'] }] } }, { page_number: 2, title: 'Kompresja i cache', content: { type: 'article', lead: 'Korzystanie z gzip/brotli i odpowiednich nagłówków cache.', sections: [{ heading: 'Headers', paragraphs: ['Cache-Control, ETag'] }] } } ],
+    },
+
+    {
+      materialName: 'Analiza bundle',
+      pages: [ { page_number: 1, title: 'Narzędzia do analizy', content: { type: 'article', lead: 'Jak korzystać z narzędzi do analizy paczek i redukować rozmiar.', sections: [{ heading: 'Webpack Bundle Analyzer', paragraphs: ['Jak interpretować wyniki'] }] } }, { page_number: 2, title: 'Rozdzielanie kodu', content: { type: 'article', lead: 'Kiedy rozdzielać kod i jak to zrobić praktycznie.', sections: [{ heading: 'Split points', paragraphs: ['Entry points, dynamic imports'] }] } } ],
+    },
+
+    {
+      materialName: 'Krytyczne renderowanie (wideo)',
+      pages: [ { page_number: 1, title: 'Plan wideo', content: { type: 'video-outline', description: 'Co to jest critical rendering path i jak go optymalizować.', sections: [{ heading: 'Steps', paragraphs: ['CSSOM, DOM, render tree'] }], timestamps: ['00:00 Intro','03:30 Critical Path'] } } ],
+    },
+
+    {
+      materialName: 'Quiz: Performance basics',
+      pages: [ { page_number: 1, title: 'Quiz', content: { type: 'quiz-intro', description: 'Sprawdź podstawy wydajności frontendu.', sampleQuestion: { question: 'Co to lazy loading?', answers: ['Ładowanie zasobu gdy jest potrzebny','Automatyczne odświeżanie','Test integracyjny'], correctIndex: 0 } } } ],
+    },
+
+    {
+      materialName: 'Przykładowe narzędzia do profilowania',
+      pages: [ { page_number: 1, title: 'Lista narzędzi', content: { type: 'article', lead: 'Narzędzia: Lighthouse, DevTools performance, WebPageTest.', sections: [{ heading: 'Porównanie', paragraphs: ['Kiedy użyć którego narzędzia'] }] } } ],
+    },
+
+    // Course 12 materials
+    {
+      materialName: 'Pisanie testów jednostkowych',
+      pages: [ { page_number: 1, title: 'Struktura testu', content: { type: 'article', lead: 'Arrange-Act-Assert i dobre praktyki pisania testów.', sections: [{ heading: 'Pattern', paragraphs: ['Utrzymuj testy małe i deterministyczne'] }] } }, { page_number: 2, title: 'Mocki i setup', content: { type: 'article', lead: 'Jak używać mocków i fixtures w testach jednostkowych.', sections: [{ heading: 'Mocks', paragraphs: ['Unikaj zbyt wielu stubów'] }] } } ],
+    },
+
+    {
+      materialName: 'Mockowanie i asercje',
+      pages: [ { page_number: 1, title: 'Mocki w praktyce', content: { type: 'article', lead: 'Różnice między mockami, stubami i spy-ami.', sections: [{ heading: 'Examples', paragraphs: ['Jest.fn(), sinon.stub()'] }] } }, { page_number: 2, title: 'Asercje zaawansowane', content: { type: 'article', lead: 'Korzystanie z custom matchers i sprawdzanie efektów ubocznych.', sections: [{ heading: 'Matchers', paragraphs: ['toHaveBeenCalledWith', 'toMatchObject'] }] } } ],
+    },
+
+    {
+      materialName: 'Testy integracyjne',
+      pages: [ { page_number: 1, title: 'Co testować integracyjnie', content: { type: 'article', lead: 'Różnica między unit a integration tests i kiedy ich używać.', sections: [{ heading: 'Scope', paragraphs: ['Testy integracyjne łączą kilka modułów'] }] } }, { page_number: 2, title: 'Przykładowy setup', content: { type: 'article', lead: 'Jak skonfigurować bazę testową i izolować środowisko.', sections: [{ heading: 'Tools', paragraphs: ['Testcontainers, sqlite in-memory'] }] } } ],
+    },
+
+    {
+      materialName: 'Quiz: Testowanie w JS',
+      pages: [ { page_number: 1, title: 'Quiz', content: { type: 'quiz-intro', description: 'Krótki quiz o podstawach testowania.', sampleQuestion: { question: 'Co sprawdza test jednostkowy?', answers: ['Pojedynczą jednostkę kodu','Integrację systemu','UI w przeglądarce'], correctIndex: 0 } } } ],
+    },
+
+    {
+      materialName: 'Przykłady konfiguracji Jest',
+      pages: [ { page_number: 1, title: 'Konfiguracja', content: { type: 'article', lead: 'Przykładowe pliki konfiguracyjne i wyjaśnienie opcji.', sections: [{ heading: 'Options', paragraphs: ['testEnvironment, transform, setupFiles'] }] } } ],
+    },
+
+    // Course 13 materials
+    {
+      materialName: 'CI/CD: przykładowy workflow',
+      pages: [ { page_number: 1, title: 'Przykładowy workflow', content: { type: 'article', lead: 'Przykładowe kroki: build, test, deploy.', sections: [{ heading: 'Stages', paragraphs: ['Build → Test → Deploy'] }] } } ],
+    },
+
+    {
+      materialName: 'Testy i deployment',
+      pages: [ { page_number: 1, title: 'Integracja testów w pipeline', content: { type: 'article', lead: 'Jak uruchamiać testy w CI i interpretować wyniki.', sections: [{ heading: 'Flaky tests', paragraphs: ['Jak radzić sobie z niestabilnymi testami'] }] } }, { page_number: 2, title: 'Strategie deploymentu', content: { type: 'article', lead: 'Canary, blue-green i rolling updates.', sections: [{ heading: 'Porównanie', paragraphs: ['Kiedy użyć której strategii'] }] } } ],
+    },
+
+    {
+      materialName: 'Wersjonowanie i semver (wideo)',
+      pages: [ { page_number: 1, title: 'Plan wideo', content: { type: 'video-outline', description: 'Zasady SemVer i praktyczne zastosowania.', sections: [{ heading: 'Major/Minor/Patch', paragraphs: ['Co zmieniać przy wersjach major, minor, patch'] }], timestamps: ['00:00 Intro','01:20 SemVer'] } } ],
+    },
+
+    {
+      materialName: 'Quiz: CI/CD concepts',
+      pages: [ { page_number: 1, title: 'Pytania', content: { type: 'quiz-intro', description: 'Quiz o podstawach CI/CD.', sampleQuestion: { question: 'Co oznacza CI?', answers: ['Continuous Integration','Code Inspection','Cloud Infrastructure'], correctIndex: 0 } } } ],
+    },
+
+    {
+      materialName: 'Przykładowe skrypty deploy',
+      pages: [ { page_number: 1, title: 'Skrypty deploy', content: { type: 'article', lead: 'Przykładowe skrypty do deployu na serwer i do chmury.', sections: [{ heading: 'Skrypty', paragraphs: ['bash, ansible, terraform basics'] }] } } ],
+    },
+
+    // Course 14 materials
+    {
+      materialName: 'Kubernetes: zasoby podstawowe',
+      pages: [ { page_number: 1, title: 'Podstawowe zasoby', content: { type: 'article', lead: 'Podstawy: Pod, Service, Deployment, ConfigMap.', sections: [{ heading: 'Opis', paragraphs: ['Definicja zasobów i ich rola'] }] } }, { page_number: 2, title: 'Przykłady manifestów', content: { type: 'article', lead: 'Przykładowe manifesty dla prostych aplikacji.', sections: [{ heading: 'Manifest', paragraphs: ['Przykładowy Deployment i Service'] }] } } ],
+    },
+
+    {
+      materialName: 'Deployments i skalowanie',
+      pages: [ { page_number: 1, title: 'Skalowanie w K8s', content: { type: 'article', lead: 'HPA, VPA i strategie skalowania.', sections: [{ heading: 'HPA', paragraphs: ['Autoscaling na podstawie CPU/metrics'] }] } }, { page_number: 2, title: 'Strategie aktualizacji', content: { type: 'article', lead: 'Rolling updates i rollbacki.', sections: [{ heading: 'Update', paragraphs: ['Jak uniknąć downtime'] }] } } ],
+    },
+
+    {
+      materialName: 'Kubectl cheat sheet (wideo)',
+      pages: [ { page_number: 1, title: 'Plan wideo', content: { type: 'video-outline', description: 'Najczęściej używane polecenia kubectl i triki.', sections: [{ heading: 'Commands', paragraphs: ['kubectl get, apply, logs'] }], timestamps: ['00:00 Intro','02:10 Commands'] } } ],
+    },
+
+    {
+      materialName: 'Quiz: Kubernetes basics',
+      pages: [ { page_number: 1, title: 'Quiz', content: { type: 'quiz-intro', description: 'Quiz o podstawach Kubernetes.', sampleQuestion: { question: 'Co to Pod?', answers: ['Najmniejsza jednostka w K8s','Typ bazy danych','Sposób logowania'], correctIndex: 0 } } } ],
+    },
+
+    {
+      materialName: 'Przykładowe manifesty',
+      pages: [ { page_number: 1, title: 'Manifests archive', content: { type: 'article', lead: 'Opis zawartości przykładowych manifestów i ich struktury.', sections: [{ heading: 'Files', paragraphs: ['deployment.yaml, service.yaml'] }] } } ],
+    },
+
+    // Course 15 materials
+    {
+      materialName: 'GraphQL: podstawy schematu',
+      pages: [ { page_number: 1, title: 'Typy w GraphQL', content: { type: 'article', lead: 'Typy scalar, object, input i query/mutation.', sections: [{ heading: 'Examples', paragraphs: ['type User { id: ID!, name: String }'] }] } }, { page_number: 2, title: 'Projektowanie API', content: { type: 'article', lead: 'Jak projektować schema aby była rozszerzalna.', sections: [{ heading: 'Design', paragraphs: ['Rozdziel query i mutation oraz unikać dużych payloadów'] }] } } ],
+    },
+
+    {
+      materialName: 'Resolvers i DataLoader',
+      pages: [ { page_number: 1, title: 'Resolvers overview', content: { type: 'article', lead: 'Jak działają resolvery i jak unikać N+1 problem.', sections: [{ heading: 'DataLoader', paragraphs: ['Batching i caching zapytań do DB'] }] } }, { page_number: 2, title: 'Przykładowa implementacja', content: { type: 'article', lead: 'Kod przykładowy z DataLoader i resolverami.', sections: [{ heading: 'Code', paragraphs: ['Przykład użycia DataLoader w resolverze'] }] } } ],
+    },
+
+    {
+      materialName: 'Security w GraphQL (wideo)',
+      pages: [ { page_number: 1, title: 'Plan wideo', content: { type: 'video-outline', description: 'Problemy bezpieczeństwa w API GraphQL i jak je rozwiązywać.', sections: [{ heading: 'Threats', paragraphs: ['Query depth, complexity, auth'] }], timestamps: ['00:00 Intro','03:00 Defenses'] } } ],
+    },
+
+    {
+      materialName: 'Quiz: GraphQL concepts',
+      pages: [ { page_number: 1, title: 'Quiz', content: { type: 'quiz-intro', description: 'Sprawdź podstawy GraphQL.', sampleQuestion: { question: 'Co to resolver?', answers: ['Funkcja zwracająca dane dla pola','Typ bazy danych','Sposób testowania'], correctIndex: 0 } } } ],
+    },
+
+    {
+      materialName: 'Przykładowy serwer GraphQL',
+      pages: [ { page_number: 1, title: 'Zawartość pakietu', content: { type: 'article', lead: 'Opis plików w przykładzie serwera i jak uruchomić.', sections: [{ heading: 'Instrukcje', paragraphs: ['npm install, npm start'] }] } } ],
+    },
+
+    // Course 16 materials
+    {
+      materialName: 'Zaawansowane typy',
+      pages: [ { page_number: 1, title: 'Conditional Types', content: { type: 'article', lead: 'Wprowadzenie do conditional i mapped types.', sections: [{ heading: 'Examples', paragraphs: ['Przykłady użycia conditional types'] }] } }, { page_number: 2, title: 'Mapped Types', content: { type: 'article', lead: 'Jak transformować typy za pomocą mapped types.', sections: [{ heading: 'Use cases', paragraphs: ['Generowanie typów pomocniczych'] }] } } ],
+    },
+
+    {
+      materialName: 'Type inference i narzędzia',
+      pages: [ { page_number: 1, title: 'Inference basics', content: { type: 'article', lead: 'Jak TypeScript wnioskuje typy i kiedy dodawać adnotacje.', sections: [{ heading: 'Tips', paragraphs: ['Korzystaj z const assertions dla literalów'] }] } }, { page_number: 2, title: 'Narzędzia i typowanie', content: { type: 'article', lead: 'Narzędzia pomagające w debugowaniu typów.', sections: [{ heading: 'Tooling', paragraphs: ['ts-node, type-checker plugins'] }] } } ],
+    },
+
+    {
+      materialName: 'Praktyczne generics (wideo)',
+      pages: [ { page_number: 1, title: 'Plan wideo', content: { type: 'video-outline', description: 'Praktyczne przykłady generics i ich zastosowań.', sections: [{ heading: 'Examples', paragraphs: ['Generic functions, classes'] }], timestamps: ['00:00 Intro','02:30 Examples'] } } ],
+    },
+
+    {
+      materialName: 'Quiz: Advanced TS',
+      pages: [ { page_number: 1, title: 'Quiz', content: { type: 'quiz-intro', description: 'Pytania o zaawansowane cechy TypeScript.', sampleQuestion: { question: 'Co robi mapped type?', answers: ['Transformuje każdy klucz w inny typ','Tworzy nowy plik','Uruchamia kompilator'], correctIndex: 0 } } } ],
+    },
+
+    {
+      materialName: 'Repozytorium przykładów TS',
+      pages: [ { page_number: 1, title: 'Zawartość repo', content: { type: 'article', lead: 'Opis przykładów i jak uruchomić projekty demonstracyjne.', sections: [{ heading: 'Instrukcje', paragraphs: ['npm install, npm run build'] }] } } ],
     },
   ];
 
   const reactBasicsCourseId = coursesCreated[0];
 
   for (const materialSeed of reactBasicMaterialPages) {
-    const material = await prisma.coursematerials.findFirst({
-      where: {
-        courseid: reactBasicsCourseId,
-        name: materialSeed.materialName,
-      },
+    const matchedMaterials = await prisma.coursematerials.findMany({
+      where: { name: materialSeed.materialName },
     });
 
-    if (!material) {
-      continue;
-    }
+    if (!matchedMaterials || matchedMaterials.length === 0) continue;
 
-    for (const pageSeed of materialSeed.pages) {
-      const existingPage = await prisma.materialpages.findUnique({
-        where: {
-          materialid_page_number: {
+    for (const material of matchedMaterials) {
+      for (const pageSeed of materialSeed.pages) {
+        const existingPage = await prisma.materialpages.findUnique({
+          where: {
+            materialid_page_number: {
+              materialid: material.uniqueid,
+              page_number: pageSeed.page_number,
+            },
+          },
+        });
+
+        if (existingPage) {
+          await prisma.materialpages.update({
+            where: { uniqueid: existingPage.uniqueid },
+            data: {
+              title: pageSeed.title,
+              content: pageSeed.content,
+              pages_count: materialSeed.pages.length,
+            },
+          });
+          continue;
+        }
+
+        await prisma.materialpages.create({
+          data: {
             materialid: material.uniqueid,
             page_number: pageSeed.page_number,
-          },
-        },
-      });
-
-      if (existingPage) {
-        await prisma.materialpages.update({
-          where: { uniqueid: existingPage.uniqueid },
-          data: {
             title: pageSeed.title,
             content: pageSeed.content,
             pages_count: materialSeed.pages.length,
           },
         });
-        continue;
       }
 
-      await prisma.materialpages.create({
-        data: {
-          materialid: material.uniqueid,
-          page_number: pageSeed.page_number,
-          title: pageSeed.title,
-          content: pageSeed.content,
-          pages_count: materialSeed.pages.length,
-        },
+      await prisma.coursematerials.update({
+        where: { uniqueid: material.uniqueid },
+        data: { pages_count: materialSeed.pages.length },
       });
     }
-
-    await prisma.coursematerials.update({
-      where: { uniqueid: material.uniqueid },
-      data: { pages_count: materialSeed.pages.length },
-    });
   }
 
   
-  // Create invites
+  // Create invites (explicit list — no loops)
   const courses = await prisma.courses.findMany();
-
-  for(const course of courses){
-    await prisma.invites_hidden.createMany({
-      data: [
-        {
-          courseId: course.id,
-          code: `${course.name}-valid`,
-          friendlyName: `Ważny dla ${course.name}`,
-          createdAt: new Date(Date.now()).toISOString(),
-          validFrom: new Date(Date.now()).toISOString(),
-          validTo: new Date(Date.now() + 1000 * 60 * 60 * 24 * 7).toISOString(),
-          maxUses: 999,
-          createdById: course.author
-        },
-        {
-          courseId: course.id,
-          code: `${course.name}-expired`,
-          friendlyName: `Przeterminowany dla ${course.name}`,
-          createdAt: new Date(Date.now()).toISOString(),
-          validFrom: new Date(Date.now()).toISOString(),
-          validTo: new Date(Date.now()).toISOString(),
-          maxUses: 999,
-          createdById: course.author
-        },
-        {
-          courseId: course.id,
-          code: `${course.name}-used`,
-          friendlyName: `Wszystkie miejsca zajęte dla ${course.name}`,
-          createdAt: new Date(Date.now()).toISOString(),
-          validFrom: new Date(Date.now()).toISOString(),
-          validTo: new Date(Date.now() + 1000 * 60 * 60 * 24 * 7).toISOString(),
-          maxUses: 0,
-          createdById: course.author
-        }
-      ],
-      skipDuplicates: true
-    });
-    };
+  const invitesData: Array<any> = [
+    { courseId: courses[0].id, code: `${courses[0].name}-valid`, friendlyName: `Ważny dla ${courses[0].name}`, createdAt: new Date().toISOString(), validFrom: new Date().toISOString(), validTo: new Date(Date.now() + 1000 * 60 * 60 * 24 * 7).toISOString(), maxUses: 999, createdById: courses[0].author },
+    { courseId: courses[1].id, code: `${courses[1].name}-valid`, friendlyName: `Ważny dla ${courses[1].name}`, createdAt: new Date().toISOString(), validFrom: new Date().toISOString(), validTo: new Date(Date.now() + 1000 * 60 * 60 * 24 * 7).toISOString(), maxUses: 999, createdById: courses[1].author },
+    { courseId: courses[2].id, code: `${courses[2].name}-valid`, friendlyName: `Ważny dla ${courses[2].name}`, createdAt: new Date().toISOString(), validFrom: new Date().toISOString(), validTo: new Date(Date.now() + 1000 * 60 * 60 * 24 * 7).toISOString(), maxUses: 999, createdById: courses[2].author },
+    { courseId: courses[3].id, code: `${courses[3].name}-valid`, friendlyName: `Ważny dla ${courses[3].name}`, createdAt: new Date().toISOString(), validFrom: new Date().toISOString(), validTo: new Date(Date.now() + 1000 * 60 * 60 * 24 * 7).toISOString(), maxUses: 999, createdById: courses[3].author },
+    { courseId: courses[4].id, code: `${courses[4].name}-valid`, friendlyName: `Ważny dla ${courses[4].name}`, createdAt: new Date().toISOString(), validFrom: new Date().toISOString(), validTo: new Date(Date.now() + 1000 * 60 * 60 * 24 * 7).toISOString(), maxUses: 999, createdById: courses[4].author },
+    { courseId: courses[5].id, code: `${courses[5].name}-valid`, friendlyName: `Ważny dla ${courses[5].name}`, createdAt: new Date().toISOString(), validFrom: new Date().toISOString(), validTo: new Date(Date.now() + 1000 * 60 * 60 * 24 * 7).toISOString(), maxUses: 999, createdById: courses[5].author },
+    { courseId: courses[6].id, code: `${courses[6].name}-valid`, friendlyName: `Ważny dla ${courses[6].name}`, createdAt: new Date().toISOString(), validFrom: new Date().toISOString(), validTo: new Date(Date.now() + 1000 * 60 * 60 * 24 * 7).toISOString(), maxUses: 999, createdById: courses[6].author },
+    { courseId: courses[7].id, code: `${courses[7].name}-valid`, friendlyName: `Ważny dla ${courses[7].name}`, createdAt: new Date().toISOString(), validFrom: new Date().toISOString(), validTo: new Date(Date.now() + 1000 * 60 * 60 * 24 * 7).toISOString(), maxUses: 999, createdById: courses[7].author },
+    { courseId: courses[8].id, code: `${courses[8].name}-valid`, friendlyName: `Ważny dla ${courses[8].name}`, createdAt: new Date().toISOString(), validFrom: new Date().toISOString(), validTo: new Date(Date.now() + 1000 * 60 * 60 * 24 * 7).toISOString(), maxUses: 999, createdById: courses[8].author },
+    { courseId: courses[9].id, code: `${courses[9].name}-valid`, friendlyName: `Ważny dla ${courses[9].name}`, createdAt: new Date().toISOString(), validFrom: new Date().toISOString(), validTo: new Date(Date.now() + 1000 * 60 * 60 * 24 * 7).toISOString(), maxUses: 999, createdById: courses[9].author },
+    { courseId: courses[10].id, code: `${courses[10].name}-valid`, friendlyName: `Ważny dla ${courses[10].name}`, createdAt: new Date().toISOString(), validFrom: new Date().toISOString(), validTo: new Date(Date.now() + 1000 * 60 * 60 * 24 * 7).toISOString(), maxUses: 999, createdById: courses[10].author },
+    { courseId: courses[11].id, code: `${courses[11].name}-valid`, friendlyName: `Ważny dla ${courses[11].name}`, createdAt: new Date().toISOString(), validFrom: new Date().toISOString(), validTo: new Date(Date.now() + 1000 * 60 * 60 * 24 * 7).toISOString(), maxUses: 999, createdById: courses[11].author },
+    { courseId: courses[12].id, code: `${courses[12].name}-valid`, friendlyName: `Ważny dla ${courses[12].name}`, createdAt: new Date().toISOString(), validFrom: new Date().toISOString(), validTo: new Date(Date.now() + 1000 * 60 * 60 * 24 * 7).toISOString(), maxUses: 999, createdById: courses[12].author },
+    { courseId: courses[13].id, code: `${courses[13].name}-valid`, friendlyName: `Ważny dla ${courses[13].name}`, createdAt: new Date().toISOString(), validFrom: new Date().toISOString(), validTo: new Date(Date.now() + 1000 * 60 * 60 * 24 * 7).toISOString(), maxUses: 999, createdById: courses[13].author },
+    { courseId: courses[14].id, code: `${courses[14].name}-valid`, friendlyName: `Ważny dla ${courses[14].name}`, createdAt: new Date().toISOString(), validFrom: new Date().toISOString(), validTo: new Date(Date.now() + 1000 * 60 * 60 * 24 * 7).toISOString(), maxUses: 999, createdById: courses[14].author },
+    { courseId: courses[15].id, code: `${courses[15].name}-valid`, friendlyName: `Ważny dla ${courses[15].name}`, createdAt: new Date().toISOString(), validFrom: new Date().toISOString(), validTo: new Date(Date.now() + 1000 * 60 * 60 * 24 * 7).toISOString(), maxUses: 999, createdById: courses[15].author },
+    { courseId: courses[16].id, code: `${courses[16].name}-valid`, friendlyName: `Ważny dla ${courses[16].name}`, createdAt: new Date().toISOString(), validFrom: new Date().toISOString(), validTo: new Date(Date.now() + 1000 * 60 * 60 * 24 * 7).toISOString(), maxUses: 999, createdById: courses[16].author },
+    { courseId: courses[17].id, code: `${courses[17].name}-valid`, friendlyName: `Ważny dla ${courses[17].name}`, createdAt: new Date().toISOString(), validFrom: new Date().toISOString(), validTo: new Date(Date.now() + 1000 * 60 * 60 * 24 * 7).toISOString(), maxUses: 999, createdById: courses[17].author },
+    { courseId: courses[18].id, code: `${courses[18].name}-valid`, friendlyName: `Ważny dla ${courses[18].name}`, createdAt: new Date().toISOString(), validFrom: new Date().toISOString(), validTo: new Date(Date.now() + 1000 * 60 * 60 * 24 * 7).toISOString(), maxUses: 999, createdById: courses[18].author },
+    { courseId: courses[19].id, code: `${courses[19].name}-valid`, friendlyName: `Ważny dla ${courses[19].name}`, createdAt: new Date().toISOString(), validFrom: new Date().toISOString(), validTo: new Date(Date.now() + 1000 * 60 * 60 * 24 * 7).toISOString(), maxUses: 999, createdById: courses[19].author },
+    { courseId: courses[20].id, code: `${courses[20].name}-valid`, friendlyName: `Ważny dla ${courses[20].name}`, createdAt: new Date().toISOString(), validFrom: new Date().toISOString(), validTo: new Date(Date.now() + 1000 * 60 * 60 * 24 * 7).toISOString(), maxUses: 999, createdById: courses[20].author },
+    { courseId: courses[21].id, code: `${courses[21].name}-valid`, friendlyName: `Ważny dla ${courses[21].name}`, createdAt: new Date().toISOString(), validFrom: new Date().toISOString(), validTo: new Date(Date.now() + 1000 * 60 * 60 * 24 * 7).toISOString(), maxUses: 999, createdById: courses[21].author },
+    { courseId: courses[22].id, code: `${courses[22].name}-valid`, friendlyName: `Ważny dla ${courses[22].name}`, createdAt: new Date().toISOString(), validFrom: new Date().toISOString(), validTo: new Date(Date.now() + 1000 * 60 * 60 * 24 * 7).toISOString(), maxUses: 999, createdById: courses[22].author },
+    { courseId: courses[23].id, code: `${courses[23].name}-valid`, friendlyName: `Ważny dla ${courses[23].name}`, createdAt: new Date().toISOString(), validFrom: new Date().toISOString(), validTo: new Date(Date.now() + 1000 * 60 * 60 * 24 * 7).toISOString(), maxUses: 999, createdById: courses[23].author },
+    { courseId: courses[24].id, code: `${courses[24].name}-valid`, friendlyName: `Ważny dla ${courses[24].name}`, createdAt: new Date().toISOString(), validFrom: new Date().toISOString(), validTo: new Date(Date.now() + 1000 * 60 * 60 * 24 * 7).toISOString(), maxUses: 999, createdById: courses[24].author },
+    { courseId: courses[25].id, code: `${courses[25].name}-valid`, friendlyName: `Ważny dla ${courses[25].name}`, createdAt: new Date().toISOString(), validFrom: new Date().toISOString(), validTo: new Date(Date.now() + 1000 * 60 * 60 * 24 * 7).toISOString(), maxUses: 999, createdById: courses[25].author },
+    { courseId: courses[26].id, code: `${courses[26].name}-valid`, friendlyName: `Ważny dla ${courses[26].name}`, createdAt: new Date().toISOString(), validFrom: new Date().toISOString(), validTo: new Date(Date.now() + 1000 * 60 * 60 * 24 * 7).toISOString(), maxUses: 999, createdById: courses[26].author },
+    { courseId: courses[27].id, code: `${courses[27].name}-valid`, friendlyName: `Ważny dla ${courses[27].name}`, createdAt: new Date().toISOString(), validFrom: new Date().toISOString(), validTo: new Date(Date.now() + 1000 * 60 * 60 * 24 * 7).toISOString(), maxUses: 999, createdById: courses[27].author },
+    { courseId: courses[28].id, code: `${courses[28].name}-valid`, friendlyName: `Ważny dla ${courses[28].name}`, createdAt: new Date().toISOString(), validFrom: new Date().toISOString(), validTo: new Date(Date.now() + 1000 * 60 * 60 * 24 * 7).toISOString(), maxUses: 999, createdById: courses[28].author },
+    { courseId: courses[29].id, code: `${courses[29].name}-valid`, friendlyName: `Ważny dla ${courses[29].name}`, createdAt: new Date().toISOString(), validFrom: new Date().toISOString(), validTo: new Date(Date.now() + 1000 * 60 * 60 * 24 * 7).toISOString(), maxUses: 999, createdById: courses[29].author },
+  ];
+  if (invitesData.length > 0) {
+    try {
+      await prisma.invites_hidden.createMany({ data: invitesData, skipDuplicates: true });
+    } catch (e) {
+      // ignore
+    }
+  }
     console.log('Seedowanie zakończone pomyślnie.');
+
+
+
+
+
+
+
+
+  
+  const allUsersCourses = await prisma.userscourses.findMany({ select: { uniqueid: true } });
+  const allMaterials = await prisma.coursematerials.findMany({ select: { uniqueid: true } });
+  if (allUsersCourses.length > 0 && allMaterials.length > 0) {
+    const usersMaterialProgressData: Array<any> = [
+      { userscoursesid: allUsersCourses[0].uniqueid, materialid: allMaterials[0].uniqueid, last_page: 0, completed: false, completed_at: null },
+      { userscoursesid: allUsersCourses[1].uniqueid, materialid: allMaterials[5].uniqueid, last_page: 0, completed: false, completed_at: null },
+      { userscoursesid: allUsersCourses[2].uniqueid, materialid: allMaterials[10].uniqueid, last_page: 0, completed: false, completed_at: null },
+      { userscoursesid: allUsersCourses[3].uniqueid, materialid: allMaterials[15].uniqueid, last_page: 0, completed: false, completed_at: null },
+      { userscoursesid: allUsersCourses[4].uniqueid, materialid: allMaterials[20].uniqueid, last_page: 0, completed: false, completed_at: null },
+      { userscoursesid: allUsersCourses[5].uniqueid, materialid: allMaterials[25].uniqueid, last_page: 0, completed: false, completed_at: null },
+      { userscoursesid: allUsersCourses[6].uniqueid, materialid: allMaterials[0].uniqueid, last_page: 0, completed: false, completed_at: null },
+      { userscoursesid: allUsersCourses[7].uniqueid, materialid: allMaterials[5].uniqueid, last_page: 0, completed: false, completed_at: null },
+      { userscoursesid: allUsersCourses[8].uniqueid, materialid: allMaterials[10].uniqueid, last_page: 0, completed: false, completed_at: null },
+      { userscoursesid: allUsersCourses[9].uniqueid, materialid: allMaterials[15].uniqueid, last_page: 0, completed: false, completed_at: null },
+      { userscoursesid: allUsersCourses[10].uniqueid, materialid: allMaterials[20].uniqueid, last_page: 0, completed: false, completed_at: null },
+      { userscoursesid: allUsersCourses[11].uniqueid, materialid: allMaterials[25].uniqueid, last_page: 0, completed: false, completed_at: null },
+      { userscoursesid: allUsersCourses[12].uniqueid, materialid: allMaterials[0].uniqueid, last_page: 0, completed: false, completed_at: null },
+      { userscoursesid: allUsersCourses[13].uniqueid, materialid: allMaterials[5].uniqueid, last_page: 0, completed: false, completed_at: null },
+      { userscoursesid: allUsersCourses[14].uniqueid, materialid: allMaterials[10].uniqueid, last_page: 0, completed: false, completed_at: null },
+      { userscoursesid: allUsersCourses[15].uniqueid, materialid: allMaterials[15].uniqueid, last_page: 0, completed: false, completed_at: null },
+      { userscoursesid: allUsersCourses[16].uniqueid, materialid: allMaterials[20].uniqueid, last_page: 0, completed: false, completed_at: null },
+      { userscoursesid: allUsersCourses[17].uniqueid, materialid: allMaterials[25].uniqueid, last_page: 0, completed: false, completed_at: null },
+      { userscoursesid: allUsersCourses[18].uniqueid, materialid: allMaterials[0].uniqueid, last_page: 0, completed: false, completed_at: null },
+      { userscoursesid: allUsersCourses[19].uniqueid, materialid: allMaterials[5].uniqueid, last_page: 0, completed: false, completed_at: null },
+      { userscoursesid: allUsersCourses[20].uniqueid, materialid: allMaterials[10].uniqueid, last_page: 0, completed: false, completed_at: null },
+      { userscoursesid: allUsersCourses[21].uniqueid, materialid: allMaterials[15].uniqueid, last_page: 0, completed: false, completed_at: null },
+      { userscoursesid: allUsersCourses[22].uniqueid, materialid: allMaterials[20].uniqueid, last_page: 0, completed: false, completed_at: null },
+      { userscoursesid: allUsersCourses[23].uniqueid, materialid: allMaterials[25].uniqueid, last_page: 0, completed: false, completed_at: null },
+      { userscoursesid: allUsersCourses[24].uniqueid, materialid: allMaterials[0].uniqueid, last_page: 0, completed: false, completed_at: null },
+      { userscoursesid: allUsersCourses[25].uniqueid, materialid: allMaterials[5].uniqueid, last_page: 0, completed: false, completed_at: null },
+      { userscoursesid: allUsersCourses[26].uniqueid, materialid: allMaterials[10].uniqueid, last_page: 0, completed: false, completed_at: null },
+      { userscoursesid: allUsersCourses[27].uniqueid, materialid: allMaterials[15].uniqueid, last_page: 0, completed: false, completed_at: null },
+      { userscoursesid: allUsersCourses[28].uniqueid, materialid: allMaterials[20].uniqueid, last_page: 0, completed: false, completed_at: null },
+      { userscoursesid: allUsersCourses[29].uniqueid, materialid: allMaterials[25].uniqueid, last_page: 0, completed: false, completed_at: null },
+    ];
+    if (usersMaterialProgressData.length > 0) {
+      try {
+        await prisma.usersmaterialprogress.createMany({ data: usersMaterialProgressData, skipDuplicates: true });
+      } catch (e) {
+        // ignore
+      }
+    }
+  }
 }
 
 main()
