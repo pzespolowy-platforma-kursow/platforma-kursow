@@ -6,4 +6,8 @@ export class UpdateCourseDescriptionDto {
   @ApiProperty()
   @IsString()
   description: string;
+
+  @ApiProperty()
+  @IsString()
+  shortDescription?: string;
 }

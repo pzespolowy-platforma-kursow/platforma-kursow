@@ -21,6 +21,7 @@ export class CoursesService {
                 id: true,
                 name: true,
                 description: true,
+                shortDescription: true,
                 access: true,
                 created_at: true,
                 author: true,
@@ -147,6 +148,7 @@ export class CoursesService {
                 id: true,
                 name: true,
                 description: true,
+                shortDescription: true,
                 access: true,
                 created_at: true,
                 author: true,
@@ -221,6 +223,7 @@ export class CoursesService {
             data: {
                 name: data.name,
                 description: data.description ?? undefined,
+                shortDescription: data.shortDescription ?? undefined,
                 access: data.access,
                 users: {
                     connect: { id: authorId },
@@ -637,6 +640,7 @@ export class CoursesService {
                 id: true,
                 name: true,
                 description: true,
+                shortDescription: true,
                 access: true,
                 created_at: true,
                 author: true,
@@ -646,12 +650,15 @@ export class CoursesService {
     }
 
     // Update course description (only author)
-    async updateDescription(courseId: number, userId: number, description: string) {
+    async updateDescription(courseId: number, userId: number, description: string, shortDescription?: string) {
         const course = await this.prisma.courses.findUnique({ where: { id: courseId } });
         if (!course) throw new NotFoundException('Course not found');
         if (course.author !== userId) throw new ForbiddenException('Only author can update description');
 
-        return this.prisma.courses.update({ where: { id: courseId }, data: { description } });
+        const data: any = { description };
+        if (typeof shortDescription !== 'undefined') data.shortDescription = shortDescription;
+
+        return this.prisma.courses.update({ where: { id: courseId }, data });
     }
 
 

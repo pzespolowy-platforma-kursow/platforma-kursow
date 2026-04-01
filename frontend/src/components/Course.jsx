@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom"
-const Course = ({course}) => {
+const Course = ({course}) => { 
     if (course==null) return null
     return(<>
     {/* blue boxes variant
@@ -25,7 +25,7 @@ const Course = ({course}) => {
                         {course.name}
                     </Link>
                     </h3>
-                    <p className="mt-5 line-clamp-3 text-sm/6 text-black">{course.description ? course.description : null}</p>
+                    <p className="mt-5 line-clamp-3 text-sm/6 text-black">{course.shortDescription ? course.shortDescription : (course.description ? course.description : null)}</p>
                 </div>
                 <div className="relative mt-8 flex items-center gap-x-4 justify-self-end">
                     {
