@@ -1,6 +1,6 @@
 -- AlterTable
 ALTER TABLE "courses"
-ADD COLUMN "draft" BOOLEAN NOT NULL DEFAULT false;
+ADD COLUMN "draft" BOOLEAN NOT NULL DEFAULT true;
 
 -- CreateTable
 CREATE TABLE "Draft" (
