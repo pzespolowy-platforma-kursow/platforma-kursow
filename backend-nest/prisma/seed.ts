@@ -55,47 +55,56 @@ async function main() {
 
 
   // 2. Courses
-  const coursesData = [
-    { name: 'React Basics', author: 1, access: CourseAccess.public },
-    { name: 'Node.js API Development', author: 2, access: CourseAccess.public },
-    { name: 'PostgreSQL Fundamentals', author: 3, access: CourseAccess.partial },
-    { name: 'Fullstack Project Workshop', author: 1, access: CourseAccess.hidden },
+  type CourseSeed = {
+    name: string;
+    author: number;
+    access: CourseAccess;
+    description?: string;
+    shortDescription?: string;
+  };
+
+  const coursesData: CourseSeed[] = [
+    { name: 'React Basics', author: 1, access: CourseAccess.public, description: 'Kompletny przegląd podstaw React: JSX, komponenty, props i stan.', shortDescription: 'Podstawy React: komponenty i JSX' },
+    { name: 'Node.js API Development', author: 2, access: CourseAccess.public, description: 'Budowa i projektowanie RESTful API w Node.js z użyciem Express i middleware.', shortDescription: 'Tworzenie API w Node.js' },
+    { name: 'PostgreSQL Fundamentals', author: 3, access: CourseAccess.partial, description: 'Nauczysz się modelować dane, pisać zapytania i optymalizować bazy Postgres.', shortDescription: 'Podstawy PostgreSQL i zapytań' },
+    { name: 'Fullstack Project Workshop', author: 1, access: CourseAccess.hidden, description: 'Warsztat projektowy: od pomysłu do działającej aplikacji fullstack.', shortDescription: 'Buduj aplikacje fullstack krok po kroku' },
     {
       name: 'Advanced React Patterns',
       author: 1,
       access: CourseAccess.partial,
-      description: 'Kurs o wzorcach React dla osób, które znają już podstawy i chcą lepiej projektować komponenty, custom hooki oraz współdzielenie logiki.',
+      description: 'Wzorce projektowe w React: kompozycja, custom hooki, render props i optymalizacje.',
+      shortDescription: 'Wzorce i architektura komponentów React',
     },
-    { name: 'TypeScript for JS Developers', author: 2, access: CourseAccess.public },
-    { name: 'Docker & Containers', author: 4, access: CourseAccess.public },
-    { name: 'Data Modeling with SQL', author: 3, access: CourseAccess.partial },
-    { name: 'UI/UX Essentials', author: 7, access: CourseAccess.public },
-    { name: 'Web Security Basics', author: 5, access: CourseAccess.hidden },
-    { name: 'Frontend Performance Tuning', author: 6, access: CourseAccess.public },
-    { name: 'Testing with Jest', author: 7, access: CourseAccess.public },
-    { name: 'CI/CD with GitHub Actions', author: 8, access: CourseAccess.public },
-    { name: 'Kubernetes Basics', author: 9, access: CourseAccess.partial },
-    { name: 'GraphQL API Design', author: 10, access: CourseAccess.partial },
-    { name: 'Advanced TypeScript', author: 11, access: CourseAccess.public },
-    { name: 'Accessibility Fundamentals', author: 12, access: CourseAccess.public },
-    { name: 'Design Systems', author: 13, access: CourseAccess.public },
-    { name: 'Refactoring Legacy Code', author: 14, access: CourseAccess.public },
-    { name: 'Introduction to DevOps', author: 15, access: CourseAccess.partial },
-    { name: 'Data Structures in JS', author: 16, access: CourseAccess.public },
-    { name: 'Secure Authentication', author: 17, access: CourseAccess.hidden },
-    { name: 'Performance Monitoring', author: 18, access: CourseAccess.public },
-    { name: 'Serverless Patterns', author: 19, access: CourseAccess.public },
-    { name: 'Microservices with NestJS', author: 20, access: CourseAccess.partial },
-    { name: 'Postgres Advanced', author: 21, access: CourseAccess.partial },
-    { name: 'Redis for Caching', author: 22, access: CourseAccess.public },
-    { name: 'Docker Compose in Practice', author: 23, access: CourseAccess.public },
-    { name: 'UX Research Basics', author: 24, access: CourseAccess.public },
-    { name: 'Intro to Machine Learning', author: 25, access: CourseAccess.public },
-    { name: 'Web Accessibility Level AA', author: 26, access: CourseAccess.public },
-    { name: 'Project Management for Engineers', author: 27, access: CourseAccess.public },
-    { name: 'Effective Code Reviews', author: 28, access: CourseAccess.public },
-    { name: 'Database Migrations Best Practices', author: 29, access: CourseAccess.public },
-    { name: 'End-to-end Testing with Cypress', author: 30, access: CourseAccess.public },
+    { name: 'TypeScript for JS Developers', author: 2, access: CourseAccess.public, description: 'Wprowadzenie do TypeScript: typy, interfejsy, konfigurowanie projektu i migracja z JS.', shortDescription: 'TypeScript dla programistów JavaScript' },
+    { name: 'Docker & Containers', author: 4, access: CourseAccess.public, description: 'Praktyczne użycie Dockera: obrazy, Dockerfile, kontenery i najlepsze praktyki.', shortDescription: 'Podstawy Dockera i konteneryzacji' },
+    { name: 'Data Modeling with SQL', author: 3, access: CourseAccess.partial, description: 'Tworzenie ERD, normalizacja i projektowanie relacyjnych schematów danych.', shortDescription: 'Modelowanie danych i ERD' },
+    { name: 'UI/UX Essentials', author: 7, access: CourseAccess.public, description: 'Fundamenty projektowania interfejsów: hierarchia, typografia, użyteczność i prototypowanie.', shortDescription: 'Podstawy UI/UX i dobre praktyki' },
+    { name: 'Web Security Basics', author: 5, access: CourseAccess.hidden, description: 'Najważniejsze zagrożenia webowe i sposoby ich przeciwdziałania (XSS, CSRF, injection).', shortDescription: 'Podstawy bezpieczeństwa aplikacji webowych' },
+    { name: 'Frontend Performance Tuning', author: 6, access: CourseAccess.public, description: 'Optymalizacja ładowania i renderowania frontendu: lazy loading, code-splitting, caching.', shortDescription: 'Optymalizacja wydajności frontend' },
+    { name: 'Testing with Jest', author: 7, access: CourseAccess.public, description: 'Pisanie testów jednostkowych i integracyjnych przy użyciu Jest i mockowania.', shortDescription: 'Testowanie aplikacji z Jest' },
+    { name: 'CI/CD with GitHub Actions', author: 8, access: CourseAccess.public, description: 'Automatyzacja buildów, testów i deploymentu z GitHub Actions.', shortDescription: 'CI/CD z GitHub Actions' },
+    { name: 'Kubernetes Basics', author: 9, access: CourseAccess.partial, description: 'Wprowadzenie do Kubernetes: pod, service, deployment i skalowanie aplikacji.', shortDescription: 'Podstawy Kubernetes' },
+    { name: 'GraphQL API Design', author: 10, access: CourseAccess.partial, description: 'Projektowanie efektywnych API w GraphQL: schema design, resolvery i cache.', shortDescription: 'Projektowanie API w GraphQL' },
+    { name: 'Advanced TypeScript', author: 11, access: CourseAccess.public, description: 'Zaawansowane typy TypeScript: conditional, mapped i utility types.', shortDescription: 'Zaawansowane techniki w TypeScript' },
+    { name: 'Accessibility Fundamentals', author: 12, access: CourseAccess.public, description: 'Dostępność cyfrowa: ARIA, role, semantyczny HTML i testy A11Y.', shortDescription: 'Dostępność aplikacji webowych (A11Y)' },
+    { name: 'Design Systems', author: 13, access: CourseAccess.public, description: 'Tworzenie i utrzymanie design systemów: tokeny, komponenty i dokumentacja.', shortDescription: 'Budowanie i zarządzanie design systemem' },
+    { name: 'Refactoring Legacy Code', author: 14, access: CourseAccess.public, description: 'Strategie bezpiecznej refaktoryzacji kodu i zmniejszania długu technologicznego.', shortDescription: 'Refaktoryzacja i redukcja długu technologicznego' },
+    { name: 'Introduction to DevOps', author: 15, access: CourseAccess.partial, description: 'Kultura DevOps, narzędzia i praktyki integracji zespołów developerskich i operacyjnych.', shortDescription: 'Wprowadzenie do DevOps i praktyk' },
+    { name: 'Data Structures in JS', author: 16, access: CourseAccess.public, description: 'Przegląd struktur danych i algorytmów implementowanych w JavaScript.', shortDescription: 'Struktury danych i algorytmy w JS' },
+    { name: 'Secure Authentication', author: 17, access: CourseAccess.hidden, description: 'Bezpieczne schematy uwierzytelniania: JWT, OAuth2, sesje i przechowywanie haseł.', shortDescription: 'Bezpieczne uwierzytelnianie i sesje' },
+    { name: 'Performance Monitoring', author: 18, access: CourseAccess.public, description: 'Monitorowanie aplikacji: metryki, logi i tracing (Prometheus/Grafana).', shortDescription: 'Monitorowanie i metryki aplikacji' },
+    { name: 'Serverless Patterns', author: 19, access: CourseAccess.public, description: 'Wzorce dla architektur serverless: funkcje, eventy i projekt kosztów.', shortDescription: 'Wzorce architektury serverless' },
+    { name: 'Microservices with NestJS', author: 20, access: CourseAccess.partial, description: 'Budowa mikroserwisów z NestJS: moduły, komunikacja i deploy.', shortDescription: 'Mikroserwisy w NestJS' },
+    { name: 'Postgres Advanced', author: 21, access: CourseAccess.partial, description: 'Zaawansowane funkcje Postgres: indeksy, replikacja, JSONB i optymalizacje.', shortDescription: 'Zaawansowane techniki w Postgres' },
+    { name: 'Redis for Caching', author: 22, access: CourseAccess.public, description: 'Użycie Redis do cache, kolejek i prostych struktur danych.', shortDescription: 'Redis jako cache i broker' },
+    { name: 'Docker Compose in Practice', author: 23, access: CourseAccess.public, description: 'Praktyczne wzorce użycia docker-compose w lokalnym rozwoju i testach.', shortDescription: 'Docker Compose: praktyczne przykłady' },
+    { name: 'UX Research Basics', author: 24, access: CourseAccess.public, description: 'Metody badań UX: wywiady, testy użyteczności i analiza danych jakościowych.', shortDescription: 'Podstawy badań UX' },
+    { name: 'Intro to Machine Learning', author: 25, access: CourseAccess.public, description: 'Wprowadzenie do ML: modele, trening, ewaluacja i podstawowe algorytmy.', shortDescription: 'Wprowadzenie do uczenia maszynowego' },
+    { name: 'Web Accessibility Level AA', author: 26, access: CourseAccess.public, description: 'Praktyczne wymagania poziomu AA WCAG i ich wdrażanie w projektach.', shortDescription: 'Wdrożenie WCAG AA w projektach' },
+    { name: 'Project Management for Engineers', author: 27, access: CourseAccess.public, description: 'Zarządzanie projektami technicznymi: planowanie, estymacja i komunikacja.', shortDescription: 'Zarządzanie projektami technicznymi' },
+    { name: 'Effective Code Reviews', author: 28, access: CourseAccess.public, description: 'Jak przeprowadzać konstruktywne i skuteczne code review w zespole.', shortDescription: 'Praktyki skutecznych code reviews' },
+    { name: 'Database Migrations Best Practices', author: 29, access: CourseAccess.public, description: 'Strategie migracji bazy danych: tworzenie, testowanie i rollback.', shortDescription: 'Dobre praktyki migracji baz danych' },
+    { name: 'End-to-end Testing with Cypress', author: 30, access: CourseAccess.public, description: 'Testy end-to-end z Cypress: pisanie scenariuszy, izolacja i CI.', shortDescription: 'Testy E2E z Cypress' },
   ];
 
   const coursesCreated: number[] = [];
@@ -105,14 +114,16 @@ async function main() {
     // try to find by name+author to avoid duplicates
     let existing = await prisma.courses.findFirst({ where: { name: c.name, author: authorId } });
     if (!existing) {
+      const shortDesc = c.shortDescription ?? (c.description ? String(c.description).split('.')[0] : null);
       const created = await prisma.courses.create({
-        data: { name: c.name, access: c.access, author: authorId, description: c.description },
+        data: { name: c.name, access: c.access, author: authorId, description: c.description, shortDescription: shortDesc },
       });
       coursesCreated.push(created.id);
     } else {
+      const shortDescUpdate = c.shortDescription ?? (c.description ? String(c.description).split('.')[0] : existing.shortDescription);
       existing = await prisma.courses.update({
         where: { id: existing.id },
-        data: { access: c.access, description: c.description ?? existing.description },
+        data: { access: c.access, description: c.description ?? existing.description, shortDescription: shortDescUpdate },
       });
       coursesCreated.push(existing.id);
     }

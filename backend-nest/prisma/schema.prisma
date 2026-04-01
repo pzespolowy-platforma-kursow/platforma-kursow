@@ -62,6 +62,7 @@ model courses {
   id              Int               @id @default(autoincrement())
   name            String            @db.VarChar(255)
   description     String?           @db.Text
+  shortDescription String?          @db.Text @map("short_description")
   author          Int
   access          accesslevel
   draft           Boolean           @default(false)

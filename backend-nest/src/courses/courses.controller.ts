@@ -108,7 +108,7 @@ export class CoursesController {
         @Body() dto: UpdateCourseDescriptionDto,
         @Req() req,
     ) {
-        return this.coursesService.updateDescription(Number(id), req.user.userId, dto.description);
+        return this.coursesService.updateDescription(Number(id), req.user.userId, dto.description, dto.shortDescription);
     }
 
     @ApiBearerAuth()

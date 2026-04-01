@@ -23,7 +23,9 @@ const NewCoursePageForm =() =>{
         ]
         const createdCourse = await coursesService.createCourse({
             name : newCourse.title,
-            access : backendAccessLabels[newCourse.access-1] //minus 1, bo różnica indeksowań
+            access : backendAccessLabels[newCourse.access-1], //minus 1, bo różnica indeksowań
+            description: newCourse.description,
+            shortDescription: newCourse.shortDescription,
         })
         const createdContent = await coursesService.createCourseContent({
             name : newCourse.title,
@@ -145,6 +147,8 @@ const NewCourseForm = () =>{
     ]
     const [selectedAccessLevel,setSelectedAccessLevel] = useState(accessLevels[0])
     const [title,setTitle]=useState('')
+    const [descriptionText,setDescriptionText] = useState('')
+    const [shortDescriptionText,setShortDescriptionText] = useState('')
     const [tags,setTags] = useState('')
     const [pageNumber,setPageNumber] =useState(1)
     const [points,setPoints] = useState(0)
@@ -156,6 +160,8 @@ const NewCourseForm = () =>{
         const newCourse= {
             title,
             access:selectedAccessLevel.id,
+            description: descriptionText,
+            shortDescription: shortDescriptionText,
             tags,
             difficulty:selectedDifficultyLevel,
             points,
@@ -193,6 +199,24 @@ const NewCourseForm = () =>{
                     required
                     value={title}
                     onChange={(e)=>setTitle(e.target.value)}
+                />
+            </div>
+            <div className="text-medium">Krótki opis kursu</div>
+            <div>
+                <input
+                    className="block w-full rounded-md px-3 py-1.5 text-base text-black outline-2 outline-open-know-tertiary -outline-offset-1 placeholder:text-gray-500 focus:outline-2 focus:-outline-offset-2 focus:outline-open-know-secondary sm:text-sm/6"
+                    value={shortDescriptionText}
+                    onChange={(e)=>setShortDescriptionText(e.target.value)}
+                    placeholder="Krótki podsumowujący opis (do 150 znaków)"
+                />
+            </div>
+            <div className="text-medium">Pełny opis kursu</div>
+            <div>
+                <textarea
+                    className="block w-full rounded-md px-3 py-1.5 text-base text-black outline-2 outline-open-know-tertiary -outline-offset-1 placeholder:text-gray-500 focus:outline-2 focus:-outline-offset-2 focus:outline-open-know-secondary sm:text-sm/6 resize-none"
+                    value={descriptionText}
+                    onChange={(e)=>setDescriptionText(e.target.value)}
+                    placeholder="Pełny, szczegółowy opis kursu"
                 />
             </div>
             <div>Rodzaj dostępu</div>

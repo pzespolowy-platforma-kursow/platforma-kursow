@@ -19,4 +19,9 @@ export class CreateCourseDto {
   @IsOptional()
   @IsString()
   description?: string;
+
+  @ApiProperty()
+  @IsOptional()
+  @IsString()
+  shortDescription?: string;
 }
