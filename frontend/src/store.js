@@ -5,6 +5,7 @@ import coursesReducer from './reducers/coursesReducer'
 import userReducer from './reducers/userReducer'
 import draftCourseReducer from './reducers/draftCourseReducer'
 import draftMaterialReducer from './reducers/draftMaterial'
+import draftPage from './reducers/draftPage'
 const store = configureStore({
     reducer: {
         notification: notificationReducer,
@@ -12,7 +13,8 @@ const store = configureStore({
         user: userReducer,
         courses: coursesReducer,
         draftCourse:draftCourseReducer,
-        draftMaterial:draftMaterialReducer
+        draftMaterial:draftMaterialReducer,
+        draftPage:draftPage
     },
 })
 
