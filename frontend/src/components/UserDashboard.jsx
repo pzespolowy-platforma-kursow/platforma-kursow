@@ -4,7 +4,7 @@ import { useSelector } from "react-redux";
 import  PrimaryButton from "./PrimaryButton";
 import { Route,Navigate,Routes,Link} from "react-router-dom";
 import { NewCourseDescriptionForm, NewCourseForm, NewMaterial } from "./NewCourseForm";
-import { CourseEditForm, EditDescription, EditGeneral, EditMaterial,NewMaterialForm} from "./CourseEditForm";
+import { CourseEditForm, EditDescription, EditGeneral, EditMaterial,NewMaterialChapterForm,NewMaterialForm} from "./CourseEditForm";
 import coursesService from '../service/courses'
 import { useDispatch } from "react-redux";
 import { setUserAuthoredCourses, setUserCourses } from "../reducers/userReducer";
@@ -327,9 +327,11 @@ const UserDashboard = () =>{
                             <Route path="general" element={<EditGeneral/>}/>
                             <Route path="description" element={<EditDescription/>}/>
                             <Route path="materials" >
-                                <Route path=":materialId/:pageId" element={<EditMaterial/>}/>
+                                <Route path=":materialId" >
+                                    <Route path=":pageId" element={<EditMaterial/> } />
+                                    <Route path="new/:pageId" element={<NewMaterial/>} />
+                                </Route>
                                 <Route path="new" >
-                                    <Route path=":pageId" element={<NewMaterial/>}/>
                                     <Route path="" element={<NewMaterialForm/>}/>
                                 </Route>
                                 <Route path="" element={<Navigate to="../" />} />
