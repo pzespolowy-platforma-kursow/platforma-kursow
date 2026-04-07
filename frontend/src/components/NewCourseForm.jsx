@@ -7,6 +7,8 @@ import { CourseForm } from "./CourseForm";
 import { DescriptionForm } from "./DescriptionForm";
 import { addUserAuthoredCourse } from "../reducers/userReducer";
 import { NewMaterialChapterForm } from "./CourseEditForm";
+import { ChapterForm } from "./ChapterForm";
+import { initPage } from "../reducers/draftPage";
 
 const NewCourseDescriptionForm = () => {
     const dispatch = useDispatch()
@@ -54,36 +56,29 @@ const NewCourseForm = () => {
         )
 }
 export const NewMaterial = () =>{
-    const {courseId} = useParams();
-    const draftMaterial = useSelector(state=>state.draftMaterial)
-    if(!draftMaterial)
+    const {courseId,materialId} = useParams();
+    const draftPage = useSelector(state=>state.draftPage)
+    const dispatch = useDispatch()
+    if(!draftPage)
         return <Navigate to="../" />
     const handleSave = async () => {
-        const createdContent = await coursesService.createCourseContent({
-            name : draftMaterial.name,
-            type: draftMaterial.type,
-            content:{
-               points:draftMaterial.points,
-               difficulty:draftMaterial.difficulty,
-               elements:draftMaterial.elements
-                //UWAGA POWYŻSZY SCHEMAT JEST NA RAZIE WIĄŻĄCY
-                // WSZYSTKICH.
-                //Json opisujący materiały/content danego kursu,
-                //  który przechowujemy w bazie  jest zdefinowany
-                // przez użytkownika, tzn jeśli
-                // zapomnimy o tych polach to serwer i tak odpowie poprawnie,
-            }
-            
-        },courseId)
+        try{
+            const createdPage = await coursesService.createMaterialPage(draftPage.content,courseId,materialId);
+            dispatch(initPage())
+        }
+        catch(error) {
+            alert("Nie można zapisać strony")
+        }
+
     }
-    return draftMaterial && draftMaterial.type =='text' ?
-        (
-            <NewMaterialChapterForm handleSave={()=>handleSave()}/>
+    return (
+           // <NewMaterialChapterForm handleSave={()=>handleSave()}/>
+           <ChapterForm handleSave={handleSave}/>
         )
-        :
+        /*:
         (
             //NewQuiz
             <div>ToDo</div>
-        )
+        )*/
 }
 export {NewCourseForm,NewCourseDescriptionForm}

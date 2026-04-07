@@ -24,7 +24,7 @@ function renderQuestionBlock(question) {
   );
 }
 
-function renderMaterialContent(content) {
+export function MaterialContent({content}) {
   if (!content || typeof content !== "object") {
     return <p className="text-gray-700">Brak treści materiału.</p>;
   }
@@ -218,7 +218,7 @@ function CourseMaterialPage() {
       ) : null}
 
       <div className="rounded-2xl bg-white px-6 py-6 shadow-sm ring-1 ring-gray-200">
-        {renderMaterialContent(pageData?.content)}
+        {<MaterialContent content={pageData?.content} />}
       </div>
 
       {error ? (
