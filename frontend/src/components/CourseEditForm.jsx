@@ -11,6 +11,8 @@ import { CourseForm } from "./CourseForm"
 import { DescriptionForm } from "./DescriptionForm"
 import { updateAuthoredCourse } from "../reducers/userReducer"
 import { validate } from "../service/schemaValidator"
+import { InputField } from "./atoms/InputField"
+import { TextArea } from "./atoms/TextArea"
 export const NewMaterialChapterForm =({handleSave}) =>{
     const draftMaterial = useSelector(state =>state.draftMaterial)
     console.log(draftMaterial)
@@ -21,24 +23,7 @@ export const NewMaterialChapterForm =({handleSave}) =>{
     
     const dispatch = useDispatch()
     
-    // const handleSave = async () => {
-    //     const createdContent = await coursesService.createCourseContent({
-    //         name : draftMaterial.name,
-    //         type: draftMaterial.type,
-    //         content:{
-    //            points:draftMaterial.points,
-    //            difficulty:draftMaterial.difficulty,
-    //            elements:pages
-    //             //UWAGA POWYŻSZY SCHEMAT JEST NA RAZIE WIĄŻĄCY
-    //             // WSZYSTKICH.
-    //             //Json opisujący materiały/content danego kursu,
-    //             //  który przechowujemy w bazie  jest zdefinowany
-    //             // przez użytkownika, tzn jeśli
-    //             // zapomnimy o tych polach to serwer i tak odpowie poprawnie,
-    //         }
-            
-    //     },courseId)
-    // }
+   
     if(!draftMaterial)
         return <Navigate to="../" />
 
@@ -71,9 +56,9 @@ export const NewMaterialChapterForm =({handleSave}) =>{
                         :
                          `../${(parseInt(pageId)+1).toString()}`
                         }
-                        //clickHandler={handlePageChange}
-                        >
-                        Następna
+                        clickHandler={handleSave}
+                    >
+                        Następ  na
                     </SecondaryButton>
                     : null }
                     {
@@ -81,7 +66,7 @@ export const NewMaterialChapterForm =({handleSave}) =>{
                         <PrimaryButton clickHandler={handleSave}
                             href="../../"
                         >
-                            Zapisz
+                            Zakończ
                         </PrimaryButton>
 
                         : null
@@ -90,48 +75,17 @@ export const NewMaterialChapterForm =({handleSave}) =>{
             </div>
             <div>Tytuł</div>
             <div>
-                <input className="
-                    block 
-                    w-full
-                    rounded-md 
-                    px-3 py-1.5 
-                    text-base 
-                    text-black 
-                    outline-2
-                    outline-open-know-tertiary 
-                    -outline-offset-1 
-                    placeholder:text-gray-500 
-                    focus:outline-2 
-                    focus:-outline-offset-2 
-                    focus:outline-open-know-secondary
-                    sm:text-sm/6" 
-                    required
+                <InputField
                     value={page.title}
                     onChange={(e)=>dispatch(setMaterialElement({...page,title:e.target.value}))}
                 />
             </div>
             <div className="h-6/10">
-                <textarea
-                    className="block 
-                    w-full
-                    h-full
-                    rounded-md 
-                    px-3 py-1.5 
-                    text-base 
-                    text-black 
-                    outline-2
-                    outline-open-know-tertiary 
-                    -outline-offset-1 
-                    placeholder:text-gray-500 
-                    focus:outline-2 
-                    focus:-outline-offset-2 
-                    focus:outline-open-know-secondary
-                    sm:text-sm/6
-                    resize-none"
-                    spellCheck="true"
-                    value={page.content}
-                    onChange={(e)=>dispatch(setMaterialElement({...page,content:e.target.value}))}
-                ></textarea>
+                <TextArea
+                    value={page.content && page.content.paragraphs.join("\n")}
+                    onChange={(e)=>dispatch(setMaterialElement({...page,
+                        content:{paragraphs:[...e.target.value.split("\n")]}}))}
+                />
             </div>
             </div>
         </div>
@@ -230,7 +184,8 @@ export const NewMaterialForm = () => {
     const [materialType,setMaterialType] = useState(materialTypes[0].name)
     const dispatch = useDispatch()
     const navigate = useNavigate()
-    const handleSubmit = (e) => {
+    const {courseId} = useParams()
+    const handleSubmit = async (e) => {
         e.preventDefault()
         dispatch(setDraftMaterial({
             name,
@@ -241,10 +196,19 @@ export const NewMaterialForm = () => {
             elements:[...Array(parseInt(pageNumber)).keys()].map(k=>k+1).map(i=>Object({
                 id:i,
                 title:'',
-                content:''
+                lead:'',
+                content:{
+                    paragraphs:[]
+                }
             }))
         }))
-        navigate('1')
+        const createdMaterial = await coursesService.createCourseContent({
+            name : name,
+            type: materialType,
+            content:{}
+            
+        },courseId)
+        navigate(`../${createdMaterial.uniqueid}/new/1`)
     }
     return(
     <div className="flex min-h-full justify-center">
@@ -458,7 +422,7 @@ export const EditMaterial = () =>{
     const {courseId} = useParams();
     const draftMaterial = useSelector(state=>state.draftMaterial)
     const handleSave = async () => {
-      
+       
     }
     return draftMaterial.type =='text' ?
         (
