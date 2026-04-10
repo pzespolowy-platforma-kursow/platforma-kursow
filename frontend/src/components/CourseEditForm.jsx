@@ -5,7 +5,7 @@ import coursesService from "../service/courses"
 import { setMaterialElement,setDraftMaterial } from "../reducers/draftMaterial"
 import PrimaryButton from "./PrimaryButton"
 import { PrimaryButtonSubmit } from "./PrimaryButton"
-import SecondaryButton from './SecondaryButton'
+import SecondaryButton, { SecondaryButtonSubmit } from './SecondaryButton'
 import { setDraftCourse } from "../reducers/draftCourseReducer"
 import { CourseForm } from "./CourseForm"
 import { DescriptionForm } from "./DescriptionForm"
@@ -13,6 +13,8 @@ import { updateAuthoredCourse } from "../reducers/userReducer"
 import { validate } from "../service/schemaValidator"
 import { InputField } from "./atoms/InputField"
 import { TextArea } from "./atoms/TextArea"
+import { ChapterEditForm, ChapterForm } from "./ChapterForm"
+import { setDraftPage, setEditedSectionId } from "../reducers/draftPage"
 export const NewMaterialChapterForm =({handleSave}) =>{
     const draftMaterial = useSelector(state =>state.draftMaterial)
     console.log(draftMaterial)
@@ -125,13 +127,7 @@ export const CourseEditForm = () => {
         dispatch(setDraftMaterial(null))
     },[])
     const handleEdit = (material) => {
-        dispatch(setDraftMaterial(material.content.elements && {
-            ...material,
-            elements:material.content.elements,
-            points:material.content.points,
-            difficulty:material.content.difficulty,
-            elementsNumber:material.content.elements.length
-        }))
+        dispatch(setDraftMaterial(material))
         //navigate()
     }
     const handleEditGeneral = () => {
@@ -151,9 +147,9 @@ export const CourseEditForm = () => {
                 <MaterialEditElem href='description' clickHandler={() =>handleEditGeneral()}>Opis kursu</MaterialEditElem>
                 <div className="text-xl">Materiały:</div>
                 <NewMaterialElem >Dodaj materiał</NewMaterialElem>
-                <div className="flex flex-col overflow-y-auto max-h-[200px] gap-y-2">
+                <div className="flex flex-col overflow-auto max-h-[200px] gap-y-2">
                 {materials && materials.map(
-                    material => validate(material.content) && (
+                    material =>(
                     <MaterialEditElem key={material.uniqueid} clickHandler={() => handleEdit(material)} href={`materials/${material.uniqueid}/1`}>
                         {material.name}
                     </MaterialEditElem>
@@ -220,22 +216,7 @@ export const NewMaterialForm = () => {
                 <div>
                     <div className="text-medium" >Nazwa materiału</div>
                     <div >
-                        <input className="
-                            block 
-                            w-full
-                            rounded-md 
-                            px-3 py-1.5 
-                            text-base 
-                            text-black 
-                            outline-2
-                            outline-open-know-tertiary 
-                            -outline-offset-1 
-                            placeholder:text-gray-500 
-                            focus:outline-2 
-                            focus:-outline-offset-2 
-                            focus:outline-open-know-secondary
-                            sm:text-sm/6" 
-                            required
+                        <InputField
                             value={name}
                             onChange={(e)=>setName(e.target.value)}
                         />
@@ -286,49 +267,13 @@ export const NewMaterialForm = () => {
                 </div>
                 <div className="grid grid-cols-3 gap-x-2">
                 <div>
-                    <input 
-                        className="
-                        block 
-                        w-full
-                        rounded-md 
-                        px-3 py-1.5 
-                        text-base 
-                        text-black 
-                        outline-2
-                        outline-open-know-tertiary 
-                        -outline-offset-1 
-                        placeholder:text-gray-500 
-                        focus:outline-2 
-                        focus:-outline-offset-2 
-                        focus:outline-open-know-secondary
-                        sm:text-sm/6"
-                        type="number"
-                        min="1"
-                        required
+                    <InputField
                         value={pageNumber}
                         onChange={(e)=>setPageNumber(e.target.value)}
                     />
                 </div> 
                 <div>
-                    <input 
-                        className="
-                        block 
-                        w-full
-                        rounded-md 
-                        px-3 py-1.5 
-                        text-base 
-                        text-black 
-                        outline-2
-                        outline-open-know-tertiary 
-                        -outline-offset-1 
-                        placeholder:text-gray-500 
-                        focus:outline-2 
-                        focus:-outline-offset-2 
-                        focus:outline-open-know-secondary
-                        sm:text-sm/6"
-                        type="number"
-                        min="1"
-                        required
+                    <InputField
                         value={points}
                         onChange={(e)=>setPoints(e.target.value)}
                     />
@@ -419,18 +364,45 @@ export const EditDescription = () => {
 }
 
 export const EditMaterial = () =>{
-    const {courseId} = useParams();
+    const {courseId,materialId,pageId} = useParams();
     const draftMaterial = useSelector(state=>state.draftMaterial)
+    const pageNumber = parseInt(pageId)
+    const dispatch = useDispatch()
     const handleSave = async () => {
        
     }
-    return draftMaterial.type =='text' ?
-        (
-            <NewMaterialChapterForm handleSave={()=>handleSave()}/>
+    useEffect(()  => {
+        const getCurrentPage = async () => {
+            dispatch(setDraftPage( (await coursesService.getMaterialPage(courseId,materialId,pageId))))
+            dispatch(setEditedSectionId(0))
+        }
+        getCurrentPage()
+    },[pageId])
+    return /*draftMaterial.type =='text' ? */(
+
+            <div className="flex h-full w-full flex-col">
+                <div className="flex w-full rounded-md p-2.5 outline-bg-tertiary justify-between">
+                    <div>
+                        {
+                            pageNumber > 1 && <SecondaryButton href={`../${pageId-1}`}>Poprzedni</SecondaryButton>
+                        }
+                        
+                    </div>
+                    <div>Edytujesz rozdział {pageNumber}/{draftMaterial.pages_count}</div>
+                    <div>
+                        {
+                           pageNumber < draftMaterial.pages_count
+                           && 
+                           <SecondaryButton href={`../${pageNumber+1}`}>Następny</SecondaryButton>
+                        }
+                    </div>
+                </div>
+                <ChapterEditForm handleSave={() => null}/>
+            </div>
         )
-        :
+        /*:
         (
             //EditQuiz
             <div>ToDo</div>
-        )
+        )*/
 }
