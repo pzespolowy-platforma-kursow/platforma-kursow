@@ -1,23 +1,54 @@
 import { createSlice } from '@reduxjs/toolkit'
-
+const initialErrorState = {
+    loginError:null,
+    generalError:null
+}
 const errorMessageSlice = createSlice({
     name: 'errorMessage',
-    initialState: '',
+    initialState: initialErrorState,
     reducers: {
-        setErrorMessage(state, action) {
-            return action.payload
+        setLoginError(state, action) {
+            return {
+                ...state,
+                loginError:action.payload
+            }
         },
-        removeErrorMessage() {
-            return ''
+        removeLoginError(state,action) {
+            return {
+                ...state,
+                loginError:null
+            }
         },
+        setGeneralError(state,action){
+            return {
+                ...state,
+                generalError:action.payload
+            }
+        },
+        removeGeneralError(state,action){
+            return {
+                ...state,
+                generalError:null
+            }
+        }
     },
 })
 
-export const { setErrorMessage, removeErrorMessage } = errorMessageSlice.actions
-export const displayErrorMessage = (content, seconds) => {
+export const actions = errorMessageSlice.actions
+export const displayLoginError = (content, seconds) => {
     return (dispatch) => {
-        dispatch(setErrorMessage(content))
-        setTimeout(() => dispatch(removeErrorMessage()), seconds * 1000)
+        dispatch(actions.setLoginError(content))
+        setTimeout(() => dispatch(actions.removeLoginError()), seconds * 1000)
+    }
+}
+export const displayGeneralError = (content) => {
+    return dispatch => {
+        dispatch(actions.setGeneralError(content))
+    }
+}
+export const clearGeneralError = () => {
+    return dispatch => {
+        dispatch(actions.removeGeneralError())
     }
 }
 export default errorMessageSlice.reducer
