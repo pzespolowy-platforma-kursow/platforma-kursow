@@ -4,6 +4,7 @@ import { PrimaryButtonSubmit } from "./PrimaryButton"
 import SecondaryButton from "./SecondaryButton"
 import { Navigate } from "react-router-dom"
 import { useEffect } from "react"
+import { InputField } from "./atoms/InputField"
 export const CourseForm = ({handleSubmit,primaryLabel}) => {
     const draftCourse = useSelector(state=>state.draftCourse)
     const dispatch = useDispatch()
@@ -25,22 +26,7 @@ export const CourseForm = ({handleSubmit,primaryLabel}) => {
     <form className="w-7/10 flex flex-col gap-y-4" onSubmit={handleSubmit} method="POST">
             <div className="text-medium" >Nazwa kursu</div>
             <div >
-                <input className="
-                    block 
-                    w-full
-                    rounded-md 
-                    px-3 py-1.5 
-                    text-base 
-                    text-black 
-                    outline-2
-                    outline-open-know-tertiary 
-                    -outline-offset-1 
-                    placeholder:text-gray-500 
-                    focus:outline-2 
-                    focus:-outline-offset-2 
-                    focus:outline-open-know-secondary
-                    sm:text-sm/6" 
-                    required
+                <InputField
                     value={draftCourse ? draftCourse.name : accessLevels[0].name}
                     onChange={(e)=>dispatch(setDraftCourseName(e.target.value))}
                     name='name'
@@ -83,21 +69,7 @@ export const CourseForm = ({handleSubmit,primaryLabel}) => {
             </div>
             <div>Tagi</div>
             <div>
-                 <input className="
-                    block 
-                    w-full
-                    rounded-md 
-                    px-3 py-1.5 
-                    text-base 
-                    text-black 
-                    outline-2
-                    outline-open-know-tertiary 
-                    -outline-offset-1 
-                    placeholder:text-gray-500 
-                    focus:outline-2 
-                    focus:-outline-offset-2 
-                    focus:outline-open-know-secondary
-                    sm:text-sm/6"  
+                 <InputField 
                     placeholder="#openknow #docker #projekt-zespołowy"
                     value={draftCourse && draftCourse.tags}
                     onChange={(e)=>dispatch(setDraftCourseTags(e.target.value.split(' ')))}
