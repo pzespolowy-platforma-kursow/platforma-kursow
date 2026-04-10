@@ -15,6 +15,8 @@ import { InputField } from "./atoms/InputField"
 import { TextArea } from "./atoms/TextArea"
 import { ChapterEditForm, ChapterForm } from "./ChapterForm"
 import { setDraftPage, setEditedSectionId } from "../reducers/draftPage"
+import { displayGeneralError } from "../reducers/errorMessageReducer"
+import { materialsMessageProvider } from "../service/errorMessageProvider"
 export const NewMaterialChapterForm =({handleSave}) =>{
     const draftMaterial = useSelector(state =>state.draftMaterial)
     console.log(draftMaterial)
@@ -119,9 +121,15 @@ export const CourseEditForm = () => {
     const [materials,setMaterials] = useState(null)
     useEffect(() => {
         async function getMaterials(){
-            const courseMaterials = await coursesService.getMaterials(courseId)
-            setMaterials(courseMaterials)
-            console.log(courseMaterials)
+            try{
+                const courseMaterials = await coursesService.getMaterials(courseId)
+                setMaterials(courseMaterials)
+                console.log(courseMaterials)
+            }
+            catch(error) {
+                console.log(error)
+                dispatch(displayGeneralError(materialsMessageProvider(error)))
+            }
         }
         getMaterials()
         dispatch(setDraftMaterial(null))

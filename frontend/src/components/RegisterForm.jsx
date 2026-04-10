@@ -2,7 +2,7 @@ import { useState } from "react"
 import LoginError from "./LoginError"
 import { Link, useNavigate } from "react-router-dom"
 import { useDispatch } from "react-redux"
-import { displayErrorMessage } from "../reducers/errorMessageReducer"
+import { displayLoginError } from "../reducers/errorMessageReducer"
 import  loginService from "../service/login"
 const RegisterForm = (props) => {
     const [username,setUsername] = useState('')
@@ -14,7 +14,7 @@ const RegisterForm = (props) => {
     const handleSubmit = async (e) => {
         e.preventDefault()
         if (password!==passwordRetyped){
-            dispatch(displayErrorMessage('Hasła są niezgodne',3))
+            dispatch(displayLoginError('Hasła są niezgodne',3))
             return
         }
         try{
@@ -26,7 +26,7 @@ const RegisterForm = (props) => {
             navigate('/login')
         }
         catch(error){
-            dispatch(displayErrorMessage(error.message,5))
+            dispatch(displayLoginError(error.message,5))
         } 
 
     }
