@@ -5,6 +5,7 @@ import SecondaryButton from "./SecondaryButton"
 import { Navigate } from "react-router-dom"
 import { useEffect } from "react"
 import { InputField } from "./atoms/InputField"
+import { SelectField } from "./atoms/SelectField"
 export const CourseForm = ({handleSubmit,primaryLabel}) => {
     const draftCourse = useSelector(state=>state.draftCourse)
     const dispatch = useDispatch()
@@ -34,37 +35,7 @@ export const CourseForm = ({handleSubmit,primaryLabel}) => {
             </div>
             <div>Rodzaj dostępu</div>
             <div>
-                <select name="accessLevel" 
-                className="
-                block 
-                w-full
-                rounded-md 
-                px-3 py-2.5 
-                text-base 
-                text-black 
-                outline-2
-                outline-open-know-tertiary 
-                -outline-offset-1 
-                placeholder:text-gray-500 
-                focus:outline-2 
-                focus:-outline-offset-2 
-                focus:outline-open-know-secondary
-                sm:text-sm/6"
-                 value={draftCourse && draftCourse.access.name}
-                 onChange={(e)=>dispatch(setDraftCourseAccess(accessLevels.find(l=>l.name==e.target.value)))}
-                 >
-                    
-                    {
-                        accessLevels.map(_level=>
-                            <option
-                            value={_level.name} 
-                            key={_level.id}
-                            >
-                                {_level.name}
-                            </option>
-                        )
-                    }
-                </select>
+                <SelectField options={accessLevels} selectedId={draftCourse.access.id} onSelect={(id) =>dispatch(setDraftCourseAccess(accessLevels.find(l=>l.id==id)))} />
                 
             </div>
             <div>Tagi</div>
@@ -74,6 +45,7 @@ export const CourseForm = ({handleSubmit,primaryLabel}) => {
                     value={draftCourse && draftCourse.tags}
                     onChange={(e)=>dispatch(setDraftCourseTags(e.target.value.split(' ')))}
                     name='tags'
+                    required={false}
                 />
             </div>
             <div className="flex justify-end gap-x-2">

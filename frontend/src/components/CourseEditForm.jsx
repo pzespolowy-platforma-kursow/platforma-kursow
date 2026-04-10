@@ -17,6 +17,7 @@ import { ChapterEditForm, ChapterForm } from "./ChapterForm"
 import { setDraftPage, setEditedSectionId } from "../reducers/draftPage"
 import { displayGeneralError } from "../reducers/errorMessageReducer"
 import { materialsMessageProvider } from "../service/errorMessageProvider"
+import { SelectField } from "./atoms/SelectField"
 export const NewMaterialChapterForm =({handleSave}) =>{
     const draftMaterial = useSelector(state =>state.draftMaterial)
     console.log(draftMaterial)
@@ -184,8 +185,8 @@ export const NewMaterialForm = () => {
     const [name,setName] = useState('')
     const [pageNumber,setPageNumber] = useState(0)
     const [points,setPoints] = useState(0)
-    const [selectedDifficultyLevel,setSelectedDifficultyLevel] = useState(difficultyLevels[0])
-    const [materialType,setMaterialType] = useState(materialTypes[0].name)
+    const [selectedDifficultyLevel,setSelectedDifficultyLevel] = useState(difficultyLevels[0].id)
+    const [materialType,setMaterialType] = useState(materialTypes[0].id)
     const dispatch = useDispatch()
     const navigate = useNavigate()
     const {courseId} = useParams()
@@ -195,8 +196,8 @@ export const NewMaterialForm = () => {
             name,
             elementsNumber:parseInt(pageNumber),
             points:parseInt(points),
-            difficulty:selectedDifficultyLevel,
-            type:materialType,
+            difficulty:difficultyLevels.find(d => d.id==selectedDifficultyLevel).name,
+            type:(materialTypes.find(m => m.id==materialType)).name,
             elements:[...Array(parseInt(pageNumber)).keys()].map(k=>k+1).map(i=>Object({
                 id:i,
                 title:'',
@@ -208,7 +209,7 @@ export const NewMaterialForm = () => {
         }))
         const createdMaterial = await coursesService.createCourseContent({
             name : name,
-            type: materialType,
+            type: (materialTypes.find(m => m.id==materialType)).name,
             content:{}
             
         },courseId)
@@ -233,39 +234,9 @@ export const NewMaterialForm = () => {
                 <div>
                     <div>Rodzaj materiału</div>
                     <div>
-                        <select name="access-levels" 
-                        className="
-                        block 
-                        w-full
-                        rounded-md 
-                        px-3 py-2.5 
-                        text-base 
-                        text-black 
-                        outline-2
-                        outline-open-know-tertiary 
-                        -outline-offset-1 
-                        placeholder:text-gray-500 
-                        focus:outline-2 
-                        focus:-outline-offset-2 
-                        focus:outline-open-know-secondary
-                        sm:text-sm/6"
-                        value={materialType}
-                        onChange={(e)=>setMaterialType(materialTypes.find(t=>t.name===e.target.value).name)}
-                        >
-                            
-                            {
-                                materialTypes.map(_type=>
-                                    <option
-                                    value={_type.name} 
-                                    key={_type.id}
-                                    >
-                                        {_type.name}
-                                    </option>
-                                )
-                            }
-                        </select>
+                    <SelectField options={materialTypes}  selectedId={materialType} onSelect={(id) => setMaterialType(id)} />
                         
-                </div>
+                    </div>
                 </div>
                 <div>
                 <div className="grid grid-cols-3">
@@ -288,36 +259,7 @@ export const NewMaterialForm = () => {
                 </div>
                 
                 <div>
-                    <select name="access-levels" 
-                    className="
-                    block 
-                    w-full
-                    rounded-md 
-                    px-3 py-2.5 
-                    text-base 
-                    text-black 
-                    outline-2
-                    outline-open-know-tertiary 
-                    -outline-offset-1 
-                    placeholder:text-gray-500 
-                    focus:outline-2 
-                    focus:-outline-offset-2 
-                    focus:outline-open-know-secondary
-                    sm:text-sm/6"
-                    value={selectedDifficultyLevel.name}
-                    onChange={(e)=>setSelectedDifficultyLevel(difficultyLevels.find(l=>l.name===e.target.value))}
-                    >
-                        {
-                            difficultyLevels.map(_level=>
-                                <option
-                                value={_level.name} 
-                                key={_level.id}
-                                >
-                                    {_level.name}
-                                </option>
-                            )
-                        }
-                    </select>
+                    <SelectField selectedId={selectedDifficultyLevel} options={difficultyLevels} onSelect={(id) => setSelectedDifficultyLevel(id)} />
                 </div>
                
             </div>
