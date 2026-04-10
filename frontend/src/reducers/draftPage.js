@@ -9,7 +9,8 @@ const initialPage = {
         ],
         lead:'',
         bullets:[]
-    }
+    },
+    editedSectionId:0
 }
 
 const draftPageSlice = createSlice({
@@ -65,6 +66,12 @@ const draftPageSlice = createSlice({
                     ]
                 }
             }
+        },
+        setEditedSectionId(state,action) {
+            return {
+                ...state,
+                editedSectionId:action.payload
+            }
         }
     }
 })
@@ -96,6 +103,16 @@ export const addSection = (section) => {
 export const updateSection = (section) => {
     return dispatch => {
         dispatch(actions.updateSection(section))
+    }
+}
+export const setDraftPage = (page) => {
+    return dispatch => {
+        dispatch(actions.setPage(page))
+    }
+}
+export const setEditedSectionId = (id) => {
+    return dispatch => {
+        dispatch(actions.setEditedSectionId(id))
     }
 }
 export default draftPageSlice.reducer
