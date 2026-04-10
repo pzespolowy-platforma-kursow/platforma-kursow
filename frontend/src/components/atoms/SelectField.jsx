@@ -30,8 +30,8 @@ export const SelectField = ({options, selectedId, onSelect}) => {
                 rounded-sm 
                 outline-2 
                 outline-open-know-tertiary 
-                px-2.5 
-                py-1"
+                px-3 
+                py-1.5"
                 onClick={()=>toggleDropped(state=>!state)}
             >
 

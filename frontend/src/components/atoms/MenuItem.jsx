@@ -10,6 +10,8 @@ export const MenuItem = ({children,...props}) => {
             cursor-pointer
             w-full
             justify-center
+            hover:bg-open-know-primary
+            hover:text-white
         "
         {...props}
         >
