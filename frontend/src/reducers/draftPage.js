@@ -8,6 +8,7 @@ const initialPage = {
             {id:0,heading:'',paragraphs:[]}
         ],
         lead:'',
+        note:'',
         bullets:[]
     },
     editedSectionId:0
@@ -50,12 +51,6 @@ const draftPageSlice = createSlice({
                 
             }
         },
-        setBullets(state,action){
-            return{
-                ...state,
-                bullets:[...action.payload]
-            }
-        },
         updateSection(state,action){
             return{
                 ...state,
@@ -71,6 +66,33 @@ const draftPageSlice = createSlice({
             return {
                 ...state,
                 editedSectionId:action.payload
+            }
+        },
+        setNote(state,action){
+            return{
+                ...state,
+                content :{
+                    ...state.content,
+                    note:action.payload
+                }
+            }
+        },
+        setBullets(state,action) {
+            return {
+                ...state,
+                content:{
+                    ...state.content,
+                    bullets: [...action.payload]
+                }
+            }
+        },
+        setVideo(state,action){
+            return{
+                ...state,
+                content : {
+                    ...state.content,
+                    video:action.payload
+                }
             }
         }
     }
@@ -113,6 +135,21 @@ export const setDraftPage = (page) => {
 export const setEditedSectionId = (id) => {
     return dispatch => {
         dispatch(actions.setEditedSectionId(id))
+    }
+}
+export const setPageBullets = (bullets) => {
+    return dispatch => {
+        dispatch(actions.setBullets(bullets))
+    }
+}
+export const setPageNote = (note) => {
+    return dispatch => {
+        dispatch(actions.setNote(note))
+    }
+}
+export const setPageVideo = (link) => {
+    return dispatch => {
+        dispatch(actions.setVideo(link))
     }
 }
 export default draftPageSlice.reducer
