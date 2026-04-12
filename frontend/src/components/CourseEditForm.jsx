@@ -145,18 +145,18 @@ export const CourseEditForm = () => {
     if(!editedCourse)
         return <Navigate to="../" />
     return (
-        <div className="flex min-h-full justify-center">
+        <div className="flex h-full justify-center">
             <div className="w-7/10 flex flex-col gap-y-2">
             <Link className="text-sm font-medium text-open-know-secondary" to='../'>Powrót</Link>
             <div className="w-full font-semibold text-2xl text-open-know-secondary">
                 Edytujesz kurs "{editedCourse?.name}"
             </div>
-            <div className="flex flex-col justify-center gap-y-3">
+            <div className="flex flex-col h-[80%] justify-center gap-y-3">
                 <MaterialEditElem href='general' clickHandler={() =>handleEditGeneral()}>Podstawowe informacje</MaterialEditElem>
                 <MaterialEditElem href='description' clickHandler={() =>handleEditGeneral()}>Opis kursu</MaterialEditElem>
                 <div className="text-xl">Materiały:</div>
                 <NewMaterialElem >Dodaj materiał</NewMaterialElem>
-                <div className="flex flex-col overflow-auto max-h-[200px] gap-y-2">
+                <div className="flex flex-col overflow-auto h-full gap-y-2">
                 {materials && materials.map(
                     material =>(
                     <MaterialEditElem key={material.uniqueid} clickHandler={() => handleEdit(material)} href={`materials/${material.uniqueid}/1`}>
@@ -323,8 +323,15 @@ export const EditMaterial = () =>{
     }
     useEffect(()  => {
         const getCurrentPage = async () => {
-            dispatch(setDraftPage( (await coursesService.getMaterialPage(courseId,materialId,pageId))))
-            dispatch(setEditedSectionId(0))
+            try{
+                dispatch(setDraftMaterial((await coursesService.getMaterials(courseId)).find(m=>m.uniqueid==materialId)))
+                dispatch(setDraftPage( (await coursesService.getMaterialPage(courseId,materialId,pageId))))
+                dispatch(setEditedSectionId(0))
+                console.log(0)
+            }
+            catch(error){
+                dispatch(displayGeneralError(materialsMessageProvider(error)))
+            }
         }
         getCurrentPage()
     },[pageId])
@@ -338,10 +345,10 @@ export const EditMaterial = () =>{
                         }
                         
                     </div>
-                    <div>Edytujesz rozdział {pageNumber}/{draftMaterial.pages_count}</div>
+                    <div>Edytujesz rozdział {pageNumber}/{draftMaterial?.pages_count}</div>
                     <div>
                         {
-                           pageNumber < draftMaterial.pages_count
+                           pageNumber < draftMaterial?.pages_count
                            && 
                            <SecondaryButton href={`../${pageNumber+1}`}>Następny</SecondaryButton>
                         }
