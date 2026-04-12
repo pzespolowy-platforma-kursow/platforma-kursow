@@ -4,14 +4,15 @@ import { TextArea } from "./atoms/TextArea"
 import { PrimaryButtonSubmit } from "./PrimaryButton"
 import { SecondaryButtonSubmit } from "./SecondaryButton"
 import { useDispatch, useSelector } from "react-redux"
-import { addSection, initPage, setEditedSectionId, setPageLead, setPageTitle, updateSection } from "../reducers/draftPage"
+import { addSection, initPage, setEditedSectionId, setPageBullets, setPageLead, setPageNote, setPageTitle, setPageVideo, updateSection } from "../reducers/draftPage"
 import { MaterialContent } from "./CourseMaterialPage"
 import { useNavigate } from "react-router-dom"
 import { SelectField } from "./atoms/SelectField"
 const EDITION = {
         GENERAL:1,
         SECTION:2,
-        PREVIEW:3
+        EXTRAS:3,
+        PREVIEW:4,
     }
 const GeneralForm = () => {
     const page = useSelector(state => state.draftPage)
@@ -19,9 +20,9 @@ const GeneralForm = () => {
     return (
         <div className="flex w-full flex-col gap-y-2">
             <div className="text-gray-700">Tytuł rozdziału (strony)</div>
-            <InputField value={page.title} onChange={(e) => dispatch(setPageTitle(e.target.value))}/>
+            <InputField value={page.title || ''} onChange={(e) => dispatch(setPageTitle(e.target.value))}/>
             <div className="text-gray-700">Lid</div>
-            <InputField value={page.content.lead} onChange={(e) => dispatch(setPageLead(e.target.value))}/>
+            <InputField value={page.content.lead || ''} onChange={(e) => dispatch(setPageLead(e.target.value))}/>
         </div>
     )
 }
@@ -46,6 +47,20 @@ const SectionForm = ({sectionState}) => {
         </div>
     )
 }
+const ExtrasForm = () => {
+    const content = useSelector(state => state.draftPage.content)
+    const dispatch = useDispatch()
+    return(
+        <div className="flex h-full w-full flex-col gap-y-2">
+            <div className="text-gray-700">Krótka notatka</div>
+            <InputField value={content.note} onChange={ e => dispatch(setPageNote(e.target.value))}/>
+            <div className="text-gray-700">Link do wideo</div>
+            <InputField placeholder='https://www.youtube.com/embed/0P3nKn0w' value={content.video} onChange={ e => dispatch(setPageVideo(e.target.value))}/>
+            <div className="text-gray-700">Podsumowanie w punktach</div>
+            <TextArea value={content.bullets?.join('\n')} onChange={e => dispatch(setPageBullets(e.target.value.split('\n')))}/>
+        </div>
+    )
+}
 const OptionBar = ({selected,handleOptionSelected,handleSave}) => {
     const dispatch = useDispatch()
     const navigate = useNavigate()
@@ -63,10 +78,11 @@ const OptionBar = ({selected,handleOptionSelected,handleSave}) => {
             <div className="flex gap-x-2 items-center">
                 <div className={`cursor-pointer ${selected==EDITION.GENERAL && 'font-semibold text-open-know-secondary'}`} onClick={() => handleOptionSelected(EDITION.GENERAL)}>Nagłówek</div>
                 <div className={`cursor-pointer ${selected==EDITION.SECTION && 'font-semibold text-open-know-secondary'}`} onClick={() => handleOptionSelected(EDITION.SECTION)}>Treść</div>
+                <div className={`cursor-pointer ${selected==EDITION.EXTRAS && 'font-semibold text-open-know-secondary'}`} onClick={() => handleOptionSelected(EDITION.EXTRAS)}>Dodatki</div>
                 <div className={`cursor-pointer ${selected==EDITION.PREVIEW && 'font-semibold text-open-know-secondary'}`} onClick={() => handleOptionSelected(EDITION.PREVIEW)}>Podgląd</div>
             </div>
             <div className="flex gap-x-2">
-                 <SecondaryButtonSubmit clickHandler={()=>handleAbort()}>Anuluj</SecondaryButtonSubmit>
+                 <SecondaryButtonSubmit clickHandler={()=>handleAbort()}>Wróć</SecondaryButtonSubmit>
                 <SecondaryButtonSubmit clickHandler={()=>handleNewPage()}>Nowa strona</SecondaryButtonSubmit>
                 <SecondaryButtonSubmit clickHandler={()=>handleSave()}>Utwórz stronę</SecondaryButtonSubmit>
             </div>
@@ -74,10 +90,14 @@ const OptionBar = ({selected,handleOptionSelected,handleSave}) => {
     )
 }
 const ChapterPreview = () => {
-    const pageContent = useSelector(state => state.draftPage.content)
+    const page = useSelector(state => state.draftPage)
     return (
-        <div className="flex h-[75%] w-full overflow-auto">
-            <MaterialContent content={pageContent}/>
+        <div className="flex flex-col h-[75%] w-full">
+            <div className="text-2xl font-semibold">{page.title}</div>
+            <div className="flex h-full w-full overflow-auto">
+                <MaterialContent content={page.content}/>
+            </div>
+            
         </div>
         
     )
@@ -91,7 +111,8 @@ export const ChapterForm = ({handleSave}) => {
             {
                 selectedEdition==EDITION.GENERAL && <GeneralForm /> ||
                 selectedEdition==EDITION.SECTION && <SectionForm /> ||
-                selectedEdition == EDITION.PREVIEW && <ChapterPreview />
+                selectedEdition == EDITION.PREVIEW && <ChapterPreview /> || 
+                selectedEdition == EDITION.EXTRAS && <ExtrasForm />
             }
         </div>
     )
@@ -99,7 +120,7 @@ export const ChapterForm = ({handleSave}) => {
 const EditOptionsBar = ({selected,handleOptionSelected,handleSave,handleSectionChange}) => {
     const dispatch = useDispatch()
     const page = useSelector(state => state.draftPage)
-    const sections = page.content.sections.map((v,i) => ({id:i,name:`Sekcja ${i}`}))
+    const sections = page.content.sections?.map((v,i) => ({id:i,name:`Sekcja ${i}`}))
     const navigate = useNavigate()
     const handleAbort = () => {
         dispatch(initPage())
@@ -115,10 +136,11 @@ const EditOptionsBar = ({selected,handleOptionSelected,handleSave,handleSectionC
             <div className="flex gap-x-2 items-center">
                 <div className={`cursor-pointer ${selected==EDITION.GENERAL && 'font-semibold text-open-know-secondary'}`} onClick={() => handleOptionSelected(EDITION.GENERAL)}>Nagłówek</div>
                 <div className={`cursor-pointer ${selected==EDITION.SECTION && 'font-semibold text-open-know-secondary'}`} onClick={() => handleOptionSelected(EDITION.SECTION)}>Treść</div>
+                <div className={`cursor-pointer ${selected==EDITION.EXTRAS && 'font-semibold text-open-know-secondary'}`} onClick={() => handleOptionSelected(EDITION.EXTRAS)}>Dodatki</div>
                 <div className={`cursor-pointer ${selected==EDITION.PREVIEW && 'font-semibold text-open-know-secondary'}`} onClick={() => handleOptionSelected(EDITION.PREVIEW)}>Podgląd</div>
             </div>
             <div className="flex gap-x-2 items-center">
-                <SecondaryButtonSubmit clickHandler={()=>handleAbort()}>Anuluj</SecondaryButtonSubmit>
+                <SecondaryButtonSubmit clickHandler={()=>handleAbort()}>Wróć</SecondaryButtonSubmit>
                 {selected==EDITION.SECTION && <SelectField options={sections} selectedId ={page.editedSectionId} onSelect={(id) => dispatch(setEditedSectionId(id))}/> }
                 <SecondaryButtonSubmit clickHandler={()=>handleSave()}>Zapisz stronę</SecondaryButtonSubmit>
             </div>
@@ -141,7 +163,8 @@ export const ChapterEditForm = ({handleSave}) => {
             {
                 selectedEdition==EDITION.GENERAL && <GeneralForm /> ||
                 selectedEdition==EDITION.SECTION && <SectionForm sectionState ={[selectedSection,setSection]}/> ||
-                selectedEdition == EDITION.PREVIEW && <ChapterPreview />
+                selectedEdition == EDITION.PREVIEW && <ChapterPreview /> ||
+                selectedEdition == EDITION.EXTRAS && <ExtrasForm />
             }
         </div>
     )
