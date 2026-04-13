@@ -24,7 +24,11 @@ const draftPageSlice = createSlice({
         setTitle(state,action){
             return{
                 ...state,
-                title:action.payload
+                content :{
+                    ...state.content,
+                    title:action.payload
+                }
+                
             }
         },
         setLead(state,action){

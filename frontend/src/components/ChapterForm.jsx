@@ -20,7 +20,7 @@ const GeneralForm = () => {
     return (
         <div className="flex w-full flex-col gap-y-2">
             <div className="text-gray-700">Tytuł rozdziału (strony)</div>
-            <InputField value={page.title || ''} onChange={(e) => dispatch(setPageTitle(e.target.value))}/>
+            <InputField value={page.content.title || ''} onChange={(e) => dispatch(setPageTitle(e.target.value))}/>
             <div className="text-gray-700">Lid</div>
             <InputField value={page.content.lead || ''} onChange={(e) => dispatch(setPageLead(e.target.value))}/>
         </div>
@@ -93,7 +93,7 @@ const ChapterPreview = () => {
     const page = useSelector(state => state.draftPage)
     return (
         <div className="flex flex-col h-[75%] w-full">
-            <div className="text-2xl font-semibold">{page.title}</div>
+            <div className="text-2xl font-semibold">{page.content.title}</div>
             <div className="flex h-full w-full overflow-auto">
                 <MaterialContent content={page.content}/>
             </div>

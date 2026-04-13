@@ -6,16 +6,14 @@ import { Navigate } from "react-router-dom"
 import { useEffect } from "react"
 import { InputField } from "./atoms/InputField"
 import { SelectField } from "./atoms/SelectField"
+import { accessLevels } from "../assets/labelDictionary"
 export const CourseForm = ({handleSubmit,primaryLabel}) => {
     const draftCourse = useSelector(state=>state.draftCourse)
     const dispatch = useDispatch()
-    const accessLevels=[
-        {name:'public',id:1},
-        {name:'partial',id:2},
-        {name:'hidden',id:3},
-    ]
+    
     useEffect(()=>{
-        dispatch(setDraftCourseAccess(accessLevels[0]))
+        if(draftCourse)
+            dispatch(setDraftCourseAccess(accessLevels.find(a => a.name == draftCourse.access)))
     },[])
     if (!draftCourse)
         return <Navigate to="../"/>
@@ -23,12 +21,13 @@ export const CourseForm = ({handleSubmit,primaryLabel}) => {
     const cancelHandler = () => {
         dispatch(setDraftCourse(null))
     }
+    console.log(draftCourse)
     return(
     <form className="w-7/10 flex flex-col gap-y-4" onSubmit={handleSubmit} method="POST">
             <div className="text-medium" >Nazwa kursu</div>
             <div >
                 <InputField
-                    value={draftCourse ? draftCourse.name : accessLevels[0].name}
+                    value={draftCourse ? draftCourse.name : ''}
                     onChange={(e)=>dispatch(setDraftCourseName(e.target.value))}
                     name='name'
                 />

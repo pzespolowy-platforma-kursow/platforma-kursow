@@ -10,7 +10,7 @@ import { setDraftCourse } from "../reducers/draftCourseReducer"
 import { CourseForm } from "./CourseForm"
 import { DescriptionForm } from "./DescriptionForm"
 import { updateAuthoredCourse } from "../reducers/userReducer"
-import { validate } from "../service/schemaValidator"
+import { difficultyLevels,materialTypes } from "../assets/labelDictionary"
 import { InputField } from "./atoms/InputField"
 import { TextArea } from "./atoms/TextArea"
 import { ChapterEditForm, ChapterForm } from "./ChapterForm"
@@ -173,15 +173,8 @@ export const CourseEditForm = () => {
 }
 
 export const NewMaterialForm = () => {
-    const difficultyLevels = [
-        {name:'łatwy',id:1},
-        {name:'średni',id:2},
-        {name:'trudny',id:3},
-    ]
-    const materialTypes = [
-        {name:'text',id:1},
-        {name: 'quiz',id:2}
-    ]
+    
+    
     const [name,setName] = useState('')
     const [pageNumber,setPageNumber] = useState(0)
     const [points,setPoints] = useState(0)
@@ -240,7 +233,7 @@ export const NewMaterialForm = () => {
                 </div>
                 <div>
                 <div className="grid grid-cols-3">
-                <div>{materialType==materialTypes[0].name && 'Liczba rozdziałów' || 'Liczba pytań'}</div>
+                <div>{materialType==materialTypes[0].id && 'Liczba rozdziałów' || 'Liczba pytań'}</div>
                 <div>Liczba punktów</div>
                 <div>Poziom trudności</div>
                 </div>
