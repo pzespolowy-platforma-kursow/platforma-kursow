@@ -1,0 +1,32 @@
+name: Docker Image CI
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "v*"
+
+jobs:
+
+  build-frontend:
+
+    runs-on: ubuntu-latest
+
+    steps:
+    - uses: actions/checkout@v4
+    - name: Set up Docker Buildx
+      uses: docker/setup-buildx-action@v
+    - name: Build and push frontend
+      uses: docker/build-push-action@v7.1.0
+      with:
+        context: "{{defaultContext}}:frontend"        
+        platforms: linux/amd64,linux/arm64,linux/arm/v7
+        tags: pzespolowy-platforma-kursow/frontend:latest,pzespolowy-platforma-kursow/backend:${{ github.ref_name }}
+        push: true
+    - name: Build and push backend
+      uses: docker/build-push-action@v7.1.0
+      with:
+        context: "{{defaultContext}}:backend-nest"        
+        platforms: linux/amd64,linux/arm64,linux/arm/v7
+        tags: pzespolowy-platforma-kursow/backend:latest,pzespolowy-platforma-kursow/backend:${{ github.ref_name }}
+        push: true
