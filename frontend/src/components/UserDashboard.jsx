@@ -3,10 +3,13 @@ import { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
 import  PrimaryButton from "./PrimaryButton";
 import { Route,Navigate,Routes,Link} from "react-router-dom";
-import { NewCourseForm,NewCoursePageForm } from "./NewCourseForm";
+import { NewCourseDescriptionForm, NewCourseForm, NewMaterial } from "./NewCourseForm";
+import { CourseEditForm, EditDescription, EditGeneral, EditMaterial,NewMaterialChapterForm,NewMaterialForm} from "./CourseEditForm";
 import coursesService from '../service/courses'
 import { useDispatch } from "react-redux";
-import { setNewUser, setUserCourses } from "../reducers/userReducer";
+import { setUserAuthoredCourses, setUserCourses } from "../reducers/userReducer";
+import { CourseForm } from "./CourseForm";
+import { initDraftCourse } from "../reducers/draftCourseReducer";
 const coursesTableHeaders = ['Nazwa kursu','Data utworzenia','Dostęp','Liczba uczestników']
 const MyCourses = () =>{
     const user = useSelector(state=>state.user)
@@ -15,16 +18,13 @@ const MyCourses = () =>{
         async function getMyCourses(){
             const myCourses  = await coursesService.getMyCourses()
             console.log(myCourses)
-            dispatch(setNewUser({
-                ...user,
-                courses:myCourses
-            }))
+            dispatch(setUserAuthoredCourses(myCourses))
         }
         getMyCourses()
         
         
     },[])
-    if(!user.courses)
+    if(!user.authoredCourses)
         return null
     return (
         <div>
@@ -42,7 +42,9 @@ const MyCourses = () =>{
 
                 </div>
                 <div className="px-5 flex justify-end">
-                    <PrimaryButton ariaCurent={undefined} href='/dashboard/mycourses/new'>Utwórz kurs</PrimaryButton>
+                    <PrimaryButton ariaCurent={undefined} 
+                        clickHandler = {()=>dispatch(initDraftCourse())} 
+                        href='/dashboard/mycourses/new'>Utwórz kurs</PrimaryButton>
                 </div>
             </div>
 
@@ -64,7 +66,7 @@ const MyCourses = () =>{
                 }
                 </tr>
                 {
-                    user.courses.map(course=>
+                    user.authoredCourses.map(course=>
                         <tr key={course.id}>
                             <td className="px-2.5 py-2  outline outline-open-know-tertiary">{course.name}</td>
                             <td className="px-2.5 py-2  outline outline-open-know-tertiary">{course.created_at}</td>
@@ -73,8 +75,8 @@ const MyCourses = () =>{
                             <td className="px-2.5 py-2  ">
                                 <div className="grid grid-cols-2 gap-x-2">
                                 <button title="Usuń"><TrashIcon className="rounded-md h-6 w-6 text-gray-500 hover:text-red-400 " /></button>
-                                <button title="Edytuj"><PencilIcon className="rounded-md h-6 w-6 text-gray-500 hover:text-open-know-primary " /></button>
-                                </div>
+                                <Link to={`${course.id}/edit`} title="Edytuj"><PencilIcon className="rounded-md h-6 w-6 text-gray-500 hover:text-open-know-primary " /></Link>
+                                </div>                                                                      
                             </td>
                         </tr>
                     )
@@ -286,7 +288,7 @@ const MenuItem = (props) => {
 }
 
 const UserDashboard = () =>{
-    const newCourse = useSelector(state=>state.newCourse)
+    const newCourse = useSelector(state=>state.draftCourse)
     const [selectedItem,setSelectedItem] = useState(menuItems[0])
     
     return(
@@ -316,12 +318,27 @@ const UserDashboard = () =>{
                     <Route path='/' element={ <Navigate replace to='/dashboard/activecourses' />} />
                     <Route path='/mycourses'  >
                         <Route path="" element={<MyCourses />} />
-                        <Route path="new" element={<NewCourseForm />} />
-                        <Route path="new/:pageId" element={
-                            newCourse ?
-                            <NewCoursePageForm/>
-                            : <Navigate replace to="../new" />
-                        }/>
+                        <Route path="new" >
+                            <Route path="" element={<NewCourseForm />} />
+                            <Route path="description" element={<NewCourseDescriptionForm/>} />
+                        </Route>
+                        <Route path=':courseId/edit' >
+                            <Route path="" element={<CourseEditForm />}/>
+                            <Route path="general" element={<EditGeneral/>}/>
+                            <Route path="description" element={<EditDescription/>}/>
+                            <Route path="materials" >
+                                <Route path=":materialId" >
+                                    <Route path=":pageId" element={<EditMaterial/> } />
+                                    <Route path="new/:pageId" element={<NewMaterial/>} />
+                                </Route>
+                                <Route path="new" >
+                                    <Route path="" element={<NewMaterialForm/>}/>
+                                </Route>
+                                <Route path="" element={<Navigate to="../" />} />
+                            </Route>
+                            
+                        </Route>
+                        
                     </Route>
                     <Route path='/applications' element={<Applications />} />
                     <Route path='/statistics' element={<Statistics />} />

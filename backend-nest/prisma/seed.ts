@@ -408,7 +408,7 @@ async function main() {
     });
   }
 
-  const reactBasicMaterialPages = [
+const updatedMaterials = [
     // Course 1 materials
     {
       materialName: 'Wstęp do React',
@@ -469,7 +469,16 @@ async function main() {
     {
       materialName: 'Renderowanie i Props (wideo)',
       pages: [
-        { page_number: 1, title: 'Plan wideo', content: { type: 'video-outline', description: 'Omówienie renderowania oraz przykład przekazywania props.', sections: [{ heading: 'Wprowadzenie', paragraphs: ['Co to jest renderowanie.', 'Różnica między renderem a aktualizacją.'] }], timestamps: ['00:00 Intro', '02:30 Przykład props'] } },
+        { 
+          page_number: 1, 
+          title: 'Plan wideo', 
+          content: { 
+            type: 'article', 
+            video: 'https://www.youtube.com/embed/SqcY0GlETPk',
+            description: 'Omówienie renderowania oraz przykład przekazywania props.', 
+            sections: [{ heading: 'Wprowadzenie', paragraphs: ['Co to jest renderowanie.', 'Różnica między renderem a aktualizacją.'] }]
+          } 
+        },
         { page_number: 2, title: 'Przykład kodu', content: { type: 'article', lead: 'Kod przykładowy komponentu rodzica i dziecka.', sections: [{ heading: 'Kod', paragraphs: ['Przykład z listą i kartą użytkownika.'] }] } },
       ],
     },
@@ -494,7 +503,16 @@ async function main() {
     {
       materialName: 'Autoryzacja JWT (wideo)',
       pages: [
-        { page_number: 1, title: 'Wstęp do JWT', content: { type: 'video-outline', description: 'Co to jest JWT, budowa tokenu i przykłady użycia.', sections: [{ heading: 'Budowa tokenu', paragraphs: ['Header.Payload.Signature'] }] } },
+        { 
+          page_number: 1, 
+          title: 'Wstęp do JWT', 
+          content: { 
+            type: 'article', 
+            video: 'https://www.youtube.com/embed/7Q17ubqLfaM',
+            description: 'Co to jest JWT, budowa tokenu i przykłady użycia.', 
+            sections: [{ heading: 'Budowa tokenu', paragraphs: ['Header.Payload.Signature'] }] 
+          } 
+        },
         { page_number: 2, title: 'Implementacja', content: { type: 'article', lead: 'Generowanie i weryfikacja tokenów w Node.js.', sections: [{ heading: 'Przykład', paragraphs: ['Użycie jsonwebtoken do sign/verify.'] }] } },
       ],
     },
@@ -546,7 +564,16 @@ async function main() {
 
     {
       materialName: 'Docker Compose w praktyce (wideo)',
-      pages: [ { page_number: 1, title: 'Plan wideo', content: { type: 'video-outline', description: 'Przegląd pliku docker-compose.yml i przykłady usług.', sections: [{ heading: 'Usługi', paragraphs: ['Definicja serwisów i sieci.'] }], timestamps: ['00:00 Intro','05:00 Przykład'] } } ],
+      pages: [ { 
+        page_number: 1, 
+        title: 'Plan wideo', 
+        content: { 
+          type: 'article', 
+          video: 'https://www.youtube.com/embed/HG6yIjZp_S0',
+          description: 'Przegląd pliku docker-compose.yml i przykłady usług.', 
+          sections: [{ heading: 'Usługi', paragraphs: ['Definicja serwisów i sieci.'] }]
+        } 
+      } ],
     },
 
     // Course 5 materials (Advanced React Patterns)
@@ -560,7 +587,16 @@ async function main() {
 
     {
       materialName: 'Custom Hooks w praktyce (wideo)',
-      pages: [ { page_number: 1, title: 'Idea custom hooków', content: { type: 'video-outline', description: 'Kiedy tworzyć custom hooki i przykłady refaktoryzacji logiki.', sections: [{ heading: 'Przykład', paragraphs: ['useFetch, useAuth'] }] } } ],
+      pages: [ { 
+        page_number: 1, 
+        title: 'Idea custom hooków', 
+        content: { 
+          type: 'article', 
+          video: 'https://www.youtube.com/embed/6ThXulyS5rs',
+          description: 'Kiedy tworzyć custom hooki i przykłady refaktoryzacji logiki.', 
+          sections: [{ heading: 'Przykład', paragraphs: ['useFetch, useAuth'] }] 
+        } 
+      } ],
     },
 
     {
@@ -576,7 +612,16 @@ async function main() {
 
     {
       materialName: 'Generics i zaawansowane typy (wideo)',
-      pages: [ { page_number: 1, title: 'Generics: wprowadzenie', content: { type: 'video-outline', description: 'Praktyczne zastosowania generics i ich korzyści.', sections: [{ heading: 'Przykłady', paragraphs: ['Funkcje generyczne, klasy generyczne'] }] } } ],
+      pages: [ { 
+        page_number: 1, 
+        title: 'Generics: wprowadzenie', 
+        content: { 
+          type: 'article', 
+          video: 'https://www.youtube.com/embed/nViEqpgigAg',
+          description: 'Praktyczne zastosowania generics i ich korzyści.', 
+          sections: [{ heading: 'Przykłady', paragraphs: ['Funkcje generyczne, klasy generyczne'] }] 
+        } 
+      } ],
     },
 
     
@@ -600,7 +645,16 @@ async function main() {
     {
       materialName: 'A/B Testing podstawy (wideo)',
       pages: [
-        { page_number: 1, title: 'Plan wideo', content: { type: 'video-outline', description: 'Wprowadzenie do eksperymentów A/B i metryk sukcesu.', sections: [{ heading: 'KPI', paragraphs: ['Jak wybrać metryki', 'Analiza statystyczna'] }], timestamps: ['00:00 Intro','03:00 Metryki'] } },
+        {
+          page_number: 1,
+          title: 'Plan wideo',
+          content: {
+            type: 'article',
+            video: 'https://www.youtube.com/embed/8H6Qo2e_C9M',
+            description: 'Wprowadzenie do eksperymentów A/B i metryk sukcesu.',
+            sections: [{ heading: 'KPI', paragraphs: ['Jak wybrać metryki', 'Analiza statystyczna'] }]
+          }
+        },
       ],
     },
 
@@ -630,7 +684,16 @@ async function main() {
 
     {
       materialName: 'Query tuning (wideo)',
-      pages: [ { page_number: 1, title: 'Plan wideo', content: { type: 'video-outline', description: 'Jak analizować plany zapytań i optymalizować indeksy.', sections: [{ heading: 'EXPLAIN', paragraphs: ['Jak czytać plan zapytania'] }], timestamps: ['00:00 Intro','04:20 EXPLAIN'] } } ],
+      pages: [ { 
+        page_number: 1, 
+        title: 'Plan wideo', 
+        content: { 
+          type: 'article', 
+          video: 'https://www.youtube.com/embed/H8O2nn_Y7aM',
+          description: 'Jak analizować plany zapytań i optymalizować indeksy.', 
+          sections: [{ heading: 'EXPLAIN', paragraphs: ['Jak czytać plan zapytania'] }]
+        } 
+      } ],
     },
 
     {
@@ -686,7 +749,16 @@ async function main() {
 
     {
       materialName: 'HTTPS i certyfikaty (wideo)',
-      pages: [ { page_number: 1, title: 'Plan wideo', content: { type: 'video-outline', description: 'Jak działają certyfikaty TLS i jak wystawiać je automatycznie.', sections: [{ heading: "Let's Encrypt", paragraphs: ['Automatyczne odnowienia certyfikatów'] }], timestamps: ['00:00 Intro', "02:00 Let's Encrypt"] } } ],
+      pages: [ { 
+        page_number: 1, 
+        title: 'Plan wideo', 
+        content: { 
+          type: 'article', 
+          video: 'https://www.youtube.com/embed/j9qm0z7Xon0',
+          description: 'Jak działają certyfikaty TLS i jak wystawiać je automatycznie.', 
+          sections: [{ heading: "Let's Encrypt", paragraphs: ['Automatyczne odnowienia certyfikatów'] }]
+        } 
+      } ],
     },
 
     {
@@ -712,7 +784,16 @@ async function main() {
 
     {
       materialName: 'Krytyczne renderowanie (wideo)',
-      pages: [ { page_number: 1, title: 'Plan wideo', content: { type: 'video-outline', description: 'Co to jest critical rendering path i jak go optymalizować.', sections: [{ heading: 'Steps', paragraphs: ['CSSOM, DOM, render tree'] }], timestamps: ['00:00 Intro','03:30 Critical Path'] } } ],
+      pages: [ { 
+        page_number: 1, 
+        title: 'Plan wideo', 
+        content: { 
+          type: 'article', 
+          video: 'https://www.youtube.com/embed/PkTAlL0NfI8',
+          description: 'Co to jest critical rendering path i jak go optymalizować.', 
+          sections: [{ heading: 'Steps', paragraphs: ['CSSOM, DOM, render tree'] }]
+        } 
+      } ],
     },
 
     {
@@ -764,7 +845,16 @@ async function main() {
 
     {
       materialName: 'Wersjonowanie i semver (wideo)',
-      pages: [ { page_number: 1, title: 'Plan wideo', content: { type: 'video-outline', description: 'Zasady SemVer i praktyczne zastosowania.', sections: [{ heading: 'Major/Minor/Patch', paragraphs: ['Co zmieniać przy wersjach major, minor, patch'] }], timestamps: ['00:00 Intro','01:20 SemVer'] } } ],
+      pages: [ { 
+        page_number: 1, 
+        title: 'Plan wideo', 
+        content: { 
+          type: 'article', 
+          video: 'https://www.youtube.com/embed/6_W7uS6ad9o',
+          description: 'Zasady SemVer i praktyczne zastosowania.', 
+          sections: [{ heading: 'Major/Minor/Patch', paragraphs: ['Co zmieniać przy wersjach major, minor, patch'] }]
+        } 
+      } ],
     },
 
     {
@@ -790,7 +880,16 @@ async function main() {
 
     {
       materialName: 'Kubectl cheat sheet (wideo)',
-      pages: [ { page_number: 1, title: 'Plan wideo', content: { type: 'video-outline', description: 'Najczęściej używane polecenia kubectl i triki.', sections: [{ heading: 'Commands', paragraphs: ['kubectl get, apply, logs'] }], timestamps: ['00:00 Intro','02:10 Commands'] } } ],
+      pages: [ { 
+        page_number: 1, 
+        title: 'Plan wideo', 
+        content: { 
+          type: 'article', 
+          video: 'https://www.youtube.com/embed/p9I2p4GAnO0',
+          description: 'Najczęściej używane polecenia kubectl i triki.', 
+          sections: [{ heading: 'Commands', paragraphs: ['kubectl get, apply, logs'] }]
+        } 
+      } ],
     },
 
     {
@@ -816,7 +915,16 @@ async function main() {
 
     {
       materialName: 'Security w GraphQL (wideo)',
-      pages: [ { page_number: 1, title: 'Plan wideo', content: { type: 'video-outline', description: 'Problemy bezpieczeństwa w API GraphQL i jak je rozwiązywać.', sections: [{ heading: 'Threats', paragraphs: ['Query depth, complexity, auth'] }], timestamps: ['00:00 Intro','03:00 Defenses'] } } ],
+      pages: [ { 
+        page_number: 1, 
+        title: 'Plan wideo', 
+        content: { 
+          type: 'article', 
+          video: 'https://www.youtube.com/embed/zVNrqhL7y3E',
+          description: 'Problemy bezpieczeństwa w API GraphQL i jak je rozwiązywać.', 
+          sections: [{ heading: 'Threats', paragraphs: ['Query depth, complexity, auth'] }]
+        } 
+      } ],
     },
 
     {
@@ -837,28 +945,13 @@ async function main() {
 
     {
       materialName: 'Type inference i narzędzia',
-      pages: [ { page_number: 1, title: 'Inference basics', content: { type: 'article', lead: 'Jak TypeScript wnioskuje typy i kiedy dodawać adnotacje.', sections: [{ heading: 'Tips', paragraphs: ['Korzystaj z const assertions dla literalów'] }] } }, { page_number: 2, title: 'Narzędzia i typowanie', content: { type: 'article', lead: 'Narzędzia pomagające w debugowaniu typów.', sections: [{ heading: 'Tooling', paragraphs: ['ts-node, type-checker plugins'] }] } } ],
-    },
-
-    {
-      materialName: 'Praktyczne generics (wideo)',
-      pages: [ { page_number: 1, title: 'Plan wideo', content: { type: 'video-outline', description: 'Praktyczne przykłady generics i ich zastosowań.', sections: [{ heading: 'Examples', paragraphs: ['Generic functions, classes'] }], timestamps: ['00:00 Intro','02:30 Examples'] } } ],
-    },
-
-    {
-      materialName: 'Quiz: Advanced TS',
-      pages: [ { page_number: 1, title: 'Quiz', content: { type: 'quiz-intro', description: 'Pytania o zaawansowane cechy TypeScript.', sampleQuestion: { question: 'Co robi mapped type?', answers: ['Transformuje każdy klucz w inny typ','Tworzy nowy plik','Uruchamia kompilator'], correctIndex: 0 } } } ],
-    },
-
-    {
-      materialName: 'Repozytorium przykładów TS',
-      pages: [ { page_number: 1, title: 'Zawartość repo', content: { type: 'article', lead: 'Opis przykładów i jak uruchomić projekty demonstracyjne.', sections: [{ heading: 'Instrukcje', paragraphs: ['npm install, npm run build'] }] } } ],
-    },
-  ];
+      pages: [ { page_number: 1, title: 'Inference basics', content: { type: 'article', lead: 'Jak TS wnioskuje typy i jak mu w tym pomagać.', sections: [{ heading: 'Inference', paragraphs: ['Wnioskowanie typów z wartości'] }] } } ],
+    }
+];
 
   const reactBasicsCourseId = coursesCreated[0];
 
-  for (const materialSeed of reactBasicMaterialPages) {
+  for (const materialSeed of updatedMaterials) {
     const matchedMaterials = await prisma.coursematerials.findMany({
       where: { name: materialSeed.materialName },
     });
