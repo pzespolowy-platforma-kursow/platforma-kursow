@@ -20,6 +20,7 @@ export class CoursesService {
             select: {
                 id: true,
                 name: true,
+                tokens: true,
                 description: true,
                 shortDescription: true,
                 access: true,
@@ -147,6 +148,7 @@ export class CoursesService {
             select: {
                 id: true,
                 name: true,
+                tokens: true,
                 description: true,
                 shortDescription: true,
                 access: true,
@@ -171,6 +173,7 @@ export class CoursesService {
             description: course.description ,
             author:author?.name,
             access:course.access,
+            tokens: course.tokens,
             materials:materials.map(m=>({
                 id:m.uniqueid,
                 title:m.name
@@ -185,6 +188,7 @@ export class CoursesService {
                 description: course.description ,
                 author:author?.name,
                 access:course.access,
+                tokens: course.tokens,
                 materials:materials.map(m=>({
                     id:m.uniqueid,
                     title:m.name
@@ -199,6 +203,7 @@ export class CoursesService {
                 description: course.description ,
                 author:author?.name,
                 access:course.access,
+                tokens: course.tokens,
                 materials:materials.map(m=>({
                     id:m.uniqueid,
                     title:m.name
@@ -210,6 +215,7 @@ export class CoursesService {
             description: course.description ,
             author:author?.name,
             access:course.access,
+            tokens: course.tokens,
             materials:materials.map(m=>({
                 id:m.uniqueid,
                 title:m.name

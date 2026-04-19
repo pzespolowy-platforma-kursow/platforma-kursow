@@ -5,7 +5,8 @@ import { GlobeAltIcon, LockClosedIcon, UserGroupIcon} from "@heroicons/react/24/
 import { WarnButton } from "./WarnButton"
 import { useEffect, useState } from "react"
 import coursesService from "../service/courses"
-import { setUserCourses } from "../reducers/userReducer"
+import usersService from "../service/users"
+import { setUserCourses, setNewUser } from "../reducers/userReducer"
 import { WarnModal } from "./WarnModal"
 const TreeElem = ({name}) => {
     return (
@@ -40,6 +41,9 @@ export const CourseView = () => {
     const user = useSelector(state=>state.user)
     const id = useParams().id
     const [modalVisible,setModalVisible] = useState(false)
+    const [enrollModalVisible, setEnrollModalVisible] = useState(false)
+    const [enrollBusy, setEnrollBusy] = useState(false)
+    const [insufficientTokens, setInsufficientTokens] = useState(false)
     const [description,setDescription] = useState({})
     const [isApplying, setIsApplying] = useState(false)
     const [hasApplied, setHasApplied] = useState(false)
@@ -47,9 +51,78 @@ export const CourseView = () => {
         setModalVisible(false)
     }
     const enrollHandler = async (e) => {
-        user &&  await coursesService.enrollToCourse(id)
-        const myCourses  = await coursesService.getActiveCourses()
-        dispatch(setUserCourses(myCourses))
+        // ensure we have the latest description so we can check token cost
+        let desc = description
+        try {
+            if (!desc || typeof desc.tokens === 'undefined') {
+                const fresh = await coursesService.getCourseDescription(id)
+                setDescription(fresh)
+                desc = fresh
+            }
+        } catch (err) {
+            console.error('Failed to fetch course description before enroll', err)
+        }
+
+        const cost = Number(desc?.tokens ?? 0)
+        // if course costs tokens, open confirmation modal
+        if (cost > 0) {
+            setInsufficientTokens(false)
+            setEnrollModalVisible(true)
+            return
+        }
+
+        // free course -> enroll immediately
+        if (user) {
+            await coursesService.enrollToCourse(id)
+            const myCourses  = await coursesService.getActiveCourses()
+            dispatch(setUserCourses(myCourses))
+            // keep localStorage in sync so components reading it update immediately
+            const stored = JSON.parse(window.localStorage.getItem('OpenKnowUser')) || user
+            // place courses at top-level for consistency across the app
+            stored.courses = myCourses
+            dispatch(setNewUser(stored))
+            window.localStorage.setItem('OpenKnowUser', JSON.stringify(stored))
+        }
+    }
+
+    const confirmEnroll = async () => {
+        if (!user) return
+        const cost = Number(description.tokens || 0)
+        const userTokens = user?.user?.tokens ?? user?.tokens ?? 0
+        if (cost <= 0) {
+            await enrollHandler()
+            setEnrollModalVisible(false)
+            return
+        }
+        if (userTokens < cost) {
+            setInsufficientTokens(true)
+            return
+        }
+
+        try {
+            setEnrollBusy(true)
+            // deduct tokens by posting negative amount
+            await usersService.addTokens(-cost)
+            // enroll to course
+            await coursesService.enrollToCourse(id)
+            const myCourses  = await coursesService.getActiveCourses()
+            dispatch(setUserCourses(myCourses))
+
+            // update stored user tokens and courses locally so UI updates everywhere
+            const stored = JSON.parse(window.localStorage.getItem('OpenKnowUser')) || user
+            // keep tokens and courses at top-level for consistent access
+            stored.tokens = (stored.tokens ?? 0) - cost
+            stored.courses = myCourses
+            dispatch(setNewUser(stored))
+            window.localStorage.setItem('OpenKnowUser', JSON.stringify(stored))
+
+            setEnrollModalVisible(false)
+        } catch (err) {
+            console.error(err)
+            alert('Wystąpił błąd podczas zapisywania.')
+        } finally {
+            setEnrollBusy(false)
+        }
     }
     const applyToPartialCourseHandler = async () => {
         if (!user) {
@@ -127,7 +200,20 @@ export const CourseView = () => {
                     </div>
                 </div>
                 <div className="flex flex-col gap-y-1">
-                    <div className="flex text-sm">{description.author || 'Autor'}</div>
+                    <div className="flex text-sm">
+                        {typeof description.tokens !== 'undefined' ? (
+                            description.tokens === 0 ? (
+                                <div className="rounded-md px-3 py-1 bg-green-50 text-green-700 font-semibold">Bezpłatnie</div>
+                            ) : (
+                                <div className="rounded-md px-3 py-1 bg-open-know-tertiary text-black font-semibold flex items-center gap-x-2">
+                                    <div className="text-sm">{description.tokens}</div>
+                                    <div className="text-xs text-gray-600">tokenów</div>
+                                </div>
+                            )
+                        ) : (
+                            description.author || 'Autor'
+                        )}
+                    </div>
                     <div className="flex items-center text-sm gap-x-1">
                         {accessCategories.filter(c=>c.apiName==description.access)[0]?.icon} 
                         {accessCategories.filter(c=>c.apiName==description.access)[0]?.name}
@@ -137,13 +223,31 @@ export const CourseView = () => {
                 <div className="mt-5">{description.description || courseDesc}</div>
                 
                 <Tree elems={description.materials} title={'Materiały'}/>
-                    {isEnrolled && (
-                      <div className="mt-auto flex justify-end pt-6">
-                        <PrimaryButton href={`/course/${id}/materials`}>
-                          Zobacz materiały
-                        </PrimaryButton>
-                      </div>
-                    )}
+                                        {isEnrolled && (
+                                            <div className="mt-auto flex justify-end pt-6">
+                                                <PrimaryButton href={`/course/${id}/materials`}>
+                                                    Zobacz materiały
+                                                </PrimaryButton>
+                                            </div>
+                                        )}
+                                        {enrollModalVisible && (
+                                                <div className="h-screen w-screen top-0 fixed z-10 bg-[rgb(0,0,0)]/40 items-center flex">
+                                                        <div className="w-[40%] m-auto bg-white rounded-md p-6">
+                                                                <div className="text-lg font-semibold mb-4">Potwierdź zapis</div>
+                                                                {!insufficientTokens ? (
+                                                                        <div className="mb-6">Czy na pewno chcesz zapisać się na ten kurs za <span className="font-bold">{description.tokens}</span> tokenów?</div>
+                                                                ) : (
+                                                                        <div className="mb-6 text-red-600 font-semibold">Nie masz wystarczająco tokenów.</div>
+                                                                )}
+                                                                <div className="flex justify-end gap-x-2">
+                                                                        <button className="px-3 py-1 border rounded" onClick={() => { setEnrollModalVisible(false); setInsufficientTokens(false); }}>Anuluj</button>
+                                                                        {!insufficientTokens && (
+                                                                                <button className="px-3 py-1 bg-open-know-primary text-white rounded" onClick={confirmEnroll} disabled={enrollBusy}>{enrollBusy ? 'Trwa...' : 'Potwierdź'}</button>
+                                                                        )}
+                                                                </div>
+                                                        </div>
+                                                </div>
+                                        )}
             </div>
         </div>
     )
