@@ -3,6 +3,7 @@ import { UsersService } from './users.service';
 import { CreateUserDto } from './dto/create-user.dto';
 import { JwtAuthGuard } from 'src/auth/jwt-auth.guard';
 import { ApiBearerAuth } from '@nestjs/swagger';
+import { AddTokensDto } from './dto/add-tokens.dto';
 
 @Controller('users')
 export class UsersController {
@@ -32,4 +33,13 @@ export class UsersController {
     return this.usersService.getMyCourses(req.user.userId);
   }
 
+  @ApiBearerAuth()
+  @UseGuards(JwtAuthGuard)
+  @Post('tokens')
+  addTokens(
+    @Body() dto: AddTokensDto,
+    @Req() req
+  ) {
+    return this.usersService.addTokens(req.user.userId, dto);
+  }
 }

@@ -296,7 +296,6 @@ export class CoursesController {
             req.user.userId,
         );
     }
-
     
 
 
