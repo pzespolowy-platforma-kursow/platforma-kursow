@@ -9,7 +9,6 @@ const Course = ({course}) => {
                     <time dateTime={course.datetime} className="text-black">
                     {course.created_at}
                     </time>
-                    <span className="font-medium">{course.tags ? course.tags[0] : null}</span>
                     <Link
                     to={course.category ? course.category.href :null}
                     className="relative z-10 rounded-full bg-open-know-tertiary px-3 py-1.5 font-medium text-black hover:bg-open-know-secondary hover:text-white"
@@ -26,6 +25,13 @@ const Course = ({course}) => {
                     </Link>
                     </h3>
                     <p className="mt-5 line-clamp-3 text-sm/6 text-black">{course.shortDescription ? course.shortDescription : (course.description ? course.description : null)}</p>
+                    {course.tags && course.tags.length > 0 && (
+                        <div className="mt-2 flex flex-wrap gap-x-2 gap-y-1">
+                            {course.tags.map((tag, i) => (
+                                <span key={i} className="text-xs font-medium text-open-know-secondary">{tag}</span>
+                            ))}
+                        </div>
+                    )}
                 </div>
                 <div className="relative mt-8 flex items-center gap-x-4 justify-self-end">
                     {

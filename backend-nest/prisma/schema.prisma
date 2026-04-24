@@ -62,6 +62,7 @@ model courses {
   name            String            @db.VarChar(255)
   description     String?           @db.Text
   shortDescription String?          @db.Text @map("short_description")
+  tags            String[]          @default([])
   author          Int
   access          accesslevel
   draft           Boolean           @default(false)
