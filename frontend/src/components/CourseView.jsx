@@ -7,6 +7,7 @@ import { useEffect, useState } from "react"
 import coursesService from "../service/courses"
 import { setUserCourses } from "../reducers/userReducer"
 import { WarnModal } from "./WarnModal"
+import StarRating from "./atoms/StarRating"
 const TreeElem = ({name}) => {
     return (
         <div className="flex gap-x-3">
@@ -43,6 +44,8 @@ export const CourseView = () => {
     const [description,setDescription] = useState({})
     const [isApplying, setIsApplying] = useState(false)
     const [hasApplied, setHasApplied] = useState(false)
+    const [hoverRating, setHoverRating] = useState(0)
+    const [userRating, setUserRating] = useState(0)
     const modalAbortHandler = () => {
         setModalVisible(false)
     }
@@ -86,6 +89,13 @@ export const CourseView = () => {
         }
         getDescription()  
     },[])
+
+    const handleRate = async (rating) => {
+        if (!user) return
+        const updated = await coursesService.rateCourse(id, rating)
+        setDescription(prev => ({ ...prev, ...updated }))
+        setUserRating(rating)
+    }
     const currentCourse = user && user.courses &&  user.courses.filter(c=>c.id==id)[0]
     const isPartialCourse = description.access === 'partial'
     const canApplyToPartialCourse = isPartialCourse && !currentCourse
@@ -131,7 +141,28 @@ export const CourseView = () => {
                     <div className="flex items-center text-sm gap-x-1">
                         {accessCategories.filter(c=>c.apiName==description.access)[0]?.icon} 
                         {accessCategories.filter(c=>c.apiName==description.access)[0]?.name}
-                        </div>
+                    </div>
+                    <div className="flex items-center gap-x-3 mt-1">
+                        <StarRating avgRating={description.avgRating} ratingCount={description.ratingCount} />
+                        {user && (
+                            <div className="flex items-center gap-x-1 text-sm text-gray-400">
+                                <span>Oceń:</span>
+                                {[1,2,3,4,5].map(i => (
+                                    <button
+                                        key={i}
+                                        className={`text-xl leading-none ${
+                                            i <= (hoverRating || userRating) ? 'text-open-know-secondary' : 'text-gray-300'
+                                        } hover:text-open-know-secondary`}
+                                        onMouseEnter={() => setHoverRating(i)}
+                                        onMouseLeave={() => setHoverRating(0)}
+                                        onClick={() => handleRate(i)}
+                                    >
+                                        ★
+                                    </button>
+                                ))}
+                            </div>
+                        )}
+                    </div>
                 </div>
                 
                 <div className="mt-5">{description.description || courseDesc}</div>

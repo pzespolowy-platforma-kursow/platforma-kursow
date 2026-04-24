@@ -9,9 +9,15 @@ import { InvitesService } from 'src/invite/invite.service';
 export class CoursesService {
     constructor(private prisma: PrismaService, private inviteService: InvitesService) { }
 
+    private computeRating(ratings: { rating: number }[]) {
+        if (ratings.length === 0) return { avgRating: null, ratingCount: 0 };
+        const avg = ratings.reduce((s, r) => s + r.rating, 0) / ratings.length;
+        return { avgRating: Math.round(avg * 10) / 10, ratingCount: ratings.length };
+    }
+
     // GET /courses
-    findPublic() {
-        return this.prisma.courses.findMany({
+    async findPublic() {
+        const courses = await this.prisma.courses.findMany({
             where: {
                 access: {
                     in: ['public', 'partial'],
@@ -26,8 +32,13 @@ export class CoursesService {
                 access: true,
                 created_at: true,
                 author: true,
+                ratings: { select: { rating: true } },
             },
         });
+        return courses.map(({ ratings, ...rest }) => ({
+            ...rest,
+            ...this.computeRating(ratings),
+        }));
     }
 
     getMyCourses(userId: number) {
@@ -142,8 +153,8 @@ export class CoursesService {
 
 
     // GET /courses/:id
-    findOne(id: number) {
-        return this.prisma.courses.findUnique({
+    async findOne(id: number) {
+        const course = await this.prisma.courses.findUnique({
             where: { id },
             select: {
                 id: true,
@@ -154,8 +165,12 @@ export class CoursesService {
                 access: true,
                 created_at: true,
                 author: true,
+                ratings: { select: { rating: true } },
             },
         });
+        if (!course) return null;
+        const { ratings, ...rest } = course;
+        return { ...rest, ...this.computeRating(ratings) };
     }
 
     // GET /courses/:id/description
@@ -167,6 +182,8 @@ export class CoursesService {
             orderBy: { created_at: 'asc' },
         });
         if (!course) throw new NotFoundException('Course not found');
+        const ratings = await this.prisma.courseRating.findMany({ where: { courseId: courseId }, select: { rating: true } });
+        const ratingInfo = this.computeRating(ratings);
         // public: everyone can see
         if (course.access === 'public') return { 
             name:course.name,
@@ -176,7 +193,8 @@ export class CoursesService {
             materials:materials.map(m=>({
                 id:m.uniqueid,
                 title:m.name
-            })) 
+            })),
+            ...ratingInfo,
         };
 
         // hidden: only author
@@ -190,7 +208,8 @@ export class CoursesService {
                 materials:materials.map(m=>({
                     id:m.uniqueid,
                     title:m.name
-                })) 
+                })),
+                ...ratingInfo,
             };
         }
         
@@ -204,7 +223,8 @@ export class CoursesService {
                 materials:materials.map(m=>({
                     id:m.uniqueid,
                     title:m.name
-                })) 
+                })),
+                ...ratingInfo,
             };
         }
         return { 
@@ -215,7 +235,8 @@ export class CoursesService {
             materials:materials.map(m=>({
                 id:m.uniqueid,
                 title:m.name
-            })) 
+            })),
+            ...ratingInfo,
         };
     }
 
@@ -665,5 +686,19 @@ export class CoursesService {
         return this.prisma.courses.update({ where: { id: courseId }, data });
     }
 
+    // POST /courses/:id/rate
+    async rateCourse(courseId: number, userId: number, rating: number) {
+        const course = await this.prisma.courses.findUnique({ where: { id: courseId } });
+        if (!course) throw new NotFoundException('Course not found');
+
+        await this.prisma.courseRating.upsert({
+            where: { userId_courseId: { userId, courseId } },
+            update: { rating },
+            create: { userId, courseId, rating },
+        });
+
+        const ratings = await this.prisma.courseRating.findMany({ where: { courseId }, select: { rating: true } });
+        return this.computeRating(ratings);
+    }
 
 }

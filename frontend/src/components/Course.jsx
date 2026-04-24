@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom"
+import StarRating from "./atoms/StarRating"
 const Course = ({course}) => { 
     if (course==null) return null
     return(<>
@@ -32,6 +33,9 @@ const Course = ({course}) => {
                             ))}
                         </div>
                     )}
+                    <div className="mt-2">
+                        <StarRating avgRating={course.avgRating} ratingCount={course.ratingCount} />
+                    </div>
                 </div>
                 <div className="relative mt-8 flex items-center gap-x-4 justify-self-end">
                     {

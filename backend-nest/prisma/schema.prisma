@@ -74,6 +74,7 @@ model courses {
   users           users             @relation(fields: [author], references: [id], onDelete: Cascade, onUpdate: NoAction)
   userscourses    userscourses[]
   relatedInvites  Invites_hidden[]
+  ratings         CourseRating[]
 
   @@index([author], map: "idx_courses_author")
 }
@@ -88,6 +89,7 @@ model users {
   partialInvites  Invites_partial[] @relation("PartialInviteApplicant")
   userscourses    userscourses[]
   invitesCreated  Invites_hidden[]
+  ratings         CourseRating[]
 }
 
 model Draft {
@@ -155,4 +157,18 @@ enum accesslevel {
 enum partialapplicationstatus {
   accepted
   not_accepted
+}
+
+model CourseRating {
+  uniqueid  Int      @id @default(autoincrement())
+  userId    Int
+  courseId  Int
+  rating    Int
+  createdAt DateTime @default(now()) @db.Timestamp(6)
+  user      users    @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  course    courses  @relation(fields: [courseId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@unique([userId, courseId], map: "unique_user_course_rating")
+  @@index([courseId], map: "idx_courserating_courseid")
+  @@map("courseratings")
 }

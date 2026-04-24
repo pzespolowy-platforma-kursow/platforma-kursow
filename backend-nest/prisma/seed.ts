@@ -1094,6 +1094,54 @@ const updatedMaterials = [
       }
     }
   }
+
+  // 7. Course Ratings
+  const ratingsData = [
+    // Course 1: React Basics — wysoka ocena
+    { userId: 4, courseId: 1, rating: 5 }, { userId: 5, courseId: 1, rating: 4 }, { userId: 6, courseId: 1, rating: 5 },
+    { userId: 7, courseId: 1, rating: 4 }, { userId: 8, courseId: 1, rating: 5 },
+    // Course 2: Node.js API Development
+    { userId: 1, courseId: 2, rating: 4 }, { userId: 3, courseId: 2, rating: 3 }, { userId: 9, courseId: 2, rating: 5 },
+    { userId: 10, courseId: 2, rating: 4 },
+    // Course 3: PostgreSQL Fundamentals
+    { userId: 1, courseId: 3, rating: 3 }, { userId: 2, courseId: 3, rating: 4 }, { userId: 4, courseId: 3, rating: 3 },
+    // Course 5: Advanced React Patterns
+    { userId: 2, courseId: 5, rating: 5 }, { userId: 6, courseId: 5, rating: 5 }, { userId: 7, courseId: 5, rating: 4 },
+    { userId: 9, courseId: 5, rating: 5 },
+    // Course 6: TypeScript for JS Developers
+    { userId: 1, courseId: 6, rating: 5 }, { userId: 3, courseId: 6, rating: 4 }, { userId: 5, courseId: 6, rating: 5 },
+    { userId: 8, courseId: 6, rating: 4 }, { userId: 10, courseId: 6, rating: 5 },
+    // Course 7: Docker & Containers
+    { userId: 2, courseId: 7, rating: 4 }, { userId: 3, courseId: 7, rating: 5 }, { userId: 5, courseId: 7, rating: 4 },
+    { userId: 9, courseId: 7, rating: 3 },
+    // Course 9: UI/UX Essentials
+    { userId: 1, courseId: 9, rating: 3 }, { userId: 3, courseId: 9, rating: 4 }, { userId: 5, courseId: 9, rating: 2 },
+    // Course 11: Frontend Performance Tuning
+    { userId: 2, courseId: 11, rating: 4 }, { userId: 4, courseId: 11, rating: 5 }, { userId: 6, courseId: 11, rating: 4 },
+    // Course 12: Testing with Jest
+    { userId: 1, courseId: 12, rating: 5 }, { userId: 3, courseId: 12, rating: 5 }, { userId: 7, courseId: 12, rating: 4 },
+    { userId: 8, courseId: 12, rating: 5 },
+    // Course 13: CI/CD with GitHub Actions
+    { userId: 2, courseId: 13, rating: 4 }, { userId: 4, courseId: 13, rating: 4 }, { userId: 5, courseId: 13, rating: 3 },
+    // Course 16: Advanced TypeScript
+    { userId: 1, courseId: 16, rating: 5 }, { userId: 3, courseId: 16, rating: 4 },
+    // Course 21: Data Structures in JS
+    { userId: 2, courseId: 21, rating: 4 }, { userId: 4, courseId: 21, rating: 3 }, { userId: 6, courseId: 21, rating: 4 },
+    // Course 25: Microservices with NestJS
+    { userId: 1, courseId: 25, rating: 5 }, { userId: 3, courseId: 25, rating: 5 }, { userId: 5, courseId: 25, rating: 4 },
+    // Course 30: Intro to Machine Learning
+    { userId: 2, courseId: 30, rating: 3 }, { userId: 4, courseId: 30, rating: 4 }, { userId: 6, courseId: 30, rating: 3 },
+  ];
+
+  for (const r of ratingsData) {
+    const mappedUserId = usersCreated[(r.userId - 1) % usersCreated.length];
+    const mappedCourseId = coursesCreated[(r.courseId - 1) % coursesCreated.length];
+    await prisma.courseRating.upsert({
+      where: { userId_courseId: { userId: mappedUserId, courseId: mappedCourseId } },
+      update: { rating: r.rating },
+      create: { userId: mappedUserId, courseId: mappedCourseId, rating: r.rating },
+    });
+  }
 }
 
 main()

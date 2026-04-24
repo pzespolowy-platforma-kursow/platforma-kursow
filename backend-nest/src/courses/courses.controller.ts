@@ -14,6 +14,7 @@ import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { CreateMaterialDto } from './dto/create-material.dto';
 import { CreateMaterialPageDto } from './dto/create-material-page.dto';
 import { UpdateCourseDescriptionDto } from './dto/update-course-description.dto';
+import { CreateCourseRatingDto } from './dto/create-course-rating.dto';
 import { InvitesService } from 'src/invite/invite.service';
 import { ApiBearerAuth, ApiBody, ApiQuery } from '@nestjs/swagger';
 
@@ -297,7 +298,16 @@ export class CoursesController {
         );
     }
 
-    
+    @ApiBearerAuth()
+    @UseGuards(JwtAuthGuard)
+    @Post(':id/rate')
+    rateCourse(
+        @Param('id') id: string,
+        @Body() dto: CreateCourseRatingDto,
+        @Req() req,
+    ) {
+        return this.coursesService.rateCourse(Number(id), req.user.userId, dto.rating);
+    }
 
 
 }
