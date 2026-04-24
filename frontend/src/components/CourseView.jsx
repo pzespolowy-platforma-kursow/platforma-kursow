@@ -46,6 +46,9 @@ export const CourseView = () => {
     const [hasApplied, setHasApplied] = useState(false)
     const [hoverRating, setHoverRating] = useState(0)
     const [userRating, setUserRating] = useState(0)
+    const [reviews, setReviews] = useState([])
+    const [reviewText, setReviewText] = useState('')
+    const [isSubmittingReview, setIsSubmittingReview] = useState(false)
     const modalAbortHandler = () => {
         setModalVisible(false)
     }
@@ -87,7 +90,12 @@ export const CourseView = () => {
             const description = await coursesService.getCourseDescription(id);
             setDescription(description)
         }
-        getDescription()  
+        async function getReviews() {
+            const data = await coursesService.getReviews(id)
+            setReviews(data)
+        }
+        getDescription()
+        getReviews()
     },[])
 
     const handleRate = async (rating) => {
@@ -95,6 +103,19 @@ export const CourseView = () => {
         const updated = await coursesService.rateCourse(id, rating)
         setDescription(prev => ({ ...prev, ...updated }))
         setUserRating(rating)
+    }
+    const handleAddReview = async (e) => {
+        e.preventDefault()
+        if (!reviewText.trim()) return
+        try {
+            setIsSubmittingReview(true)
+            const newReview = await coursesService.addReview(id, reviewText.trim())
+            setReviews(prev => [newReview, ...prev.filter(r => r.uniqueid !== newReview.uniqueid)])
+            setReviewText('')
+            setDescription(prev => ({ ...prev, reviewCount: (prev.reviewCount || 0) + (reviews.some(r => r.uniqueid === newReview.uniqueid) ? 0 : 1) }))
+        } finally {
+            setIsSubmittingReview(false)
+        }
     }
     const currentCourse = user && user.courses &&  user.courses.filter(c=>c.id==id)[0]
     const isPartialCourse = description.access === 'partial'
@@ -144,6 +165,14 @@ export const CourseView = () => {
                     </div>
                     <div className="flex items-center gap-x-3 mt-1">
                         <StarRating avgRating={description.avgRating} ratingCount={description.ratingCount} />
+                        {description.reviewCount > 0 && (
+                            <a
+                                href="#reviews"
+                                className="text-sm text-open-know-secondary hover:underline"
+                            >
+                                {description.reviewCount} {description.reviewCount === 1 ? 'opinia' : description.reviewCount < 5 ? 'opinie' : 'opinii'}
+                            </a>
+                        )}
                         {user && (
                             <div className="flex items-center gap-x-1 text-sm text-gray-400">
                                 <span>Oceń:</span>
@@ -175,6 +204,45 @@ export const CourseView = () => {
                         </PrimaryButton>
                       </div>
                     )}
+
+                <div id="reviews" className="mt-8">
+                    <div className="text-lg text-open-know-secondary mb-4">Opinie</div>
+                    {user && (
+                        <form onSubmit={handleAddReview} className="mb-6 flex flex-col gap-y-2">
+                            <textarea
+                                className="w-full border border-gray-300 rounded-md p-2 text-sm resize-none focus:outline-none focus:border-open-know-secondary"
+                                rows={3}
+                                placeholder="Napisz swoją opinię..."
+                                value={reviewText}
+                                onChange={e => setReviewText(e.target.value)}
+                            />
+                            <div className="flex justify-end">
+                                <button
+                                    type="submit"
+                                    disabled={isSubmittingReview || !reviewText.trim()}
+                                    className="bg-open-know-primary text-white rounded-md px-4 py-2 text-sm font-medium disabled:opacity-50"
+                                >
+                                    {isSubmittingReview ? 'Wysyłanie...' : 'Dodaj opinię'}
+                                </button>
+                            </div>
+                        </form>
+                    )}
+                    {reviews.length === 0 ? (
+                        <div className="text-sm text-gray-400">Brak opinii dla tego kursu.</div>
+                    ) : (
+                        <div className="flex flex-col gap-y-4">
+                            {reviews.map(review => (
+                                <div key={review.uniqueid} className="border border-gray-200 rounded-md p-3">
+                                    <div className="flex items-center justify-between mb-1">
+                                        <span className="text-sm font-medium text-open-know-secondary">{review.user?.name}</span>
+                                        <span className="text-xs text-gray-400">{new Date(review.createdAt).toLocaleDateString('pl-PL')}</span>
+                                    </div>
+                                    <div className="text-sm text-gray-700">{review.content}</div>
+                                </div>
+                            ))}
+                        </div>
+                    )}
+                </div>
             </div>
         </div>
     )

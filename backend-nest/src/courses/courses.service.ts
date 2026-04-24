@@ -184,60 +184,27 @@ export class CoursesService {
         if (!course) throw new NotFoundException('Course not found');
         const ratings = await this.prisma.courseRating.findMany({ where: { courseId: courseId }, select: { rating: true } });
         const ratingInfo = this.computeRating(ratings);
-        // public: everyone can see
-        if (course.access === 'public') return { 
-            name:course.name,
-            description: course.description ,
-            author:author?.name,
-            access:course.access,
-            materials:materials.map(m=>({
-                id:m.uniqueid,
-                title:m.name
-            })),
+        const reviewCount = await this.prisma.courseReview.count({ where: { courseId: courseId } });
+        const basePayload = {
+            name: course.name,
+            description: course.description,
+            author: author?.name,
+            access: course.access,
+            materials: materials.map(m => ({ id: m.uniqueid, title: m.name })),
             ...ratingInfo,
+            reviewCount,
         };
+        // public: everyone can see
+        if (course.access === 'public') return basePayload;
 
         // hidden: only author
         if (course.access === 'hidden') {
             if (course.author !== userId) throw new ForbiddenException();
-            return { 
-                name:course.name,
-                description: course.description ,
-                author:author?.name,
-                access:course.access,
-                materials:materials.map(m=>({
-                    id:m.uniqueid,
-                    title:m.name
-                })),
-                ...ratingInfo,
-            };
+            return basePayload;
         }
         
         // partial: description is public, but materials stay restricted
-        if (course.access === 'partial') {
-            return { 
-                name:course.name,
-                description: course.description ,
-                author:author?.name,
-                access:course.access,
-                materials:materials.map(m=>({
-                    id:m.uniqueid,
-                    title:m.name
-                })),
-                ...ratingInfo,
-            };
-        }
-        return { 
-            name:course.name,
-            description: course.description ,
-            author:author?.name,
-            access:course.access,
-            materials:materials.map(m=>({
-                id:m.uniqueid,
-                title:m.name
-            })),
-            ...ratingInfo,
-        };
+        return basePayload;
     }
 
     // POST /courses
@@ -699,6 +666,43 @@ export class CoursesService {
 
         const ratings = await this.prisma.courseRating.findMany({ where: { courseId }, select: { rating: true } });
         return this.computeRating(ratings);
+    }
+
+    // GET /courses/:id/reviews
+    async getReviews(courseId: number) {
+        const course = await this.prisma.courses.findUnique({ where: { id: courseId } });
+        if (!course) throw new NotFoundException('Course not found');
+
+        return this.prisma.courseReview.findMany({
+            where: { courseId },
+            select: {
+                uniqueid: true,
+                content: true,
+                createdAt: true,
+                user: { select: { name: true } },
+            },
+            orderBy: { createdAt: 'desc' },
+        });
+    }
+
+    // POST /courses/:id/review
+    async addReview(courseId: number, userId: number, content: string) {
+        const course = await this.prisma.courses.findUnique({ where: { id: courseId } });
+        if (!course) throw new NotFoundException('Course not found');
+
+        const review = await this.prisma.courseReview.upsert({
+            where: { userId_courseId: { userId, courseId } },
+            update: { content },
+            create: { userId, courseId, content },
+            select: {
+                uniqueid: true,
+                content: true,
+                createdAt: true,
+                user: { select: { name: true } },
+            },
+        });
+
+        return review;
     }
 
 }

@@ -1142,6 +1142,46 @@ const updatedMaterials = [
       create: { userId: mappedUserId, courseId: mappedCourseId, rating: r.rating },
     });
   }
+
+  // 8. Course Reviews
+  const reviewsData: { userId: number; courseId: number; content: string }[] = [
+    // Course 1: React Basics
+    { userId: 4, courseId: 1, content: 'Świetny kurs! Bardzo jasne wyjaśnienia, polecam każdemu początkującemu.' },
+    { userId: 5, courseId: 1, content: 'Dużo praktycznych przykładów, łatwo zrozumieć nawet trudniejsze zagadnienia.' },
+    { userId: 6, courseId: 1, content: 'Materiał dobrze ustrukturyzowany, nauczyłem się naprawdę dużo.' },
+    // Course 2: Node.js API Development
+    { userId: 1, courseId: 2, content: 'Solidny kurs z Node.js. Tempo jest dobre, dobrze tłumaczy async/await.' },
+    { userId: 3, courseId: 2, content: 'Mógłby być więcej materiału o obsłudze błędów, ale ogólnie polecam.' },
+    { userId: 9, courseId: 2, content: 'Zbudowałem swoje pierwsze API po tym kursie. Bardzo praktyczne podejście.' },
+    // Course 3: PostgreSQL Fundamentals
+    { userId: 1, courseId: 3, content: 'Dobry wstęp do PostgreSQL, choć brakuje mi więcej przykładów z indeksami.' },
+    { userId: 2, courseId: 3, content: 'Treść merytoryczna i przystępna. Sekcja o JOIN-ach szczególnie wartościowa.' },
+    // Course 5: Advanced React Patterns
+    { userId: 2, courseId: 5, content: 'Najlepszy zaawansowany kurs z Reacta jaki widziałem. Wzorce są świetnie wyjaśnione.' },
+    { userId: 6, courseId: 5, content: 'Context API i hooks omówione szczegółowo. Bardzo polecam.' },
+    { userId: 7, courseId: 5, content: 'Trochę trudny na początku, ale warto. Dużo wiedzy w jednym miejscu.' },
+    // Course 6: TypeScript for JS Developers
+    { userId: 1, courseId: 6, content: 'TypeScript przestał być dla mnie tajemnicą dzięki temu kursowi. Rewelacja.' },
+    { userId: 3, courseId: 6, content: 'Przejście z JS na TS nigdy nie było prostsze. Super materiały.' },
+    { userId: 5, courseId: 6, content: 'Generyki i dekoratory wreszcie zrozumiałe. Polecam z całego serca.' },
+    // Course 7: Docker & Containers
+    { userId: 2, courseId: 7, content: 'Kurs praktyczny i konkretny. Po pierwszym dniu miałem działający kontener.' },
+    { userId: 3, courseId: 7, content: 'Docker compose wyjaśniony w sposób naprawdę przystępny.' },
+    // Course 12: Testing with Jest
+    { userId: 1, courseId: 12, content: 'Testy jednostkowe przestały być dla mnie czarną magią. Kurs bardzo pomocy.' },
+    { userId: 3, courseId: 12, content: 'Mockowanie i snapshoty omówione dokładnie. Wreszcie rozumiem TDD.' },
+    { userId: 7, courseId: 12, content: 'Dobre ćwiczenia, dużo kodu do pisania samodzielnie – właśnie tego potrzebowałem.' },
+  ];
+
+  for (const rev of reviewsData) {
+    const mappedUserId = usersCreated[(rev.userId - 1) % usersCreated.length];
+    const mappedCourseId = coursesCreated[(rev.courseId - 1) % coursesCreated.length];
+    await prisma.courseReview.upsert({
+      where: { userId_courseId: { userId: mappedUserId, courseId: mappedCourseId } },
+      update: { content: rev.content },
+      create: { userId: mappedUserId, courseId: mappedCourseId, content: rev.content },
+    });
+  }
 }
 
 main()

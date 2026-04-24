@@ -15,6 +15,7 @@ import { CreateMaterialDto } from './dto/create-material.dto';
 import { CreateMaterialPageDto } from './dto/create-material-page.dto';
 import { UpdateCourseDescriptionDto } from './dto/update-course-description.dto';
 import { CreateCourseRatingDto } from './dto/create-course-rating.dto';
+import { CreateCourseReviewDto } from './dto/create-course-review.dto';
 import { InvitesService } from 'src/invite/invite.service';
 import { ApiBearerAuth, ApiBody, ApiQuery } from '@nestjs/swagger';
 
@@ -307,6 +308,22 @@ export class CoursesController {
         @Req() req,
     ) {
         return this.coursesService.rateCourse(Number(id), req.user.userId, dto.rating);
+    }
+
+    @Get(':id/reviews')
+    getReviews(@Param('id') id: string) {
+        return this.coursesService.getReviews(Number(id));
+    }
+
+    @ApiBearerAuth()
+    @UseGuards(JwtAuthGuard)
+    @Post(':id/review')
+    addReview(
+        @Param('id') id: string,
+        @Body() dto: CreateCourseReviewDto,
+        @Req() req,
+    ) {
+        return this.coursesService.addReview(Number(id), req.user.userId, dto.content);
     }
 
 
