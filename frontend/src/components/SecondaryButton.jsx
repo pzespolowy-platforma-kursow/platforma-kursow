@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom"
 export const SecondaryButtonSubmit = (props) =>{
-   <button
+   return <button
         onClick={props.clickHandler?()=>props.clickHandler():()=>null}
         type="submit"
         className="bg-open-know-secondary

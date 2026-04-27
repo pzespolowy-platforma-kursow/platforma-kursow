@@ -87,6 +87,14 @@ const getCourseDescription = async (id) =>{
     const resultData = (await axios.get(`${baseUrl}/courses/${id}/description`)).data
     return resultData
 }
+const updateCourseDescription = async (description,id) => {
+    const result = (await axios.post(`${baseUrl}/courses/${id}/description`,{description},getAuthConfig(true))).data
+    return result
+}
+const createMaterialPage = async (content, courseId,materialId) => {
+    const result = (await axios.post(`${baseUrl}/courses/${courseId}/materials/${materialId}/pages`,{content},getAuthConfig(true)))
+    return result
+}
 export default {
     getAllCourses,
     getMyCourses,
@@ -102,5 +110,7 @@ export default {
     getCourseDescription,
     getMaterials,
     getMaterialPage,
-    viewMaterialPage
+    viewMaterialPage,
+    updateCourseDescription,
+    createMaterialPage
 }

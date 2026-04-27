@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import LoginForm from "./components/LoginForm";
 import { useDispatch, useSelector} from "react-redux";
-import { displayErrorMessage } from './reducers/errorMessageReducer'
+import { displayLoginError } from './reducers/errorMessageReducer'
 import loginService from './service/login'
 import coursesService from "./service/courses";
 import { setNewUser,deleteUser, setUserCourses } from "./reducers/userReducer";
@@ -15,6 +15,8 @@ import RegisterForm from "./components/RegisterForm";
 import { CourseView } from "./components/CourseView";
 import CourseMaterials from "./components/CourseMaterials";
 import CourseMaterialPage from "./components/CourseMaterialPage";
+import { ErrorModal } from "./components/ErrorModal";
+import { loginMessageProvider } from "./service/errorMessageProvider";
 const App = () =>{
   const dispatch =useDispatch();
   const [username,setUsername] =useState('')
@@ -31,7 +33,7 @@ const App = () =>{
       setPassword('')
       window.localStorage.setItem('OpenKnowUser', JSON.stringify(user))
     } catch (error) {
-      dispatch(displayErrorMessage(error.message, 5))
+      dispatch(displayLoginError(loginMessageProvider(error), 5))
       console.log(error)
     }
 }
@@ -61,6 +63,7 @@ const App = () =>{
     <div>
       <Router>
         <AppNavbar logoutHandler={(event)=>handleLogout(event)} />
+        <ErrorModal />
         <Routes>
           <Route path='/register' element={<RegisterForm />} />
           <Route path='/login' element={

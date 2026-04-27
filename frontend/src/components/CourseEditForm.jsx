@@ -1,0 +1,358 @@
+import { useSelector,useDispatch } from "react-redux"
+import { useEffect,useState } from "react"
+import { useParams,useNavigate, Navigate, Link } from "react-router-dom"
+import coursesService from "../service/courses"
+import { setMaterialElement,setDraftMaterial } from "../reducers/draftMaterial"
+import PrimaryButton from "./PrimaryButton"
+import { PrimaryButtonSubmit } from "./PrimaryButton"
+import SecondaryButton, { SecondaryButtonSubmit } from './SecondaryButton'
+import { setDraftCourse } from "../reducers/draftCourseReducer"
+import { CourseForm } from "./CourseForm"
+import { DescriptionForm } from "./DescriptionForm"
+import { updateAuthoredCourse } from "../reducers/userReducer"
+import { difficultyLevels,materialTypes } from "../assets/labelDictionary"
+import { InputField } from "./atoms/InputField"
+import { TextArea } from "./atoms/TextArea"
+import { ChapterEditForm, ChapterForm } from "./ChapterForm"
+import { setDraftPage, setEditedSectionId } from "../reducers/draftPage"
+import { displayGeneralError } from "../reducers/errorMessageReducer"
+import { materialsMessageProvider } from "../service/errorMessageProvider"
+import { SelectField } from "./atoms/SelectField"
+export const NewMaterialChapterForm =({handleSave}) =>{
+    const draftMaterial = useSelector(state =>state.draftMaterial)
+    console.log(draftMaterial)
+    const pageCount = draftMaterial  && draftMaterial.elementsNumber
+    const {pageId,materialId,courseId} = useParams();
+    const pages = draftMaterial  && draftMaterial.elements
+    const page = pages[pageId-1]
+    
+    const dispatch = useDispatch()
+    
+   
+    if(!draftMaterial)
+        return <Navigate to="../" />
+
+    return(
+         <div className="flex min-h-full justify-center ">
+            <div className="w-7/10 flex flex-col gap-y-4">
+            <div className="flex flex-cols items-center justify-between ">
+                <div className="font-semibold text-3xl text-open-know-secondary">
+                Rozdział {pageId}/{pageCount}
+                </div>
+                <div></div>
+                <div className="flex gap-x-2">
+                    {pageId>1? 
+                    <SecondaryButton href={
+                        materialId ?
+                        `../${parseInt(materialId)}/${(parseInt(pageId)-1).toString()}`
+                        :
+                         `../${(parseInt(pageId)-1).toString()}`
+                        }
+                        //clickHandler={handlePageChange}
+                    >
+                       Poprzednia
+                    </SecondaryButton>
+                    : null}
+                    {pageId<pageCount? 
+                    <SecondaryButton 
+                        href={
+                        materialId ?
+                        `../${parseInt(materialId)}/${(parseInt(pageId)+1).toString()}`
+                        :
+                         `../${(parseInt(pageId)+1).toString()}`
+                        }
+                        clickHandler={handleSave}
+                    >
+                        Następ  na
+                    </SecondaryButton>
+                    : null }
+                    {
+                        pageId ==pageCount?
+                        <PrimaryButton clickHandler={handleSave}
+                            href="../../"
+                        >
+                            Zakończ
+                        </PrimaryButton>
+
+                        : null
+                    }
+                </div>
+            </div>
+            <div>Tytuł</div>
+            <div>
+                <InputField
+                    value={page.title}
+                    onChange={(e)=>dispatch(setMaterialElement({...page,title:e.target.value}))}
+                />
+            </div>
+            <div className="h-6/10">
+                <TextArea
+                    value={page.content && page.content.paragraphs.join("\n")}
+                    onChange={(e)=>dispatch(setMaterialElement({...page,
+                        content:{paragraphs:[...e.target.value.split("\n")]}}))}
+                />
+            </div>
+            </div>
+        </div>
+    )
+}
+const MaterialEditElem = ({children,...props}) =>{
+    return (
+         <div className="flex items-center bg-open-know-tertiary text-black p-2.5 rounded-md justify-between">
+                <div>{children}</div>
+                <SecondaryButton {...props}>Edytuj</SecondaryButton>
+        </div>
+    )
+}
+const NewMaterialElem = ({children}) => {
+    return (
+    <div className="flex items-center bg-open-know-secondary text-white p-2.5 rounded-md justify-between">
+        <div>{children}</div>
+        <PrimaryButton href='materials/new'>Edytuj</PrimaryButton>
+    </div>
+    )
+}
+export const CourseEditForm = () => {
+    const {courseId}= useParams();
+    const authoredCourses = useSelector(state => state.user.authoredCourses)
+    const editedCourse = authoredCourses && authoredCourses.filter(c=>c.id==courseId)[0]
+    console.log(authoredCourses)
+    const dispatch = useDispatch()
+    const navigate = useNavigate()
+    const [materials,setMaterials] = useState(null)
+    useEffect(() => {
+        async function getMaterials(){
+            try{
+                const courseMaterials = await coursesService.getMaterials(courseId)
+                setMaterials(courseMaterials)
+                console.log(courseMaterials)
+            }
+            catch(error) {
+                console.log(error)
+                dispatch(displayGeneralError(materialsMessageProvider(error)))
+            }
+        }
+        getMaterials()
+        dispatch(setDraftMaterial(null))
+    },[])
+    const handleEdit = (material) => {
+        dispatch(setDraftMaterial(material))
+        //navigate()
+    }
+    const handleEditGeneral = () => {
+        dispatch(setDraftCourse(editedCourse))
+    }
+    if(!editedCourse)
+        return <Navigate to="../" />
+    return (
+        <div className="flex h-full justify-center">
+            <div className="w-7/10 flex flex-col gap-y-2">
+            <Link className="text-sm font-medium text-open-know-secondary" to='../'>Powrót</Link>
+            <div className="w-full font-semibold text-2xl text-open-know-secondary">
+                Edytujesz kurs "{editedCourse?.name}"
+            </div>
+            <div className="flex flex-col h-[80%] justify-center gap-y-3">
+                <MaterialEditElem href='general' clickHandler={() =>handleEditGeneral()}>Podstawowe informacje</MaterialEditElem>
+                <MaterialEditElem href='description' clickHandler={() =>handleEditGeneral()}>Opis kursu</MaterialEditElem>
+                <div className="text-xl">Materiały:</div>
+                <NewMaterialElem >Dodaj materiał</NewMaterialElem>
+                <div className="flex flex-col overflow-auto h-full gap-y-2">
+                {materials && materials.map(
+                    material =>(
+                    <MaterialEditElem key={material.uniqueid} clickHandler={() => handleEdit(material)} href={`materials/${material.uniqueid}/1`}>
+                        {material.name}
+                    </MaterialEditElem>
+                ))
+                }
+                </div>
+                
+            </div>
+            </div>
+        </div>
+    )
+}
+
+export const NewMaterialForm = () => {
+    
+    
+    const [name,setName] = useState('')
+    const [pageNumber,setPageNumber] = useState(0)
+    const [points,setPoints] = useState(0)
+    const [selectedDifficultyLevel,setSelectedDifficultyLevel] = useState(difficultyLevels[0].id)
+    const [materialType,setMaterialType] = useState(materialTypes[0].id)
+    const dispatch = useDispatch()
+    const navigate = useNavigate()
+    const {courseId} = useParams()
+    const handleSubmit = async (e) => {
+        e.preventDefault()
+        dispatch(setDraftMaterial({
+            name,
+            elementsNumber:parseInt(pageNumber),
+            points:parseInt(points),
+            difficulty:difficultyLevels.find(d => d.id==selectedDifficultyLevel).name,
+            type:(materialTypes.find(m => m.id==materialType)).name,
+            elements:[...Array(parseInt(pageNumber)).keys()].map(k=>k+1).map(i=>Object({
+                id:i,
+                title:'',
+                lead:'',
+                content:{
+                    paragraphs:[]
+                }
+            }))
+        }))
+        const createdMaterial = await coursesService.createCourseContent({
+            name : name,
+            type: (materialTypes.find(m => m.id==materialType)).name,
+            content:{}
+            
+        },courseId)
+        navigate(`../${createdMaterial.uniqueid}/new/1`)
+    }
+    return(
+    <div className="flex min-h-full justify-center">
+        <div className="w-7/10 flex flex-col gap-y-2">
+            <div className="w-full text-2xl text-open-know-secondary">
+                Nowy materiał
+             </div>
+            <form className="flex flex-col gap-y-4" method="POST" onSubmit={handleSubmit}>
+                <div>
+                    <div className="text-medium" >Nazwa materiału</div>
+                    <div >
+                        <InputField
+                            value={name}
+                            onChange={(e)=>setName(e.target.value)}
+                        />
+                    </div>
+                </div>
+                <div>
+                    <div>Rodzaj materiału</div>
+                    <div>
+                    <SelectField options={materialTypes}  selectedId={materialType} onSelect={(id) => setMaterialType(id)} />
+                        
+                    </div>
+                </div>
+                <div>
+                <div className="grid grid-cols-3">
+                <div>{materialType==materialTypes[0].id && 'Liczba rozdziałów' || 'Liczba pytań'}</div>
+                <div>Liczba punktów</div>
+                <div>Poziom trudności</div>
+                </div>
+                <div className="grid grid-cols-3 gap-x-2">
+                <div>
+                    <InputField
+                        value={pageNumber}
+                        onChange={(e)=>setPageNumber(e.target.value)}
+                    />
+                </div> 
+                <div>
+                    <InputField
+                        value={points}
+                        onChange={(e)=>setPoints(e.target.value)}
+                    />
+                </div>
+                
+                <div>
+                    <SelectField selectedId={selectedDifficultyLevel} options={difficultyLevels} onSelect={(id) => setSelectedDifficultyLevel(id)} />
+                </div>
+               
+            </div>
+            </div>
+            <div className="flex justify-end">
+                <div className="flex gap-x-2">
+                    <SecondaryButton href="../../">Anuluj</SecondaryButton>
+                    <PrimaryButtonSubmit>Dalej</PrimaryButtonSubmit>
+                </div>
+                
+            </div>
+            </form>
+        </div>
+    </div>
+)
+}
+export const EditGeneral = () => {
+    const navigate =useNavigate()
+    const onSubmit = (e) => {
+        e.preventDefault()
+        //wyślij update i sprawdź odpowiedź
+        navigate('../')
+    }
+    return(
+        <div className="flex w-[100%] justify-center">
+            <div className="flex flex-col w-[100%] items-center ">
+                <div className="flex w-[100%] justify-center text-open-know-secondary text-2xl">Edytujesz podstawowe informacje</div>
+                <CourseForm handleSubmit={onSubmit} primaryLabel='Zapisz'/>
+            </div>
+        </div>
+    )
+}
+
+export const EditDescription = () => {
+    const navigate =useNavigate()
+    const dispatch = useDispatch()
+    const draftCourse = useSelector(state=>state.draftCourse)
+    const onSubmit = async (e) => {
+        e.preventDefault()
+        const updatedCourse = await coursesService.updateCourseDescription(draftCourse.description,draftCourse.id)
+        dispatch(updateAuthoredCourse(updatedCourse))
+        navigate('../')
+    }
+    return(
+        <div className="flex h-full w-[100%] justify-center">
+            <div className="flex flex-col h-full w-[80%] items-center gap-y-2">
+                <div className="flex justify-start text-open-know-secondary text-2xl">Edytujesz opis</div>
+                <DescriptionForm handleSubmit={onSubmit}/>
+            </div>
+        </div>
+    ) 
+}
+
+export const EditMaterial = () =>{
+    const {courseId,materialId,pageId} = useParams();
+    const draftMaterial = useSelector(state=>state.draftMaterial)
+    const pageNumber = parseInt(pageId)
+    const dispatch = useDispatch()
+    const handleSave = async () => {
+       
+    }
+    useEffect(()  => {
+        const getCurrentPage = async () => {
+            try{
+                dispatch(setDraftMaterial((await coursesService.getMaterials(courseId)).find(m=>m.uniqueid==materialId)))
+                dispatch(setDraftPage( (await coursesService.getMaterialPage(courseId,materialId,pageId))))
+                dispatch(setEditedSectionId(0))
+                console.log(0)
+            }
+            catch(error){
+                dispatch(displayGeneralError(materialsMessageProvider(error)))
+            }
+        }
+        getCurrentPage()
+    },[pageId])
+    return /*draftMaterial.type =='text' ? */(
+
+            <div className="flex h-full w-full flex-col">
+                <div className="flex w-full rounded-md p-2.5 outline-bg-tertiary justify-between">
+                    <div>
+                        {
+                            pageNumber > 1 && <SecondaryButton href={`../${pageId-1}`}>Poprzedni</SecondaryButton>
+                        }
+                        
+                    </div>
+                    <div>Edytujesz rozdział {pageNumber}/{draftMaterial?.pages_count}</div>
+                    <div>
+                        {
+                           pageNumber < draftMaterial?.pages_count
+                           && 
+                           <SecondaryButton href={`../${pageNumber+1}`}>Następny</SecondaryButton>
+                        }
+                    </div>
+                </div>
+                <ChapterEditForm handleSave={() => null}/>
+            </div>
+        )
+        /*:
+        (
+            //EditQuiz
+            <div>ToDo</div>
+        )*/
+}

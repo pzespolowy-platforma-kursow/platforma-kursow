@@ -224,8 +224,8 @@ export class CoursesService {
     }
 
     // POST /courses
-    create(data: CreateCourseDto, authorId: number) {
-        return this.prisma.courses.create({
+    async create(data: CreateCourseDto, authorId: number) {
+        const createdCourse= await this.prisma.courses.create({
             data: {
                 name: data.name,
                 description: data.description ?? undefined,
@@ -236,6 +236,15 @@ export class CoursesService {
                 }
             },
         });
+        console.log(createdCourse)
+        
+        await this.prisma.userscourses.create({
+            data: {
+                userid: authorId,
+                courseid: createdCourse.id
+            },
+        });
+        return createdCourse
     }
 
     async applyToPartialCourse(courseId: number, userId: number) {

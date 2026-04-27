@@ -42,7 +42,7 @@ function CourseMaterials() {
 
   return (
     <div className="mx-auto max-w-4xl px-6 py-6">
-      <h1 className="mb-6 text-3xl font-semibold text-open-know-secondary">
+      <h1 className="mb-6 text-2xl text-open-know-secondary">
         {courseName}
       </h1>
 
@@ -61,11 +61,12 @@ function CourseMaterials() {
                 to={`/course/${id}/materials/${material.uniqueid}`}
                 className="block px-5 py-4"
               >
-                <h2 className="text-xl font-medium text-black">{material.name}</h2>
+                <h2 className="font-medium text-black">{material.name}</h2>
                 <p className="mt-2 text-sm text-gray-600">
                   Otwórz osobną stronę materiału
                 </p>
               </Link>
+
             </li>
           ))}
         </ul>
