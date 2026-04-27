@@ -1,16 +1,15 @@
 import { AcademicCapIcon,CircleStackIcon,ChartBarIcon,TrashIcon,PencilIcon, ClipboardDocumentListIcon, KeyIcon } from "@heroicons/react/24/outline";
 import { useEffect, useState } from "react";
-import { useSelector } from "react-redux";
+import { useSelector, useDispatch } from "react-redux";
 import  PrimaryButton from "./PrimaryButton";
 import { PrimaryButtonSubmit } from "./PrimaryButton";
 import { Route,Navigate,Routes,Link} from "react-router-dom";
 import { NewCourseDescriptionForm, NewCourseForm, NewMaterial } from "./NewCourseForm";
 import { CourseEditForm, EditDescription, EditGeneral, EditMaterial,NewMaterialChapterForm,NewMaterialForm} from "./CourseEditForm";
 import coursesService from '../service/courses'
-import { useDispatch } from "react-redux";
-import { setUserAuthoredCourses, setUserCourses } from "../reducers/userReducer";
-import { CourseForm } from "./CourseForm";
+import { setNewUser, setUserCourses, setUserAuthoredCourses } from "../reducers/userReducer";
 import { initDraftCourse } from "../reducers/draftCourseReducer";
+import usersService from '../service/users'
 const coursesTableHeaders = ['Nazwa kursu','Data utworzenia','Dostęp','Liczba uczestników']
 const MyCourses = () =>{
     const user = useSelector(state=>state.user)
@@ -455,7 +454,53 @@ const MenuItem = (props) => {
 
 const UserDashboard = () =>{
     const newCourse = useSelector(state=>state.draftCourse)
+    const user = useSelector(state=>state.user)
+    const dispatch = useDispatch()
     const [selectedItem,setSelectedItem] = useState(menuItems[0])
+    const [showTokensModal, setShowTokensModal] = useState(false)
+    const [busyPurchase, setBusyPurchase] = useState(false)
+
+    const tokenOptions = [
+        { amount: 20, price: 10 },
+        { amount: 50, price: 20 },
+        { amount: 100, price: 38 },
+    ]
+
+    const getTokensCount = () => {
+        return user?.user?.tokens ?? user?.tokens ?? 0
+    }
+
+    const handleBuy = async (amount) => {
+        setBusyPurchase(true)
+        try {
+            const result = await usersService.addTokens(amount)
+            // result may contain updated user or tokens
+            const stored = JSON.parse(window.localStorage.getItem('OpenKnowUser')) || user
+            if (result?.user) {
+                const updated = { ...stored, user: result.user }
+                dispatch(setNewUser(updated))
+                window.localStorage.setItem('OpenKnowUser', JSON.stringify(updated))
+            } else if (typeof result?.tokens === 'number') {
+                const updated = { ...stored }
+                if (updated.user) updated.user.tokens = result.tokens
+                else updated.tokens = result.tokens
+                dispatch(setNewUser(updated))
+                window.localStorage.setItem('OpenKnowUser', JSON.stringify(updated))
+            } else {
+                // fallback: increment locally
+                const updated = { ...stored }
+                if (updated.user) updated.user.tokens = (updated.user.tokens ?? 0) + amount
+                else updated.tokens = (updated.tokens ?? 0) + amount
+                dispatch(setNewUser(updated))
+                window.localStorage.setItem('OpenKnowUser', JSON.stringify(updated))
+            }
+            setShowTokensModal(false)
+        } catch (err) {
+            console.error('Purchase failed', err)
+        } finally {
+            setBusyPurchase(false)
+        }
+    }
     
     return(
         <div className="flex max-h-80% h-[90vh] py-5 gap-x-2 mx-4 " >
@@ -478,7 +523,49 @@ const UserDashboard = () =>{
             }
             </div>
             <div className="w-4/5 h-10/10 outline-2 outline-open-know-tertiary p-4 rounded-md gap-x-4 flex-grow">
-            
+                <div className="flex justify-between items-center mb-4">
+                    <div />
+                    <div className="flex items-center gap-x-3">
+                        <div className="text-sm text-gray-600">Tokeny: <span className="font-bold text-open-know-primary">{getTokensCount()}</span></div>
+                        <button
+                            onClick={() => setShowTokensModal(true)}
+                            className="rounded-md bg-open-know-primary px-3 py-1 text-sm font-medium text-white"
+                        >
+                            Kup tokeny
+                        </button>
+                    </div>
+                </div>
+
+                {showTokensModal && (
+                    <div className="fixed inset-0 z-50 flex items-center justify-center">
+                        <div className="absolute inset-0 bg-black opacity-40" onClick={() => setShowTokensModal(false)} />
+                        <div className="bg-white rounded-md p-6 z-10 w-96">
+                            <h3 className="text-lg font-medium mb-4">Kup tokeny</h3>
+                            <table className="w-full mb-4">
+                                <tbody>
+                                    {tokenOptions.map(opt => (
+                                        <tr key={opt.amount} className="border-b">
+                                            <td className="py-3">{opt.amount} tokenów</td>
+                                            <td className="py-3 text-right">
+                                                <button
+                                                    onClick={() => handleBuy(opt.amount)}
+                                                    disabled={busyPurchase}
+                                                    className="rounded-md bg-open-know-primary px-3 py-1 text-sm font-medium text-white"
+                                                >
+                                                    {opt.price} zł
+                                                </button>
+                                            </td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
+                            <div className="flex justify-end">
+                                <button onClick={() => setShowTokensModal(false)} className="px-3 py-1 text-sm">Zamknij</button>
+                            </div>
+                        </div>
+                    </div>
+                )}
+
                 <Routes>
                     <Route path='/activecourses' element={<ActiveCourses />} />
                     <Route path='/' element={ <Navigate replace to='/dashboard/activecourses' />} />

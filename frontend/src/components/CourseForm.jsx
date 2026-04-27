@@ -41,8 +41,8 @@ export const CourseForm = ({handleSubmit,primaryLabel}) => {
             <div>
                  <InputField 
                     placeholder="#openknow #docker #projekt-zespołowy"
-                    value={draftCourse && draftCourse.tags}
-                    onChange={(e)=>dispatch(setDraftCourseTags(e.target.value.split(' ')))}
+                    value={draftCourse && (Array.isArray(draftCourse.tags) ? draftCourse.tags.join(' ') : (draftCourse.tags || ''))}
+                    onChange={(e)=>dispatch(setDraftCourseTags(e.target.value.split(' ').filter(t => t !== '')))}
                     name='tags'
                     required={false}
                 />
