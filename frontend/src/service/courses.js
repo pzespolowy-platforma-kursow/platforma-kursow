@@ -71,8 +71,9 @@ const createCourseContent = async (content,id) => {
     const createdContent = (await axios.post(`${baseUrl}/courses/${id}/content`,content, getAuthConfig(true))).data
     return createdContent
 }
-const enrollToCourse = async (id) => {
-    const enrollmentData = (await axios.post(`${baseUrl}/courses/${id}/enroll`,null, getAuthConfig(true))).data
+const enrollToCourse = async (id, inviteCode) => {
+    const body = inviteCode ? { code: inviteCode } : null
+    const enrollmentData = (await axios.post(`${baseUrl}/courses/${id}/enroll`, body, getAuthConfig(true))).data
     return enrollmentData
 }
 const applyToPartialCourse = async (id) => {
@@ -83,9 +84,25 @@ const leaveCourse = async (id) => {
     const resultData = (await axios.post(`${baseUrl}/courses/${id}/unenroll`,null, getAuthConfig(true))).data
     return resultData
 }
-const getCourseDescription = async (id) =>{
-    const resultData = (await axios.get(`${baseUrl}/courses/${id}/description`)).data
+const getCourseDescription = async (id, inviteCode) =>{
+    const params = inviteCode ? { code: inviteCode } : {}
+    const resultData = (await axios.get(`${baseUrl}/courses/${id}/description`, { ...getAuthConfig(), params })).data
     return resultData
+}
+const getCourseIdFromInvite = async (code) => {
+    const result = (await axios.get(`${baseUrl}/invite/code/${code}/course_id`)).data
+    return result
+}
+const getMyInvites = async () => {
+    const result = (await axios.get(`${baseUrl}/invite/by_me`, getAuthConfig(true))).data
+    return result
+}
+const createInvite = async (dto) => {
+    const result = (await axios.post(`${baseUrl}/invite`, dto, getAuthConfig(true))).data
+    return result
+}
+const deleteInvite = async (inviteId) => {
+    await axios.delete(`${baseUrl}/invite/${inviteId}`, getAuthConfig(true))
 }
 const updateCourseDescription = async (description,id) => {
     const result = (await axios.post(`${baseUrl}/courses/${id}/description`,{description},getAuthConfig(true))).data
@@ -112,5 +129,9 @@ export default {
     getMaterialPage,
     viewMaterialPage,
     updateCourseDescription,
-    createMaterialPage
+    createMaterialPage,
+    getCourseIdFromInvite,
+    getMyInvites,
+    createInvite,
+    deleteInvite,
 }

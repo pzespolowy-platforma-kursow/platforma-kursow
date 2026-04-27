@@ -1096,7 +1096,40 @@ const updatedMaterials = [
   }
 }
 
+async function seedInvites() {
+  console.log('Seeding invite codes for hidden courses...');
+
+  const hiddenCourseInvites = [
+    { name: 'Fullstack Project Workshop', code: 'fullstack-invite-2026', friendlyName: 'Zaproszenie ogólne – Fullstack Workshop' },
+    { name: 'Web Security Basics', code: 'websecurity-invite-2026', friendlyName: 'Zaproszenie ogólne – Web Security' },
+    { name: 'Secure Authentication', code: 'secureauth-invite-2026', friendlyName: 'Zaproszenie ogólne – Secure Authentication' },
+  ];
+
+  for (const entry of hiddenCourseInvites) {
+    const course = await prisma.courses.findFirst({ where: { name: entry.name } });
+    if (!course) continue;
+
+    await prisma.invites_hidden.upsert({
+      where: { code: entry.code },
+      update: {},
+      create: {
+        friendlyName: entry.friendlyName,
+        code: entry.code,
+        courseId: course.id,
+        validFrom: new Date('2025-01-01'),
+        validTo: new Date('2030-12-31'),
+        maxUses: 100,
+        createdById: course.author,
+        createdAt: new Date(),
+      },
+    });
+  }
+
+  console.log('Invite codes seeded.');
+}
+
 main()
+  .then(() => seedInvites())
   .catch((e) => {
     console.error(e);
     process.exit(1);

@@ -177,9 +177,21 @@ export class CoursesService {
             })) 
         };
 
-        // hidden: only author
+        // hidden: author, enrolled user, or user with valid invite code
         if (course.access === 'hidden') {
-            if (course.author !== userId) throw new ForbiddenException();
+            const isAuthor = course.author === userId;
+            if (!isAuthor) {
+                const enrolled = userId ? await this.prisma.userscourses.findUnique({
+                    where: { userid_courseid: { userid: userId, courseid: courseId } }
+                }) : null;
+                if (!enrolled) {
+                    if (!inviteCode) throw new ForbiddenException();
+                    const inviteCourseId = await this.inviteService.getCourseIdFromInvite(inviteCode).catch(() => null);
+                    if (inviteCourseId !== courseId) throw new ForbiddenException();
+                    const valid = await this.inviteService.isValid(inviteCode);
+                    if (!valid) throw new ForbiddenException();
+                }
+            }
             return { 
                 name:course.name,
                 description: course.description ,
@@ -342,7 +354,15 @@ export class CoursesService {
                 if(inviteCode) this.inviteService.ensureCanAcceptInvite(userId, inviteCode ?? "", courseId);
                 else throw noCode;
                 break;
-            case 'hidden': throw notAllowedToJoin;              // Should user be allowed to join hidden courses with an invite code?
+            case 'hidden':
+                if (!inviteCode) throw noCode;
+                {
+                    const inviteCourseId = await this.inviteService.getCourseIdFromInvite(inviteCode).catch(() => { throw noCode; });
+                    if (inviteCourseId !== courseId) throw noCode;
+                    const valid = await this.inviteService.isValid(inviteCode);
+                    if (!valid) throw new ForbiddenException('Invite code is invalid or expired');
+                }
+                break;
             default:
                 break;
         }
@@ -380,10 +400,14 @@ export class CoursesService {
             return this.getMaterialss(courseId);
         }
 
-        // 🔒 hidden → тільки автор
+        // 🔒 hidden → автор або записаний користувач
         if (course.access === 'hidden') {
             if (course.author !== userId) {
-                throw new ForbiddenException();
+                if (!userId) throw new UnauthorizedException();
+                const enrolled = await this.prisma.userscourses.findUnique({
+                    where: { userid_courseid: { userid: userId, courseid: courseId } }
+                });
+                if (!enrolled) throw new ForbiddenException();
             }
             return this.getMaterialss(courseId);
         }
@@ -520,7 +544,12 @@ export class CoursesService {
         if (!course) throw new NotFoundException('Course not found');
 
         // access check (reuse logic z getCourseContent)
-        if (course.access === 'hidden' && course.author !== userId) throw new ForbiddenException();
+        if (course.access === 'hidden' && course.author !== userId) {
+            const enrolled = userId ? await this.prisma.userscourses.findUnique({
+                where: { userid_courseid: { userid: userId, courseid: courseId } }
+            }) : null;
+            if (!enrolled) throw new ForbiddenException();
+        }
         if (course.access === 'partial' && userId) {
             const enrolled = await this.prisma.userscourses.findUnique({
                 where: { userid_courseid: { userid: userId, courseid: courseId } },
