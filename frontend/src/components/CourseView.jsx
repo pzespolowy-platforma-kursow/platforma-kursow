@@ -116,8 +116,11 @@ export const CourseView = () => {
 
             // update stored user tokens and courses locally so UI updates everywhere
             const stored = JSON.parse(window.localStorage.getItem('OpenKnowUser')) || user
-            // keep tokens and courses at top-level for consistent access
-            stored.tokens = (stored.tokens ?? 0) - cost
+            if (stored.user) {
+                stored.user = { ...stored.user, tokens: (stored.user.tokens ?? 0) - cost }
+            } else {
+                stored.tokens = (stored.tokens ?? 0) - cost
+            }
             stored.courses = myCourses
             dispatch(setNewUser(stored))
             window.localStorage.setItem('OpenKnowUser', JSON.stringify(stored))
