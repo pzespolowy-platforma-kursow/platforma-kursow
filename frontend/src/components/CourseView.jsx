@@ -5,6 +5,7 @@ import { GlobeAltIcon, LockClosedIcon, UserGroupIcon} from "@heroicons/react/24/
 import { WarnButton } from "./WarnButton"
 import { useEffect, useState } from "react"
 import coursesService from "../service/courses"
+import inboxService from "../service/inbox"
 import { setUserCourses } from "../reducers/userReducer"
 import { WarnModal } from "./WarnModal"
 import StarRating from "./atoms/StarRating"
@@ -49,6 +50,11 @@ export const CourseView = () => {
     const [reviews, setReviews] = useState([])
     const [reviewText, setReviewText] = useState('')
     const [isSubmittingReview, setIsSubmittingReview] = useState(false)
+    const [showQuestionForm, setShowQuestionForm] = useState(false)
+    const [questionSubject, setQuestionSubject] = useState('')
+    const [questionBody, setQuestionBody] = useState('')
+    const [isSendingQuestion, setIsSendingQuestion] = useState(false)
+    const [questionSent, setQuestionSent] = useState(false)
     const modalAbortHandler = () => {
         setModalVisible(false)
     }
@@ -117,6 +123,20 @@ export const CourseView = () => {
             setIsSubmittingReview(false)
         }
     }
+    const handleSendQuestion = async (e) => {
+        e.preventDefault()
+        if (!questionSubject.trim() || !questionBody.trim()) return
+        try {
+            setIsSendingQuestion(true)
+            await inboxService.sendQuestion(id, questionSubject.trim(), questionBody.trim())
+            setQuestionSent(true)
+            setQuestionSubject('')
+            setQuestionBody('')
+        } finally {
+            setIsSendingQuestion(false)
+        }
+    }
+
     const currentCourse = user && user.courses &&  user.courses.filter(c=>c.id==id)[0]
     const isPartialCourse = description.access === 'partial'
     const canApplyToPartialCourse = isPartialCourse && !currentCourse
@@ -243,6 +263,65 @@ export const CourseView = () => {
                         </div>
                     )}
                 </div>
+
+                {user && (
+                    <div className="mt-8">
+                        <div className="text-lg text-open-know-secondary mb-4">Zadaj pytanie autorowi</div>
+                        {questionSent ? (
+                            <div className="rounded-md bg-green-50 border border-green-200 px-4 py-3 text-sm text-green-700">
+                                Pytanie zostało wysłane! Odpowiedź znajdziesz w skrzynce odbiorczej.
+                                <button
+                                    type="button"
+                                    className="ml-3 underline"
+                                    onClick={() => setQuestionSent(false)}
+                                >
+                                    Zadaj kolejne pytanie
+                                </button>
+                            </div>
+                        ) : showQuestionForm ? (
+                            <form onSubmit={handleSendQuestion} className="flex flex-col gap-y-2">
+                                <input
+                                    type="text"
+                                    className="w-full border border-gray-300 rounded-md p-2 text-sm focus:outline-none focus:border-open-know-secondary"
+                                    placeholder="Temat pytania..."
+                                    value={questionSubject}
+                                    onChange={e => setQuestionSubject(e.target.value)}
+                                />
+                                <textarea
+                                    className="w-full border border-gray-300 rounded-md p-2 text-sm resize-none focus:outline-none focus:border-open-know-secondary"
+                                    rows={4}
+                                    placeholder="Treść pytania..."
+                                    value={questionBody}
+                                    onChange={e => setQuestionBody(e.target.value)}
+                                />
+                                <div className="flex gap-x-2 justify-end">
+                                    <button
+                                        type="button"
+                                        onClick={() => setShowQuestionForm(false)}
+                                        className="rounded-md border border-gray-300 px-4 py-2 text-sm text-gray-600 hover:bg-gray-50"
+                                    >
+                                        Anuluj
+                                    </button>
+                                    <button
+                                        type="submit"
+                                        disabled={isSendingQuestion || !questionSubject.trim() || !questionBody.trim()}
+                                        className="rounded-md bg-open-know-primary px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
+                                    >
+                                        {isSendingQuestion ? 'Wysyłanie...' : 'Wyślij pytanie'}
+                                    </button>
+                                </div>
+                            </form>
+                        ) : (
+                            <button
+                                type="button"
+                                onClick={() => setShowQuestionForm(true)}
+                                className="rounded-md border border-open-know-secondary px-4 py-2 text-sm font-medium text-open-know-secondary hover:bg-open-know-tertiary"
+                            >
+                                Zadaj pytanie
+                            </button>
+                        )}
+                    </div>
+                )}
             </div>
         </div>
     )

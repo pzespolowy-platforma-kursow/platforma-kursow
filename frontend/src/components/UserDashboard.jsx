@@ -1,4 +1,4 @@
-import { AcademicCapIcon,CircleStackIcon,ChartBarIcon,TrashIcon,PencilIcon, ClipboardDocumentListIcon } from "@heroicons/react/24/outline";
+import { AcademicCapIcon,CircleStackIcon,ChartBarIcon,TrashIcon,PencilIcon, ClipboardDocumentListIcon, InboxIcon } from "@heroicons/react/24/outline";
 import { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
 import  PrimaryButton from "./PrimaryButton";
@@ -6,6 +6,7 @@ import { Route,Navigate,Routes,Link} from "react-router-dom";
 import { NewCourseDescriptionForm, NewCourseForm, NewMaterial } from "./NewCourseForm";
 import { CourseEditForm, EditDescription, EditGeneral, EditMaterial,NewMaterialChapterForm,NewMaterialForm} from "./CourseEditForm";
 import coursesService from '../service/courses'
+import Inbox from './Inbox'
 import { useDispatch } from "react-redux";
 import { setUserAuthoredCourses, setUserCourses } from "../reducers/userReducer";
 import { CourseForm } from "./CourseForm";
@@ -270,6 +271,7 @@ const menuItems=[
     ['Aktywne kursy',<AcademicCapIcon className="h-6 w-6 " />,'/dashboard/activecourses'],
     ['Moje kursy',<CircleStackIcon className="h-6 w-6 " />,'/dashboard/mycourses'],
     ['Aplikacje do kursów',<ClipboardDocumentListIcon className="h-6 w-6 " />,'/dashboard/applications'],
+    ['Skrzynka odbiorcza',<InboxIcon className="h-6 w-6 " />,'/dashboard/inbox'],
     ['Statystyki',<ChartBarIcon className="h-6 w-6 " />,'/dashboard/statistics'] 
 ]
 const MenuItem = (props) => {
@@ -341,6 +343,7 @@ const UserDashboard = () =>{
                         
                     </Route>
                     <Route path='/applications' element={<Applications />} />
+                    <Route path='/inbox' element={<Inbox />} />
                     <Route path='/statistics' element={<Statistics />} />
                 </Routes>
             
