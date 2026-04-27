@@ -62,6 +62,7 @@ model courses {
   name            String            @db.VarChar(255)
   description     String?           @db.Text
   shortDescription String?          @db.Text @map("short_description")
+  tags            String[]          @default([])
   author          Int
   access          accesslevel
   tokens          Int               @default(0)
@@ -74,6 +75,8 @@ model courses {
   users           users             @relation(fields: [author], references: [id], onDelete: Cascade, onUpdate: NoAction)
   userscourses    userscourses[]
   relatedInvites  Invites_hidden[]
+  ratings         CourseRating[]
+  reviews         CourseReview[]
 
   @@index([author], map: "idx_courses_author")
 }
@@ -89,6 +92,8 @@ model users {
   partialInvites  Invites_partial[] @relation("PartialInviteApplicant")
   userscourses    userscourses[]
   invitesCreated  Invites_hidden[]
+  ratings         CourseRating[]
+  reviews         CourseReview[]
 }
 
 model Draft {
@@ -156,4 +161,32 @@ enum accesslevel {
 enum partialapplicationstatus {
   accepted
   not_accepted
+}
+
+model CourseRating {
+  uniqueid  Int      @id @default(autoincrement())
+  userId    Int
+  courseId  Int
+  rating    Int
+  createdAt DateTime @default(now()) @db.Timestamp(6)
+  user      users    @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  course    courses  @relation(fields: [courseId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@unique([userId, courseId], map: "unique_user_course_rating")
+  @@index([courseId], map: "idx_courserating_courseid")
+  @@map("courseratings")
+}
+
+model CourseReview {
+  uniqueid  Int      @id @default(autoincrement())
+  userId    Int
+  courseId  Int
+  content   String   @db.Text
+  createdAt DateTime @default(now()) @db.Timestamp(6)
+  user      users    @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  course    courses  @relation(fields: [courseId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@unique([userId, courseId], map: "unique_user_course_review")
+  @@index([courseId], map: "idx_coursereview_courseid")
+  @@map("coursereviews")
 }

@@ -28,4 +28,10 @@ export class CreateCourseDto {
   @IsOptional()
   @IsString()
   shortDescription?: string;
+
+  @ApiProperty()
+  @IsOptional()
+  @IsArray()
+  @IsString({ each: true })
+  tags?: string[];
 }
