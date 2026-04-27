@@ -23,7 +23,8 @@ const NewCourseDescriptionForm = () => {
         const createdCourse = await coursesService.createCourse({
             name : newCourse.name,
             access : newCourse.access.name,
-            description:newCourse.description
+            description:newCourse.description,
+            tags: Array.isArray(newCourse.tags) ? newCourse.tags.filter(t => t.trim() !== '') : []
         })
         dispatch(addUserAuthoredCourse(createdCourse))
         navigate(`../../${createdCourse.id}/edit`)

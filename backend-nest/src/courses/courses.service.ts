@@ -9,9 +9,15 @@ import { InvitesService } from 'src/invite/invite.service';
 export class CoursesService {
     constructor(private prisma: PrismaService, private inviteService: InvitesService) { }
 
+    private computeRating(ratings: { rating: number }[]) {
+        if (ratings.length === 0) return { avgRating: null, ratingCount: 0 };
+        const avg = ratings.reduce((s, r) => s + r.rating, 0) / ratings.length;
+        return { avgRating: Math.round(avg * 10) / 10, ratingCount: ratings.length };
+    }
+
     // GET /courses
-    findPublic() {
-        return this.prisma.courses.findMany({
+    async findPublic() {
+        const courses = await this.prisma.courses.findMany({
             where: {
                 access: {
                     in: ['public', 'partial'],
@@ -22,11 +28,17 @@ export class CoursesService {
                 name: true,
                 description: true,
                 shortDescription: true,
+                tags: true,
                 access: true,
                 created_at: true,
                 author: true,
+                ratings: { select: { rating: true } },
             },
         });
+        return courses.map(({ ratings, ...rest }) => ({
+            ...rest,
+            ...this.computeRating(ratings),
+        }));
     }
 
     getMyCourses(userId: number) {
@@ -141,19 +153,24 @@ export class CoursesService {
 
 
     // GET /courses/:id
-    findOne(id: number) {
-        return this.prisma.courses.findUnique({
+    async findOne(id: number) {
+        const course = await this.prisma.courses.findUnique({
             where: { id },
             select: {
                 id: true,
                 name: true,
                 description: true,
                 shortDescription: true,
+                tags: true,
                 access: true,
                 created_at: true,
                 author: true,
+                ratings: { select: { rating: true } },
             },
         });
+        if (!course) return null;
+        const { ratings, ...rest } = course;
+        return { ...rest, ...this.computeRating(ratings) };
     }
 
     // GET /courses/:id/description
@@ -165,56 +182,29 @@ export class CoursesService {
             orderBy: { created_at: 'asc' },
         });
         if (!course) throw new NotFoundException('Course not found');
-        // public: everyone can see
-        if (course.access === 'public') return { 
-            name:course.name,
-            description: course.description ,
-            author:author?.name,
-            access:course.access,
-            materials:materials.map(m=>({
-                id:m.uniqueid,
-                title:m.name
-            })) 
+        const ratings = await this.prisma.courseRating.findMany({ where: { courseId: courseId }, select: { rating: true } });
+        const ratingInfo = this.computeRating(ratings);
+        const reviewCount = await this.prisma.courseReview.count({ where: { courseId: courseId } });
+        const basePayload = {
+            name: course.name,
+            description: course.description,
+            author: author?.name,
+            access: course.access,
+            materials: materials.map(m => ({ id: m.uniqueid, title: m.name })),
+            ...ratingInfo,
+            reviewCount,
         };
+        // public: everyone can see
+        if (course.access === 'public') return basePayload;
 
         // hidden: only author
         if (course.access === 'hidden') {
             if (course.author !== userId) throw new ForbiddenException();
-            return { 
-                name:course.name,
-                description: course.description ,
-                author:author?.name,
-                access:course.access,
-                materials:materials.map(m=>({
-                    id:m.uniqueid,
-                    title:m.name
-                })) 
-            };
+            return basePayload;
         }
         
         // partial: description is public, but materials stay restricted
-        if (course.access === 'partial') {
-            return { 
-                name:course.name,
-                description: course.description ,
-                author:author?.name,
-                access:course.access,
-                materials:materials.map(m=>({
-                    id:m.uniqueid,
-                    title:m.name
-                })) 
-            };
-        }
-        return { 
-            name:course.name,
-            description: course.description ,
-            author:author?.name,
-            access:course.access,
-            materials:materials.map(m=>({
-                id:m.uniqueid,
-                title:m.name
-            })) 
-        };
+        return basePayload;
     }
 
     // POST /courses
@@ -224,6 +214,7 @@ export class CoursesService {
                 name: data.name,
                 description: data.description ?? undefined,
                 shortDescription: data.shortDescription ?? undefined,
+                tags: data.tags ?? [],
                 access: data.access,
                 users: {
                     connect: { id: authorId },
@@ -641,6 +632,7 @@ export class CoursesService {
                 name: true,
                 description: true,
                 shortDescription: true,
+                tags: true,
                 access: true,
                 created_at: true,
                 author: true,
@@ -661,5 +653,56 @@ export class CoursesService {
         return this.prisma.courses.update({ where: { id: courseId }, data });
     }
 
+    // POST /courses/:id/rate
+    async rateCourse(courseId: number, userId: number, rating: number) {
+        const course = await this.prisma.courses.findUnique({ where: { id: courseId } });
+        if (!course) throw new NotFoundException('Course not found');
+
+        await this.prisma.courseRating.upsert({
+            where: { userId_courseId: { userId, courseId } },
+            update: { rating },
+            create: { userId, courseId, rating },
+        });
+
+        const ratings = await this.prisma.courseRating.findMany({ where: { courseId }, select: { rating: true } });
+        return this.computeRating(ratings);
+    }
+
+    // GET /courses/:id/reviews
+    async getReviews(courseId: number) {
+        const course = await this.prisma.courses.findUnique({ where: { id: courseId } });
+        if (!course) throw new NotFoundException('Course not found');
+
+        return this.prisma.courseReview.findMany({
+            where: { courseId },
+            select: {
+                uniqueid: true,
+                content: true,
+                createdAt: true,
+                user: { select: { name: true } },
+            },
+            orderBy: { createdAt: 'desc' },
+        });
+    }
+
+    // POST /courses/:id/review
+    async addReview(courseId: number, userId: number, content: string) {
+        const course = await this.prisma.courses.findUnique({ where: { id: courseId } });
+        if (!course) throw new NotFoundException('Course not found');
+
+        const review = await this.prisma.courseReview.upsert({
+            where: { userId_courseId: { userId, courseId } },
+            update: { content },
+            create: { userId, courseId, content },
+            select: {
+                uniqueid: true,
+                content: true,
+                createdAt: true,
+                user: { select: { name: true } },
+            },
+        });
+
+        return review;
+    }
 
 }
