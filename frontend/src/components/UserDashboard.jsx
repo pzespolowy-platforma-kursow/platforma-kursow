@@ -6,7 +6,8 @@ import { Route,Navigate,Routes,Link} from "react-router-dom";
 import { NewCourseDescriptionForm, NewCourseForm, NewMaterial } from "./NewCourseForm";
 import { CourseEditForm, EditDescription, EditGeneral, EditMaterial,NewMaterialChapterForm,NewMaterialForm} from "./CourseEditForm";
 import coursesService from '../service/courses'
-import { setNewUser, setUserCourses } from "../reducers/userReducer";
+import { setNewUser, setUserCourses, setUserAuthoredCourses } from "../reducers/userReducer";
+import { initDraftCourse } from "../reducers/draftCourseReducer";
 import usersService from '../service/users'
 const coursesTableHeaders = ['Nazwa kursu','Data utworzenia','Dostęp','Liczba uczestników']
 const MyCourses = () =>{
@@ -286,7 +287,7 @@ const MenuItem = (props) => {
 }
 
 const UserDashboard = () =>{
-    const newCourse = useSelector(state=>state.newCourse)
+    const newCourse = useSelector(state=>state.draftCourse)
     const user = useSelector(state=>state.user)
     const dispatch = useDispatch()
     const [selectedItem,setSelectedItem] = useState(menuItems[0])

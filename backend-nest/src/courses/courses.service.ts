@@ -184,17 +184,6 @@ export class CoursesService {
             orderBy: { created_at: 'asc' },
         });
         if (!course) throw new NotFoundException('Course not found');
-        // public: everyone can see
-        if (course.access === 'public') return { 
-            name:course.name,
-            description: course.description ,
-            author:author?.name,
-            access:course.access,
-            tokens: course.tokens,
-            materials:materials.map(m=>({
-                id:m.uniqueid,
-                title:m.name
-            })) 
         const ratings = await this.prisma.courseRating.findMany({ where: { courseId: courseId }, select: { rating: true } });
         const ratingInfo = this.computeRating(ratings);
         const reviewCount = await this.prisma.courseReview.count({ where: { courseId: courseId } });
@@ -203,6 +192,7 @@ export class CoursesService {
             description: course.description,
             author: author?.name,
             access: course.access,
+            tokens: course.tokens,
             materials: materials.map(m => ({ id: m.uniqueid, title: m.name })),
             ...ratingInfo,
             reviewCount,
@@ -213,44 +203,11 @@ export class CoursesService {
         // hidden: only author
         if (course.access === 'hidden') {
             if (course.author !== userId) throw new ForbiddenException();
-            return { 
-                name:course.name,
-                description: course.description ,
-                author:author?.name,
-                access:course.access,
-                tokens: course.tokens,
-                materials:materials.map(m=>({
-                    id:m.uniqueid,
-                    title:m.name
-                })) 
-            };
+            return basePayload;
         }
-        
+
         // partial: description is public, but materials stay restricted
-        if (course.access === 'partial') {
-            return { 
-                name:course.name,
-                description: course.description ,
-                author:author?.name,
-                access:course.access,
-                tokens: course.tokens,
-                materials:materials.map(m=>({
-                    id:m.uniqueid,
-                    title:m.name
-                })) 
-            };
-        }
-        return { 
-            name:course.name,
-            description: course.description ,
-            author:author?.name,
-            access:course.access,
-            tokens: course.tokens,
-            materials:materials.map(m=>({
-                id:m.uniqueid,
-                title:m.name
-            })) 
-        };
+        return basePayload;
     }
 
     // POST /courses

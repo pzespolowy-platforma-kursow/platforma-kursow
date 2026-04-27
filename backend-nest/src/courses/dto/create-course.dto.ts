@@ -1,5 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsEnum, IsString, IsOptional, IsNumber } from 'class-validator';
+import { IsEnum, IsString, IsOptional, IsNumber, IsArray } from 'class-validator';
 export enum CourseAccess {
   public = 'public',
   partial = 'partial',
@@ -21,8 +21,9 @@ export class CreateCourseDto {
   description?: string;
 
   @ApiProperty()
+  @IsOptional()
   @IsNumber()
-  tokens: number;
+  tokens?: number;
 
   @ApiProperty()
   @IsOptional()

@@ -1,9 +1,7 @@
-import { IsNotEmpty, IsNumber, IsOptional, IsString } from "class-validator";
-
-
+import { IsInt, IsNotEmpty } from "class-validator";
 
 export class AddTokensDto {
-  @IsNumber() 
-  @IsNotEmpty() 
+  @IsInt()
+  @IsNotEmpty()
   amount: number;
 }
