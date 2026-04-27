@@ -298,33 +298,7 @@ export class CoursesController {
             req.user.userId,
         );
     }
-
-    @ApiBearerAuth()
-    @UseGuards(JwtAuthGuard)
-    @Post(':id/rate')
-    rateCourse(
-        @Param('id') id: string,
-        @Body() dto: CreateCourseRatingDto,
-        @Req() req,
-    ) {
-        return this.coursesService.rateCourse(Number(id), req.user.userId, dto.rating);
-    }
-
-    @Get(':id/reviews')
-    getReviews(@Param('id') id: string) {
-        return this.coursesService.getReviews(Number(id));
-    }
-
-    @ApiBearerAuth()
-    @UseGuards(JwtAuthGuard)
-    @Post(':id/review')
-    addReview(
-        @Param('id') id: string,
-        @Body() dto: CreateCourseReviewDto,
-        @Req() req,
-    ) {
-        return this.coursesService.addReview(Number(id), req.user.userId, dto.content);
-    }
+    
 
 
 }

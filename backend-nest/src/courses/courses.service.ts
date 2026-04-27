@@ -26,6 +26,7 @@ export class CoursesService {
             select: {
                 id: true,
                 name: true,
+                tokens: true,
                 description: true,
                 shortDescription: true,
                 tags: true,
@@ -159,6 +160,7 @@ export class CoursesService {
             select: {
                 id: true,
                 name: true,
+                tokens: true,
                 description: true,
                 shortDescription: true,
                 tags: true,
@@ -190,6 +192,7 @@ export class CoursesService {
             description: course.description,
             author: author?.name,
             access: course.access,
+            tokens: course.tokens,
             materials: materials.map(m => ({ id: m.uniqueid, title: m.name })),
             ...ratingInfo,
             reviewCount,
@@ -202,7 +205,7 @@ export class CoursesService {
             if (course.author !== userId) throw new ForbiddenException();
             return basePayload;
         }
-        
+
         // partial: description is public, but materials stay restricted
         return basePayload;
     }
