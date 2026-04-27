@@ -38,17 +38,28 @@ const Course = ({course}) => {
                     </div>
                 </div>
                 <div className="relative mt-8 flex items-center gap-x-4 justify-self-end">
-                    {
-                        //<img alt="" src={course.author.imageUrl ? course.author.imageUrl :null } className="size-10 rounded-full bg-gray-800" />
-                    }
                     <div className="text-sm/6">
-                    <p className="font-semibold text-black">
-                        <Link to={course.author.href ? course.author.href : null}>
-                        <span className="absolute inset-0" />
-                        {course.author}
-                        </Link>
-                    </p>
-                    <p className="text-gray-400">{course.author.role ? course.author.role :null}</p>
+                        {typeof course.tokens !== 'undefined' ? (
+                            course.tokens === 0 ? (
+                                <div className="rounded-md px-3 py-1 bg-green-50 text-green-700 font-semibold">Bezpłatnie</div>
+                            ) : (
+                                <div className="rounded-md px-3 py-1 bg-open-know-tertiary text-black font-semibold flex items-center gap-x-2">
+                                    <div className="text-sm">{course.tokens}</div>
+                                    <div className="text-xs text-gray-600">tokenów</div>
+                                </div>
+                            )
+                        ) : (
+                            // fallback to author if tokens not available
+                            <div>
+                                <p className="font-semibold text-black">
+                                    <Link to={course.author?.href ? course.author.href : null}>
+                                        <span className="absolute inset-0" />
+                                        {course.author}
+                                    </Link>
+                                </p>
+                                <p className="text-gray-400">{course.author?.role ? course.author.role : null}</p>
+                            </div>
+                        )}
                     </div>
             </div>
     </article>    
