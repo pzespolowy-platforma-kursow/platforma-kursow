@@ -40,8 +40,8 @@ const ProfileMenu = (props) => {
                 <span className="sr-only">Open user menu</span>
                 <img
                   alt="profile avatar"
-                  src="/src/assets/Profile_avatar_placeholder_large.png"
-                  className="size-8 rounded-full bg-gray-800 outline outline-1 -outline-offset-1 outline-white/10"
+                  src={user?.avatar || "/src/assets/Profile_avatar_placeholder_large.png"}
+                  className="size-8 rounded-full bg-gray-800 outline outline-1 -outline-offset-1 outline-white/10 object-cover"
                 />
               </MenuButton>
 
@@ -51,7 +51,7 @@ const ProfileMenu = (props) => {
               >
                 <MenuItem>
                   <Link
-                    to="#"
+                    to="/profile"
                     className="block px-4 py-2 text-sm text-gray-700 data-[focus]:bg-gray-100 data-[focus]:outline-none x"
                   >
                     Twój profil

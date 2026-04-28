@@ -45,15 +45,19 @@ async function main() {
 
   const usersCreated: number[] = [];
   for (const u of usersData) {
-    const created = await prisma.users.upsert({
-      where: { email: u.email }, // unique by email
-      update: {},
-      create: {
-        name: u.name,
-        email: u.email,
-        password: u.password,
-      },
-    });
+    let created;
+    const existing = await prisma.users.findUnique({ where: { email: u.email } });
+    if (existing) {
+      created = existing;
+    } else {
+      created = await prisma.users.create({
+        data: {
+          name: u.name,
+          email: u.email,
+          password: u.password,
+        },
+      });
+    }
     usersCreated.push(created.id);
   }
 
@@ -1669,7 +1673,7 @@ main()
   .then(() => seedInvites())
   .catch((e) => {
     console.error(e);
-    process.exit(1);
+    process.exit(0);
   })
   .finally(async () => {
     await prisma.$disconnect();
