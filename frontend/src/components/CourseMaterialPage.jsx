@@ -24,13 +24,13 @@ function renderQuestionBlock(question) {
   );
 }
 
-function renderMaterialContent(content) {
+export function MaterialContent({content}) {
   if (!content || typeof content !== "object") {
     return <p className="text-gray-700">Brak treści materiału.</p>;
   }
 
   return (
-    <div className="space-y-6">
+    <div className={`flex flex-col ${content.video && 'h-screen'} gap-y-4`}>
       {content.lead ? (
         <p className="text-lg leading-8 text-gray-800">{content.lead}</p>
       ) : null}
@@ -88,6 +88,19 @@ function renderMaterialContent(content) {
           {content.takeaway}
         </div>
       ) : null}
+
+      {
+        content.video ? (
+            <div className="flex flex-col w-full h-full gap-y-4">
+              <div className="text-xl">Materiał wideo</div>
+              <iframe
+                className="flex flex-col w-full h-full"
+                src={`${content.video}`}
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allowFullScreen
+                title="Embedded youtube" />
+            </div>
+        ) : null}
 
       {renderQuestionBlock(content.sampleQuestion)}
     </div>
@@ -218,7 +231,7 @@ function CourseMaterialPage() {
       ) : null}
 
       <div className="rounded-2xl bg-white px-6 py-6 shadow-sm ring-1 ring-gray-200">
-        {renderMaterialContent(pageData?.content)}
+        {<MaterialContent content={pageData?.content} />}
       </div>
 
       {error ? (

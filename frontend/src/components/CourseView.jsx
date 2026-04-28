@@ -5,8 +5,10 @@ import { GlobeAltIcon, LockClosedIcon, UserGroupIcon} from "@heroicons/react/24/
 import { WarnButton } from "./WarnButton"
 import { useEffect, useState } from "react"
 import coursesService from "../service/courses"
-import { setUserCourses } from "../reducers/userReducer"
+import usersService from "../service/users"
+import { setUserCourses, setNewUser } from "../reducers/userReducer"
 import { WarnModal } from "./WarnModal"
+import StarRating from "./atoms/StarRating"
 const TreeElem = ({name}) => {
     return (
         <div className="flex gap-x-3">
@@ -40,16 +42,96 @@ export const CourseView = () => {
     const user = useSelector(state=>state.user)
     const id = useParams().id
     const [modalVisible,setModalVisible] = useState(false)
+    const [enrollModalVisible, setEnrollModalVisible] = useState(false)
+    const [enrollBusy, setEnrollBusy] = useState(false)
+    const [insufficientTokens, setInsufficientTokens] = useState(false)
     const [description,setDescription] = useState({})
     const [isApplying, setIsApplying] = useState(false)
     const [hasApplied, setHasApplied] = useState(false)
+    const [hoverRating, setHoverRating] = useState(0)
+    const [userRating, setUserRating] = useState(0)
+    const [reviews, setReviews] = useState([])
+    const [reviewText, setReviewText] = useState('')
+    const [isSubmittingReview, setIsSubmittingReview] = useState(false)
     const modalAbortHandler = () => {
         setModalVisible(false)
     }
     const enrollHandler = async (e) => {
-        user &&  await coursesService.enrollToCourse(id)
-        const myCourses  = await coursesService.getActiveCourses()
-        dispatch(setUserCourses(myCourses))
+        // ensure we have the latest description so we can check token cost
+        let desc = description
+        try {
+            if (!desc || typeof desc.tokens === 'undefined') {
+                const fresh = await coursesService.getCourseDescription(id)
+                setDescription(fresh)
+                desc = fresh
+            }
+        } catch (err) {
+            console.error('Failed to fetch course description before enroll', err)
+        }
+
+        const cost = Number(desc?.tokens ?? 0)
+        // if course costs tokens, open confirmation modal
+        if (cost > 0) {
+            setInsufficientTokens(false)
+            setEnrollModalVisible(true)
+            return
+        }
+
+        // free course -> enroll immediately
+        if (user) {
+            await coursesService.enrollToCourse(id)
+            const myCourses  = await coursesService.getActiveCourses()
+            dispatch(setUserCourses(myCourses))
+            // keep localStorage in sync so components reading it update immediately
+            const stored = JSON.parse(window.localStorage.getItem('OpenKnowUser')) || user
+            // place courses at top-level for consistency across the app
+            stored.courses = myCourses
+            dispatch(setNewUser(stored))
+            window.localStorage.setItem('OpenKnowUser', JSON.stringify(stored))
+        }
+    }
+
+    const confirmEnroll = async () => {
+        if (!user) return
+        const cost = Number(description.tokens || 0)
+        const userTokens = user?.user?.tokens ?? user?.tokens ?? 0
+        if (cost <= 0) {
+            await enrollHandler()
+            setEnrollModalVisible(false)
+            return
+        }
+        if (userTokens < cost) {
+            setInsufficientTokens(true)
+            return
+        }
+
+        try {
+            setEnrollBusy(true)
+            // deduct tokens by posting negative amount
+            await usersService.addTokens(-cost)
+            // enroll to course
+            await coursesService.enrollToCourse(id)
+            const myCourses  = await coursesService.getActiveCourses()
+            dispatch(setUserCourses(myCourses))
+
+            // update stored user tokens and courses locally so UI updates everywhere
+            const stored = JSON.parse(window.localStorage.getItem('OpenKnowUser')) || user
+            if (stored.user) {
+                stored.user = { ...stored.user, tokens: (stored.user.tokens ?? 0) - cost }
+            } else {
+                stored.tokens = (stored.tokens ?? 0) - cost
+            }
+            stored.courses = myCourses
+            dispatch(setNewUser(stored))
+            window.localStorage.setItem('OpenKnowUser', JSON.stringify(stored))
+
+            setEnrollModalVisible(false)
+        } catch (err) {
+            console.error(err)
+            alert('Wystąpił błąd podczas zapisywania.')
+        } finally {
+            setEnrollBusy(false)
+        }
     }
     const applyToPartialCourseHandler = async () => {
         if (!user) {
@@ -84,8 +166,33 @@ export const CourseView = () => {
             const description = await coursesService.getCourseDescription(id);
             setDescription(description)
         }
-        getDescription()  
+        async function getReviews() {
+            const data = await coursesService.getReviews(id)
+            setReviews(data)
+        }
+        getDescription()
+        getReviews()
     },[])
+
+    const handleRate = async (rating) => {
+        if (!user) return
+        const updated = await coursesService.rateCourse(id, rating)
+        setDescription(prev => ({ ...prev, ...updated }))
+        setUserRating(rating)
+    }
+    const handleAddReview = async (e) => {
+        e.preventDefault()
+        if (!reviewText.trim()) return
+        try {
+            setIsSubmittingReview(true)
+            const newReview = await coursesService.addReview(id, reviewText.trim())
+            setReviews(prev => [newReview, ...prev.filter(r => r.uniqueid !== newReview.uniqueid)])
+            setReviewText('')
+            setDescription(prev => ({ ...prev, reviewCount: (prev.reviewCount || 0) + (reviews.some(r => r.uniqueid === newReview.uniqueid) ? 0 : 1) }))
+        } finally {
+            setIsSubmittingReview(false)
+        }
+    }
     const currentCourse = user && user.courses &&  user.courses.filter(c=>c.id==id)[0]
     const isPartialCourse = description.access === 'partial'
     const canApplyToPartialCourse = isPartialCourse && !currentCourse
@@ -127,23 +234,129 @@ export const CourseView = () => {
                     </div>
                 </div>
                 <div className="flex flex-col gap-y-1">
-                    <div className="flex text-sm">{description.author || 'Autor'}</div>
+                    <div className="flex text-sm">
+                        {typeof description.tokens !== 'undefined' ? (
+                            description.tokens === 0 ? (
+                                <div className="rounded-md px-3 py-1 bg-green-50 text-green-700 font-semibold">Bezpłatnie</div>
+                            ) : (
+                                <div className="rounded-md px-3 py-1 bg-open-know-tertiary text-black font-semibold flex items-center gap-x-2">
+                                    <div className="text-sm">{description.tokens}</div>
+                                    <div className="text-xs text-gray-600">tokenów</div>
+                                </div>
+                            )
+                        ) : (
+                            description.author || 'Autor'
+                        )}
+                    </div>
                     <div className="flex items-center text-sm gap-x-1">
                         {accessCategories.filter(c=>c.apiName==description.access)[0]?.icon} 
                         {accessCategories.filter(c=>c.apiName==description.access)[0]?.name}
-                        </div>
+                    </div>
+                    <div className="flex items-center gap-x-3 mt-1">
+                        <StarRating avgRating={description.avgRating} ratingCount={description.ratingCount} />
+                        {description.reviewCount > 0 && (
+                            <a
+                                href="#reviews"
+                                className="text-sm text-open-know-secondary hover:underline"
+                            >
+                                {description.reviewCount} {description.reviewCount === 1 ? 'opinia' : description.reviewCount < 5 ? 'opinie' : 'opinii'}
+                            </a>
+                        )}
+                        {user && (
+                            <div className="flex items-center gap-x-1 text-sm text-gray-400">
+                                <span>Oceń:</span>
+                                {[1,2,3,4,5].map(i => (
+                                    <button
+                                        key={i}
+                                        className={`text-xl leading-none ${
+                                            i <= (hoverRating || userRating) ? 'text-open-know-secondary' : 'text-gray-300'
+                                        } hover:text-open-know-secondary`}
+                                        onMouseEnter={() => setHoverRating(i)}
+                                        onMouseLeave={() => setHoverRating(0)}
+                                        onClick={() => handleRate(i)}
+                                    >
+                                        ★
+                                    </button>
+                                ))}
+                            </div>
+                        )}
+                    </div>
                 </div>
                 
                 <div className="mt-5">{description.description || courseDesc}</div>
                 
                 <Tree elems={description.materials} title={'Materiały'}/>
-                    {isEnrolled && (
-                      <div className="mt-auto flex justify-end pt-6">
-                        <PrimaryButton href={`/course/${id}/materials`}>
-                          Zobacz materiały
-                        </PrimaryButton>
-                      </div>
-                    )}
+                                        {isEnrolled && (
+                                            <div className="mt-auto flex justify-end pt-6">
+                                                <PrimaryButton href={`/course/${id}/materials`}>
+                                                    Zobacz materiały
+                                                </PrimaryButton>
+                                            </div>
+                                        )}
+                                        {enrollModalVisible && (
+                                                <div className="h-screen w-screen top-0 fixed z-10 bg-[rgb(0,0,0)]/40 items-center flex">
+                                                        <div className="w-[40%] m-auto bg-white rounded-md p-6">
+                                                                <div className="text-lg font-semibold mb-4">Potwierdź zapis</div>
+                                                                {!insufficientTokens ? (
+                                                                        <div className="mb-6">Czy na pewno chcesz zapisać się na ten kurs za <span className="font-bold">{description.tokens}</span> tokenów?</div>
+                                                                ) : (
+                                                                        <div className="mb-6 text-red-600 font-semibold">Nie masz wystarczająco tokenów.</div>
+                                                                )}
+                                                                <div className="flex justify-end gap-x-2">
+                                                                        <button className="px-3 py-1 border rounded" onClick={() => { setEnrollModalVisible(false); setInsufficientTokens(false); }}>Anuluj</button>
+                                                                        {!insufficientTokens && (
+                                                                                <button className="px-3 py-1 bg-open-know-primary text-white rounded" onClick={confirmEnroll} disabled={enrollBusy}>{enrollBusy ? 'Trwa...' : 'Potwierdź'}</button>
+                                                                        )}
+                                                                </div>
+                                                        </div>
+                                                </div>
+                                        )}
+                                        <div id="reviews" className="mt-8">
+  <div className="text-lg text-open-know-secondary mb-4">Opinie</div>
+
+  {user && (
+    <form onSubmit={handleAddReview} className="mb-6 flex flex-col gap-y-2">
+      <textarea
+        className="w-full border border-gray-300 rounded-md p-2 text-sm resize-none"
+        rows={3}
+        placeholder="Napisz swoją opinię..."
+        value={reviewText}
+        onChange={e => setReviewText(e.target.value)}
+      />
+      <div className="flex justify-end">
+        <button
+          type="submit"
+          disabled={isSubmittingReview || !reviewText.trim()}
+          className="bg-open-know-primary text-white rounded-md px-4 py-2 text-sm"
+        >
+          {isSubmittingReview ? 'Wysyłanie...' : 'Dodaj opinię'}
+        </button>
+      </div>
+    </form>
+  )}
+
+  {reviews.length === 0 ? (
+    <div className="text-sm text-gray-400">
+      Brak opinii dla tego kursu.
+    </div>
+  ) : (
+    <div className="flex flex-col gap-y-4">
+      {reviews.map(review => (
+        <div key={review.uniqueid} className="border rounded-md p-3">
+          <div className="flex justify-between mb-1">
+            <span className="text-sm font-medium">
+              {review.user?.name}
+            </span>
+            <span className="text-xs text-gray-400">
+              {new Date(review.createdAt).toLocaleDateString('pl-PL')}
+            </span>
+          </div>
+          <div className="text-sm">{review.content}</div>
+        </div>
+      ))}
+    </div>
+  )}
+</div>
             </div>
         </div>
     )

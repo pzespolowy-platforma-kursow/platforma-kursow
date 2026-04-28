@@ -3,14 +3,18 @@ import notificationReducer from './reducers/notificationReducer'
 import errorMessageReducer from './reducers/errorMessageReducer'
 import coursesReducer from './reducers/coursesReducer'
 import userReducer from './reducers/userReducer'
-import newCourseReducer from './reducers/newCourseReducer'
+import draftCourseReducer from './reducers/draftCourseReducer'
+import draftMaterialReducer from './reducers/draftMaterial'
+import draftPage from './reducers/draftPage'
 const store = configureStore({
     reducer: {
         notification: notificationReducer,
         errorMessage: errorMessageReducer,
         user: userReducer,
         courses: coursesReducer,
-        newCourse:newCourseReducer,
+        draftCourse:draftCourseReducer,
+        draftMaterial:draftMaterialReducer,
+        draftPage:draftPage
     },
 })
 

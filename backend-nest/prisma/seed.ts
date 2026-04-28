@@ -1,9 +1,14 @@
 import { PrismaClient } from '@prisma/client';
 import { CourseAccess } from '../src/courses/dto/create-course.dto'
 import bcrypt from 'bcrypt'
+import { PrismaPg } from "@prisma/adapter-pg";
 import { info } from 'console';
 
-const prisma = new PrismaClient();
+const adapter = new PrismaPg({
+    connectionString: process.env.DATABASE_URL
+});
+
+export const prisma = new PrismaClient({ adapter });
 
 async function main() {
   console.log('Rozpoczynanie seedowania bazy danych...');
@@ -61,50 +66,51 @@ async function main() {
     access: CourseAccess;
     description?: string;
     shortDescription?: string;
+    tokens: number;
   };
 
   const coursesData: CourseSeed[] = [
-    { name: 'React Basics', author: 1, access: CourseAccess.public, description: 'Kompletny przegląd podstaw React: JSX, komponenty, props i stan.', shortDescription: 'Podstawy React: komponenty i JSX' },
-    { name: 'Node.js API Development', author: 2, access: CourseAccess.public, description: 'Budowa i projektowanie RESTful API w Node.js z użyciem Express i middleware.', shortDescription: 'Tworzenie API w Node.js' },
-    { name: 'PostgreSQL Fundamentals', author: 3, access: CourseAccess.partial, description: 'Nauczysz się modelować dane, pisać zapytania i optymalizować bazy Postgres.', shortDescription: 'Podstawy PostgreSQL i zapytań' },
-    { name: 'Fullstack Project Workshop', author: 1, access: CourseAccess.hidden, description: 'Warsztat projektowy: od pomysłu do działającej aplikacji fullstack.', shortDescription: 'Buduj aplikacje fullstack krok po kroku' },
+    { name: 'React Basics', author: 1, access: CourseAccess.public, description: 'Kompletny przegląd podstaw React: JSX, komponenty, props i stan.', shortDescription: 'Podstawy React: komponenty i JSX', tokens: 0 },
+    { name: 'Node.js API Development', author: 2, access: CourseAccess.public, description: 'Budowa i projektowanie RESTful API w Node.js z użyciem Express i middleware.', shortDescription: 'Tworzenie API w Node.js', tokens: 10 },
+    { name: 'PostgreSQL Fundamentals', author: 3, access: CourseAccess.partial, description: 'Nauczysz się modelować dane, pisać zapytania i optymalizować bazy Postgres.', shortDescription: 'Podstawy PostgreSQL i zapytań', tokens: 0 },
+    { name: 'Fullstack Project Workshop', author: 1, access: CourseAccess.hidden, description: 'Warsztat projektowy: od pomysłu do działającej aplikacji fullstack.', shortDescription: 'Buduj aplikacje fullstack krok po kroku', tokens: 250 },
     {
       name: 'Advanced React Patterns',
       author: 1,
       access: CourseAccess.partial,
       description: 'Wzorce projektowe w React: kompozycja, custom hooki, render props i optymalizacje.',
       shortDescription: 'Wzorce i architektura komponentów React',
+      tokens: 40,
     },
-    { name: 'TypeScript for JS Developers', author: 2, access: CourseAccess.public, description: 'Wprowadzenie do TypeScript: typy, interfejsy, konfigurowanie projektu i migracja z JS.', shortDescription: 'TypeScript dla programistów JavaScript' },
-    { name: 'Docker & Containers', author: 4, access: CourseAccess.public, description: 'Praktyczne użycie Dockera: obrazy, Dockerfile, kontenery i najlepsze praktyki.', shortDescription: 'Podstawy Dockera i konteneryzacji' },
-    { name: 'Data Modeling with SQL', author: 3, access: CourseAccess.partial, description: 'Tworzenie ERD, normalizacja i projektowanie relacyjnych schematów danych.', shortDescription: 'Modelowanie danych i ERD' },
-    { name: 'UI/UX Essentials', author: 7, access: CourseAccess.public, description: 'Fundamenty projektowania interfejsów: hierarchia, typografia, użyteczność i prototypowanie.', shortDescription: 'Podstawy UI/UX i dobre praktyki' },
-    { name: 'Web Security Basics', author: 5, access: CourseAccess.hidden, description: 'Najważniejsze zagrożenia webowe i sposoby ich przeciwdziałania (XSS, CSRF, injection).', shortDescription: 'Podstawy bezpieczeństwa aplikacji webowych' },
-    { name: 'Frontend Performance Tuning', author: 6, access: CourseAccess.public, description: 'Optymalizacja ładowania i renderowania frontendu: lazy loading, code-splitting, caching.', shortDescription: 'Optymalizacja wydajności frontend' },
-    { name: 'Testing with Jest', author: 7, access: CourseAccess.public, description: 'Pisanie testów jednostkowych i integracyjnych przy użyciu Jest i mockowania.', shortDescription: 'Testowanie aplikacji z Jest' },
-    { name: 'CI/CD with GitHub Actions', author: 8, access: CourseAccess.public, description: 'Automatyzacja buildów, testów i deploymentu z GitHub Actions.', shortDescription: 'CI/CD z GitHub Actions' },
-    { name: 'Kubernetes Basics', author: 9, access: CourseAccess.partial, description: 'Wprowadzenie do Kubernetes: pod, service, deployment i skalowanie aplikacji.', shortDescription: 'Podstawy Kubernetes' },
-    { name: 'GraphQL API Design', author: 10, access: CourseAccess.partial, description: 'Projektowanie efektywnych API w GraphQL: schema design, resolvery i cache.', shortDescription: 'Projektowanie API w GraphQL' },
-    { name: 'Advanced TypeScript', author: 11, access: CourseAccess.public, description: 'Zaawansowane typy TypeScript: conditional, mapped i utility types.', shortDescription: 'Zaawansowane techniki w TypeScript' },
-    { name: 'Accessibility Fundamentals', author: 12, access: CourseAccess.public, description: 'Dostępność cyfrowa: ARIA, role, semantyczny HTML i testy A11Y.', shortDescription: 'Dostępność aplikacji webowych (A11Y)' },
-    { name: 'Design Systems', author: 13, access: CourseAccess.public, description: 'Tworzenie i utrzymanie design systemów: tokeny, komponenty i dokumentacja.', shortDescription: 'Budowanie i zarządzanie design systemem' },
-    { name: 'Refactoring Legacy Code', author: 14, access: CourseAccess.public, description: 'Strategie bezpiecznej refaktoryzacji kodu i zmniejszania długu technologicznego.', shortDescription: 'Refaktoryzacja i redukcja długu technologicznego' },
-    { name: 'Introduction to DevOps', author: 15, access: CourseAccess.partial, description: 'Kultura DevOps, narzędzia i praktyki integracji zespołów developerskich i operacyjnych.', shortDescription: 'Wprowadzenie do DevOps i praktyk' },
-    { name: 'Data Structures in JS', author: 16, access: CourseAccess.public, description: 'Przegląd struktur danych i algorytmów implementowanych w JavaScript.', shortDescription: 'Struktury danych i algorytmy w JS' },
-    { name: 'Secure Authentication', author: 17, access: CourseAccess.hidden, description: 'Bezpieczne schematy uwierzytelniania: JWT, OAuth2, sesje i przechowywanie haseł.', shortDescription: 'Bezpieczne uwierzytelnianie i sesje' },
-    { name: 'Performance Monitoring', author: 18, access: CourseAccess.public, description: 'Monitorowanie aplikacji: metryki, logi i tracing (Prometheus/Grafana).', shortDescription: 'Monitorowanie i metryki aplikacji' },
-    { name: 'Serverless Patterns', author: 19, access: CourseAccess.public, description: 'Wzorce dla architektur serverless: funkcje, eventy i projekt kosztów.', shortDescription: 'Wzorce architektury serverless' },
-    { name: 'Microservices with NestJS', author: 20, access: CourseAccess.partial, description: 'Budowa mikroserwisów z NestJS: moduły, komunikacja i deploy.', shortDescription: 'Mikroserwisy w NestJS' },
-    { name: 'Postgres Advanced', author: 21, access: CourseAccess.partial, description: 'Zaawansowane funkcje Postgres: indeksy, replikacja, JSONB i optymalizacje.', shortDescription: 'Zaawansowane techniki w Postgres' },
-    { name: 'Redis for Caching', author: 22, access: CourseAccess.public, description: 'Użycie Redis do cache, kolejek i prostych struktur danych.', shortDescription: 'Redis jako cache i broker' },
-    { name: 'Docker Compose in Practice', author: 23, access: CourseAccess.public, description: 'Praktyczne wzorce użycia docker-compose w lokalnym rozwoju i testach.', shortDescription: 'Docker Compose: praktyczne przykłady' },
-    { name: 'UX Research Basics', author: 24, access: CourseAccess.public, description: 'Metody badań UX: wywiady, testy użyteczności i analiza danych jakościowych.', shortDescription: 'Podstawy badań UX' },
-    { name: 'Intro to Machine Learning', author: 25, access: CourseAccess.public, description: 'Wprowadzenie do ML: modele, trening, ewaluacja i podstawowe algorytmy.', shortDescription: 'Wprowadzenie do uczenia maszynowego' },
-    { name: 'Web Accessibility Level AA', author: 26, access: CourseAccess.public, description: 'Praktyczne wymagania poziomu AA WCAG i ich wdrażanie w projektach.', shortDescription: 'Wdrożenie WCAG AA w projektach' },
-    { name: 'Project Management for Engineers', author: 27, access: CourseAccess.public, description: 'Zarządzanie projektami technicznymi: planowanie, estymacja i komunikacja.', shortDescription: 'Zarządzanie projektami technicznymi' },
-    { name: 'Effective Code Reviews', author: 28, access: CourseAccess.public, description: 'Jak przeprowadzać konstruktywne i skuteczne code review w zespole.', shortDescription: 'Praktyki skutecznych code reviews' },
-    { name: 'Database Migrations Best Practices', author: 29, access: CourseAccess.public, description: 'Strategie migracji bazy danych: tworzenie, testowanie i rollback.', shortDescription: 'Dobre praktyki migracji baz danych' },
-    { name: 'End-to-end Testing with Cypress', author: 30, access: CourseAccess.public, description: 'Testy end-to-end z Cypress: pisanie scenariuszy, izolacja i CI.', shortDescription: 'Testy E2E z Cypress' },
+    { name: 'TypeScript for JS Developers', author: 2, access: CourseAccess.public, description: 'Wprowadzenie do TypeScript: typy, interfejsy, konfigurowanie projektu i migracja z JS.', shortDescription: 'TypeScript dla programistów JavaScript', tokens: 0 },
+    { name: 'Docker & Containers', author: 4, access: CourseAccess.public, description: 'Praktyczne użycie Dockera: obrazy, Dockerfile, kontenery i najlepsze praktyki.', shortDescription: 'Podstawy Dockera i konteneryzacji', tokens: 60 },
+    { name: 'Data Modeling with SQL', author: 3, access: CourseAccess.partial, description: 'Tworzenie ERD, normalizacja i projektowanie relacyjnych schematów danych.', shortDescription: 'Modelowanie danych i ERD', tokens: 15 },
+    { name: 'UI/UX Essentials', author: 7, access: CourseAccess.public, description: 'Fundamenty projektowania interfejsów: hierarchia, typografia, użyteczność i prototypowanie.', shortDescription: 'Podstawy UI/UX i dobre praktyki', tokens: 0 },
+    { name: 'Web Security Basics', author: 5, access: CourseAccess.hidden, description: 'Najważniejsze zagrożenia webowe i sposoby ich przeciwdziałania (XSS, CSRF, injection).', shortDescription: 'Podstawy bezpieczeństwa aplikacji webowych', tokens: 100 },
+    { name: 'Frontend Performance Tuning', author: 6, access: CourseAccess.public, description: 'Optymalizacja ładowania i renderowania frontendu: lazy loading, code-splitting, caching.', shortDescription: 'Optymalizacja wydajności frontend', tokens: 20 },
+    { name: 'Testing with Jest', author: 7, access: CourseAccess.public, description: 'Pisanie testów jednostkowych i integracyjnych przy użyciu Jest i mockowania.', shortDescription: 'Testowanie aplikacji z Jest', tokens: 0 },
+    { name: 'CI/CD with GitHub Actions', author: 8, access: CourseAccess.public, description: 'Automatyzacja buildów, testów i deploymentu z GitHub Actions.', shortDescription: 'CI/CD z GitHub Actions', tokens: 80 },
+    { name: 'Kubernetes Basics', author: 9, access: CourseAccess.partial, description: 'Wprowadzenie do Kubernetes: pod, service, deployment i skalowanie aplikacji.', shortDescription: 'Podstawy Kubernetes', tokens: 0 },
+    { name: 'GraphQL API Design', author: 10, access: CourseAccess.partial, description: 'Projektowanie efektywnych API w GraphQL: schema design, resolvery i cache.', shortDescription: 'Projektowanie API w GraphQL', tokens: 45 },
+    { name: 'Advanced TypeScript', author: 11, access: CourseAccess.public, description: 'Zaawansowane typy TypeScript: conditional, mapped i utility types.', shortDescription: 'Zaawansowane techniki w TypeScript', tokens: 5 },
+    { name: 'Accessibility Fundamentals', author: 12, access: CourseAccess.public, description: 'Dostępność cyfrowa: ARIA, role, semantyczny HTML i testy A11Y.', shortDescription: 'Dostępność aplikacji webowych (A11Y)', tokens: 0 },
+    { name: 'Design Systems', author: 13, access: CourseAccess.public, description: 'Tworzenie i utrzymanie design systemów: tokeny, komponenty i dokumentacja.', shortDescription: 'Budowanie i zarządzanie design systemem', tokens: 30 },
+    { name: 'Refactoring Legacy Code', author: 14, access: CourseAccess.public, description: 'Strategie bezpiecznej refaktoryzacji kodu i zmniejszania długu technologicznego.', shortDescription: 'Refaktoryzacja i redukcja długu technologicznego', tokens: 0 },
+    { name: 'Introduction to DevOps', author: 15, access: CourseAccess.partial, description: 'Kultura DevOps, narzędzia i praktyki integracji zespołów developerskich i operacyjnych.', shortDescription: 'Wprowadzenie do DevOps i praktyk', tokens: 10 },
+    { name: 'Data Structures in JS', author: 16, access: CourseAccess.public, description: 'Przegląd struktur danych i algorytmów implementowanych w JavaScript.', shortDescription: 'Struktury danych i algorytmy w JS', tokens: 0 },
+    { name: 'Performance Monitoring', author: 18, access: CourseAccess.public, description: 'Monitorowanie aplikacji: metryki, logi i tracing (Prometheus/Grafana).', shortDescription: 'Monitorowanie i metryki aplikacji', tokens: 0 },
+    { name: 'Serverless Patterns', author: 19, access: CourseAccess.public, description: 'Wzorce dla architektur serverless: funkcje, eventy i projekt kosztów.', shortDescription: 'Wzorce architektury serverless', tokens: 120 },
+    { name: 'Microservices with NestJS', author: 20, access: CourseAccess.partial, description: 'Budowa mikroserwisów z NestJS: moduły, komunikacja i deploy.', shortDescription: 'Mikroserwisy w NestJS', tokens: 200 },
+    { name: 'Postgres Advanced', author: 21, access: CourseAccess.partial, description: 'Zaawansowane funkcje Postgres: indeksy, replikacja, JSONB i optymalizacje.', shortDescription: 'Zaawansowane techniki w Postgres', tokens: 0 },
+    { name: 'Redis for Caching', author: 22, access: CourseAccess.public, description: 'Użycie Redis do cache, kolejek i prostych struktur danych.', shortDescription: 'Redis jako cache i broker', tokens: 35 },
+    { name: 'Docker Compose in Practice', author: 23, access: CourseAccess.public, description: 'Praktyczne wzorce użycia docker-compose w lokalnym rozwoju i testach.', shortDescription: 'Docker Compose: praktyczne przykłady', tokens: 0 },
+    { name: 'UX Research Basics', author: 24, access: CourseAccess.public, description: 'Metody badań UX: wywiady, testy użyteczności i analiza danych jakościowych.', shortDescription: 'Podstawy badań UX', tokens: 15 },
+    { name: 'Intro to Machine Learning', author: 25, access: CourseAccess.public, description: 'Wprowadzenie do ML: modele, trening, ewaluacja i podstawowe algorytmy.', shortDescription: 'Wprowadzenie do uczenia maszynowego', tokens: 0 },
+    { name: 'Web Accessibility Level AA', author: 26, access: CourseAccess.public, description: 'Praktyczne wymagania poziomu AA WCAG i ich wdrażanie w projektach.', shortDescription: 'Wdrożenie WCAG AA w projektach', tokens: 0 },
+    { name: 'Project Management for Engineers', author: 27, access: CourseAccess.public, description: 'Zarządzanie projektami technicznymi: planowanie, estymacja i komunikacja.', shortDescription: 'Zarządzanie projektami technicznymi', tokens: 0 },
+    { name: 'Effective Code Reviews', author: 28, access: CourseAccess.public, description: 'Jak przeprowadzać konstruktywne i skuteczne code review w zespole.', shortDescription: 'Praktyki skutecznych code reviews', tokens: 0 },
+    { name: 'Database Migrations Best Practices', author: 29, access: CourseAccess.public, description: 'Strategie migracji bazy danych: tworzenie, testowanie i rollback.', shortDescription: 'Dobre praktyki migracji baz danych', tokens: 0 },
+    { name: 'End-to-end Testing with Cypress', author: 30, access: CourseAccess.public, description: 'Testy end-to-end z Cypress: pisanie scenariuszy, izolacja i CI.', shortDescription: 'Testy E2E z Cypress', tokens: 0 },
   ];
 
   const coursesCreated: number[] = [];
@@ -116,14 +122,14 @@ async function main() {
     if (!existing) {
       const shortDesc = c.shortDescription ?? (c.description ? String(c.description).split('.')[0] : null);
       const created = await prisma.courses.create({
-        data: { name: c.name, access: c.access, author: authorId, description: c.description, shortDescription: shortDesc },
+        data: { name: c.name, access: c.access, author: authorId, description: c.description, shortDescription: shortDesc, tokens: c.tokens },
       });
       coursesCreated.push(created.id);
     } else {
       const shortDescUpdate = c.shortDescription ?? (c.description ? String(c.description).split('.')[0] : existing.shortDescription);
       existing = await prisma.courses.update({
         where: { id: existing.id },
-        data: { access: c.access, description: c.description ?? existing.description, shortDescription: shortDescUpdate },
+        data: { access: c.access, description: c.description ?? existing.description, shortDescription: shortDescUpdate, tokens: c.tokens ?? existing.tokens },
       });
       coursesCreated.push(existing.id);
     }
@@ -403,7 +409,7 @@ async function main() {
     });
   }
 
-  const reactBasicMaterialPages = [
+const updatedMaterials = [
     // Course 1 materials
     {
       materialName: 'Wstęp do React',
@@ -464,7 +470,16 @@ async function main() {
     {
       materialName: 'Renderowanie i Props (wideo)',
       pages: [
-        { page_number: 1, title: 'Plan wideo', content: { type: 'video-outline', description: 'Omówienie renderowania oraz przykład przekazywania props.', sections: [{ heading: 'Wprowadzenie', paragraphs: ['Co to jest renderowanie.', 'Różnica między renderem a aktualizacją.'] }], timestamps: ['00:00 Intro', '02:30 Przykład props'] } },
+        { 
+          page_number: 1, 
+          title: 'Plan wideo', 
+          content: { 
+            type: 'article', 
+            video: 'https://www.youtube.com/embed/SqcY0GlETPk',
+            description: 'Omówienie renderowania oraz przykład przekazywania props.', 
+            sections: [{ heading: 'Wprowadzenie', paragraphs: ['Co to jest renderowanie.', 'Różnica między renderem a aktualizacją.'] }]
+          } 
+        },
         { page_number: 2, title: 'Przykład kodu', content: { type: 'article', lead: 'Kod przykładowy komponentu rodzica i dziecka.', sections: [{ heading: 'Kod', paragraphs: ['Przykład z listą i kartą użytkownika.'] }] } },
       ],
     },
@@ -489,7 +504,16 @@ async function main() {
     {
       materialName: 'Autoryzacja JWT (wideo)',
       pages: [
-        { page_number: 1, title: 'Wstęp do JWT', content: { type: 'video-outline', description: 'Co to jest JWT, budowa tokenu i przykłady użycia.', sections: [{ heading: 'Budowa tokenu', paragraphs: ['Header.Payload.Signature'] }] } },
+        { 
+          page_number: 1, 
+          title: 'Wstęp do JWT', 
+          content: { 
+            type: 'article', 
+            video: 'https://www.youtube.com/embed/7Q17ubqLfaM',
+            description: 'Co to jest JWT, budowa tokenu i przykłady użycia.', 
+            sections: [{ heading: 'Budowa tokenu', paragraphs: ['Header.Payload.Signature'] }] 
+          } 
+        },
         { page_number: 2, title: 'Implementacja', content: { type: 'article', lead: 'Generowanie i weryfikacja tokenów w Node.js.', sections: [{ heading: 'Przykład', paragraphs: ['Użycie jsonwebtoken do sign/verify.'] }] } },
       ],
     },
@@ -541,7 +565,16 @@ async function main() {
 
     {
       materialName: 'Docker Compose w praktyce (wideo)',
-      pages: [ { page_number: 1, title: 'Plan wideo', content: { type: 'video-outline', description: 'Przegląd pliku docker-compose.yml i przykłady usług.', sections: [{ heading: 'Usługi', paragraphs: ['Definicja serwisów i sieci.'] }], timestamps: ['00:00 Intro','05:00 Przykład'] } } ],
+      pages: [ { 
+        page_number: 1, 
+        title: 'Plan wideo', 
+        content: { 
+          type: 'article', 
+          video: 'https://www.youtube.com/embed/HG6yIjZp_S0',
+          description: 'Przegląd pliku docker-compose.yml i przykłady usług.', 
+          sections: [{ heading: 'Usługi', paragraphs: ['Definicja serwisów i sieci.'] }]
+        } 
+      } ],
     },
 
     // Course 5 materials (Advanced React Patterns)
@@ -555,7 +588,16 @@ async function main() {
 
     {
       materialName: 'Custom Hooks w praktyce (wideo)',
-      pages: [ { page_number: 1, title: 'Idea custom hooków', content: { type: 'video-outline', description: 'Kiedy tworzyć custom hooki i przykłady refaktoryzacji logiki.', sections: [{ heading: 'Przykład', paragraphs: ['useFetch, useAuth'] }] } } ],
+      pages: [ { 
+        page_number: 1, 
+        title: 'Idea custom hooków', 
+        content: { 
+          type: 'article', 
+          video: 'https://www.youtube.com/embed/6ThXulyS5rs',
+          description: 'Kiedy tworzyć custom hooki i przykłady refaktoryzacji logiki.', 
+          sections: [{ heading: 'Przykład', paragraphs: ['useFetch, useAuth'] }] 
+        } 
+      } ],
     },
 
     {
@@ -571,7 +613,16 @@ async function main() {
 
     {
       materialName: 'Generics i zaawansowane typy (wideo)',
-      pages: [ { page_number: 1, title: 'Generics: wprowadzenie', content: { type: 'video-outline', description: 'Praktyczne zastosowania generics i ich korzyści.', sections: [{ heading: 'Przykłady', paragraphs: ['Funkcje generyczne, klasy generyczne'] }] } } ],
+      pages: [ { 
+        page_number: 1, 
+        title: 'Generics: wprowadzenie', 
+        content: { 
+          type: 'article', 
+          video: 'https://www.youtube.com/embed/nViEqpgigAg',
+          description: 'Praktyczne zastosowania generics i ich korzyści.', 
+          sections: [{ heading: 'Przykłady', paragraphs: ['Funkcje generyczne, klasy generyczne'] }] 
+        } 
+      } ],
     },
 
     
@@ -595,7 +646,16 @@ async function main() {
     {
       materialName: 'A/B Testing podstawy (wideo)',
       pages: [
-        { page_number: 1, title: 'Plan wideo', content: { type: 'video-outline', description: 'Wprowadzenie do eksperymentów A/B i metryk sukcesu.', sections: [{ heading: 'KPI', paragraphs: ['Jak wybrać metryki', 'Analiza statystyczna'] }], timestamps: ['00:00 Intro','03:00 Metryki'] } },
+        {
+          page_number: 1,
+          title: 'Plan wideo',
+          content: {
+            type: 'article',
+            video: 'https://www.youtube.com/embed/8H6Qo2e_C9M',
+            description: 'Wprowadzenie do eksperymentów A/B i metryk sukcesu.',
+            sections: [{ heading: 'KPI', paragraphs: ['Jak wybrać metryki', 'Analiza statystyczna'] }]
+          }
+        },
       ],
     },
 
@@ -625,7 +685,16 @@ async function main() {
 
     {
       materialName: 'Query tuning (wideo)',
-      pages: [ { page_number: 1, title: 'Plan wideo', content: { type: 'video-outline', description: 'Jak analizować plany zapytań i optymalizować indeksy.', sections: [{ heading: 'EXPLAIN', paragraphs: ['Jak czytać plan zapytania'] }], timestamps: ['00:00 Intro','04:20 EXPLAIN'] } } ],
+      pages: [ { 
+        page_number: 1, 
+        title: 'Plan wideo', 
+        content: { 
+          type: 'article', 
+          video: 'https://www.youtube.com/embed/H8O2nn_Y7aM',
+          description: 'Jak analizować plany zapytań i optymalizować indeksy.', 
+          sections: [{ heading: 'EXPLAIN', paragraphs: ['Jak czytać plan zapytania'] }]
+        } 
+      } ],
     },
 
     {
@@ -681,7 +750,16 @@ async function main() {
 
     {
       materialName: 'HTTPS i certyfikaty (wideo)',
-      pages: [ { page_number: 1, title: 'Plan wideo', content: { type: 'video-outline', description: 'Jak działają certyfikaty TLS i jak wystawiać je automatycznie.', sections: [{ heading: "Let's Encrypt", paragraphs: ['Automatyczne odnowienia certyfikatów'] }], timestamps: ['00:00 Intro', "02:00 Let's Encrypt"] } } ],
+      pages: [ { 
+        page_number: 1, 
+        title: 'Plan wideo', 
+        content: { 
+          type: 'article', 
+          video: 'https://www.youtube.com/embed/j9qm0z7Xon0',
+          description: 'Jak działają certyfikaty TLS i jak wystawiać je automatycznie.', 
+          sections: [{ heading: "Let's Encrypt", paragraphs: ['Automatyczne odnowienia certyfikatów'] }]
+        } 
+      } ],
     },
 
     {
@@ -707,7 +785,16 @@ async function main() {
 
     {
       materialName: 'Krytyczne renderowanie (wideo)',
-      pages: [ { page_number: 1, title: 'Plan wideo', content: { type: 'video-outline', description: 'Co to jest critical rendering path i jak go optymalizować.', sections: [{ heading: 'Steps', paragraphs: ['CSSOM, DOM, render tree'] }], timestamps: ['00:00 Intro','03:30 Critical Path'] } } ],
+      pages: [ { 
+        page_number: 1, 
+        title: 'Plan wideo', 
+        content: { 
+          type: 'article', 
+          video: 'https://www.youtube.com/embed/PkTAlL0NfI8',
+          description: 'Co to jest critical rendering path i jak go optymalizować.', 
+          sections: [{ heading: 'Steps', paragraphs: ['CSSOM, DOM, render tree'] }]
+        } 
+      } ],
     },
 
     {
@@ -759,7 +846,16 @@ async function main() {
 
     {
       materialName: 'Wersjonowanie i semver (wideo)',
-      pages: [ { page_number: 1, title: 'Plan wideo', content: { type: 'video-outline', description: 'Zasady SemVer i praktyczne zastosowania.', sections: [{ heading: 'Major/Minor/Patch', paragraphs: ['Co zmieniać przy wersjach major, minor, patch'] }], timestamps: ['00:00 Intro','01:20 SemVer'] } } ],
+      pages: [ { 
+        page_number: 1, 
+        title: 'Plan wideo', 
+        content: { 
+          type: 'article', 
+          video: 'https://www.youtube.com/embed/6_W7uS6ad9o',
+          description: 'Zasady SemVer i praktyczne zastosowania.', 
+          sections: [{ heading: 'Major/Minor/Patch', paragraphs: ['Co zmieniać przy wersjach major, minor, patch'] }]
+        } 
+      } ],
     },
 
     {
@@ -785,7 +881,16 @@ async function main() {
 
     {
       materialName: 'Kubectl cheat sheet (wideo)',
-      pages: [ { page_number: 1, title: 'Plan wideo', content: { type: 'video-outline', description: 'Najczęściej używane polecenia kubectl i triki.', sections: [{ heading: 'Commands', paragraphs: ['kubectl get, apply, logs'] }], timestamps: ['00:00 Intro','02:10 Commands'] } } ],
+      pages: [ { 
+        page_number: 1, 
+        title: 'Plan wideo', 
+        content: { 
+          type: 'article', 
+          video: 'https://www.youtube.com/embed/p9I2p4GAnO0',
+          description: 'Najczęściej używane polecenia kubectl i triki.', 
+          sections: [{ heading: 'Commands', paragraphs: ['kubectl get, apply, logs'] }]
+        } 
+      } ],
     },
 
     {
@@ -811,7 +916,16 @@ async function main() {
 
     {
       materialName: 'Security w GraphQL (wideo)',
-      pages: [ { page_number: 1, title: 'Plan wideo', content: { type: 'video-outline', description: 'Problemy bezpieczeństwa w API GraphQL i jak je rozwiązywać.', sections: [{ heading: 'Threats', paragraphs: ['Query depth, complexity, auth'] }], timestamps: ['00:00 Intro','03:00 Defenses'] } } ],
+      pages: [ { 
+        page_number: 1, 
+        title: 'Plan wideo', 
+        content: { 
+          type: 'article', 
+          video: 'https://www.youtube.com/embed/zVNrqhL7y3E',
+          description: 'Problemy bezpieczeństwa w API GraphQL i jak je rozwiązywać.', 
+          sections: [{ heading: 'Threats', paragraphs: ['Query depth, complexity, auth'] }]
+        } 
+      } ],
     },
 
     {
@@ -832,28 +946,13 @@ async function main() {
 
     {
       materialName: 'Type inference i narzędzia',
-      pages: [ { page_number: 1, title: 'Inference basics', content: { type: 'article', lead: 'Jak TypeScript wnioskuje typy i kiedy dodawać adnotacje.', sections: [{ heading: 'Tips', paragraphs: ['Korzystaj z const assertions dla literalów'] }] } }, { page_number: 2, title: 'Narzędzia i typowanie', content: { type: 'article', lead: 'Narzędzia pomagające w debugowaniu typów.', sections: [{ heading: 'Tooling', paragraphs: ['ts-node, type-checker plugins'] }] } } ],
-    },
-
-    {
-      materialName: 'Praktyczne generics (wideo)',
-      pages: [ { page_number: 1, title: 'Plan wideo', content: { type: 'video-outline', description: 'Praktyczne przykłady generics i ich zastosowań.', sections: [{ heading: 'Examples', paragraphs: ['Generic functions, classes'] }], timestamps: ['00:00 Intro','02:30 Examples'] } } ],
-    },
-
-    {
-      materialName: 'Quiz: Advanced TS',
-      pages: [ { page_number: 1, title: 'Quiz', content: { type: 'quiz-intro', description: 'Pytania o zaawansowane cechy TypeScript.', sampleQuestion: { question: 'Co robi mapped type?', answers: ['Transformuje każdy klucz w inny typ','Tworzy nowy plik','Uruchamia kompilator'], correctIndex: 0 } } } ],
-    },
-
-    {
-      materialName: 'Repozytorium przykładów TS',
-      pages: [ { page_number: 1, title: 'Zawartość repo', content: { type: 'article', lead: 'Opis przykładów i jak uruchomić projekty demonstracyjne.', sections: [{ heading: 'Instrukcje', paragraphs: ['npm install, npm run build'] }] } } ],
-    },
-  ];
+      pages: [ { page_number: 1, title: 'Inference basics', content: { type: 'article', lead: 'Jak TS wnioskuje typy i jak mu w tym pomagać.', sections: [{ heading: 'Inference', paragraphs: ['Wnioskowanie typów z wartości'] }] } } ],
+    }
+];
 
   const reactBasicsCourseId = coursesCreated[0];
 
-  for (const materialSeed of reactBasicMaterialPages) {
+  for (const materialSeed of updatedMaterials) {
     const matchedMaterials = await prisma.coursematerials.findMany({
       where: { name: materialSeed.materialName },
     });
@@ -995,6 +1094,94 @@ async function main() {
         // ignore
       }
     }
+  }
+
+  // 7. Course Ratings
+  const ratingsData = [
+    // Course 1: React Basics — wysoka ocena
+    { userId: 4, courseId: 1, rating: 5 }, { userId: 5, courseId: 1, rating: 4 }, { userId: 6, courseId: 1, rating: 5 },
+    { userId: 7, courseId: 1, rating: 4 }, { userId: 8, courseId: 1, rating: 5 },
+    // Course 2: Node.js API Development
+    { userId: 1, courseId: 2, rating: 4 }, { userId: 3, courseId: 2, rating: 3 }, { userId: 9, courseId: 2, rating: 5 },
+    { userId: 10, courseId: 2, rating: 4 },
+    // Course 3: PostgreSQL Fundamentals
+    { userId: 1, courseId: 3, rating: 3 }, { userId: 2, courseId: 3, rating: 4 }, { userId: 4, courseId: 3, rating: 3 },
+    // Course 5: Advanced React Patterns
+    { userId: 2, courseId: 5, rating: 5 }, { userId: 6, courseId: 5, rating: 5 }, { userId: 7, courseId: 5, rating: 4 },
+    { userId: 9, courseId: 5, rating: 5 },
+    // Course 6: TypeScript for JS Developers
+    { userId: 1, courseId: 6, rating: 5 }, { userId: 3, courseId: 6, rating: 4 }, { userId: 5, courseId: 6, rating: 5 },
+    { userId: 8, courseId: 6, rating: 4 }, { userId: 10, courseId: 6, rating: 5 },
+    // Course 7: Docker & Containers
+    { userId: 2, courseId: 7, rating: 4 }, { userId: 3, courseId: 7, rating: 5 }, { userId: 5, courseId: 7, rating: 4 },
+    { userId: 9, courseId: 7, rating: 3 },
+    // Course 9: UI/UX Essentials
+    { userId: 1, courseId: 9, rating: 3 }, { userId: 3, courseId: 9, rating: 4 }, { userId: 5, courseId: 9, rating: 2 },
+    // Course 11: Frontend Performance Tuning
+    { userId: 2, courseId: 11, rating: 4 }, { userId: 4, courseId: 11, rating: 5 }, { userId: 6, courseId: 11, rating: 4 },
+    // Course 12: Testing with Jest
+    { userId: 1, courseId: 12, rating: 5 }, { userId: 3, courseId: 12, rating: 5 }, { userId: 7, courseId: 12, rating: 4 },
+    { userId: 8, courseId: 12, rating: 5 },
+    // Course 13: CI/CD with GitHub Actions
+    { userId: 2, courseId: 13, rating: 4 }, { userId: 4, courseId: 13, rating: 4 }, { userId: 5, courseId: 13, rating: 3 },
+    // Course 16: Advanced TypeScript
+    { userId: 1, courseId: 16, rating: 5 }, { userId: 3, courseId: 16, rating: 4 },
+    // Course 21: Data Structures in JS
+    { userId: 2, courseId: 21, rating: 4 }, { userId: 4, courseId: 21, rating: 3 }, { userId: 6, courseId: 21, rating: 4 },
+    // Course 25: Microservices with NestJS
+    { userId: 1, courseId: 25, rating: 5 }, { userId: 3, courseId: 25, rating: 5 }, { userId: 5, courseId: 25, rating: 4 },
+    // Course 30: Intro to Machine Learning
+    { userId: 2, courseId: 30, rating: 3 }, { userId: 4, courseId: 30, rating: 4 }, { userId: 6, courseId: 30, rating: 3 },
+  ];
+
+  for (const r of ratingsData) {
+    const mappedUserId = usersCreated[(r.userId - 1) % usersCreated.length];
+    const mappedCourseId = coursesCreated[(r.courseId - 1) % coursesCreated.length];
+    await prisma.courseRating.upsert({
+      where: { userId_courseId: { userId: mappedUserId, courseId: mappedCourseId } },
+      update: { rating: r.rating },
+      create: { userId: mappedUserId, courseId: mappedCourseId, rating: r.rating },
+    });
+  }
+
+  // 8. Course Reviews
+  const reviewsData: { userId: number; courseId: number; content: string }[] = [
+    // Course 1: React Basics
+    { userId: 4, courseId: 1, content: 'Świetny kurs! Bardzo jasne wyjaśnienia, polecam każdemu początkującemu.' },
+    { userId: 5, courseId: 1, content: 'Dużo praktycznych przykładów, łatwo zrozumieć nawet trudniejsze zagadnienia.' },
+    { userId: 6, courseId: 1, content: 'Materiał dobrze ustrukturyzowany, nauczyłem się naprawdę dużo.' },
+    // Course 2: Node.js API Development
+    { userId: 1, courseId: 2, content: 'Solidny kurs z Node.js. Tempo jest dobre, dobrze tłumaczy async/await.' },
+    { userId: 3, courseId: 2, content: 'Mógłby być więcej materiału o obsłudze błędów, ale ogólnie polecam.' },
+    { userId: 9, courseId: 2, content: 'Zbudowałem swoje pierwsze API po tym kursie. Bardzo praktyczne podejście.' },
+    // Course 3: PostgreSQL Fundamentals
+    { userId: 1, courseId: 3, content: 'Dobry wstęp do PostgreSQL, choć brakuje mi więcej przykładów z indeksami.' },
+    { userId: 2, courseId: 3, content: 'Treść merytoryczna i przystępna. Sekcja o JOIN-ach szczególnie wartościowa.' },
+    // Course 5: Advanced React Patterns
+    { userId: 2, courseId: 5, content: 'Najlepszy zaawansowany kurs z Reacta jaki widziałem. Wzorce są świetnie wyjaśnione.' },
+    { userId: 6, courseId: 5, content: 'Context API i hooks omówione szczegółowo. Bardzo polecam.' },
+    { userId: 7, courseId: 5, content: 'Trochę trudny na początku, ale warto. Dużo wiedzy w jednym miejscu.' },
+    // Course 6: TypeScript for JS Developers
+    { userId: 1, courseId: 6, content: 'TypeScript przestał być dla mnie tajemnicą dzięki temu kursowi. Rewelacja.' },
+    { userId: 3, courseId: 6, content: 'Przejście z JS na TS nigdy nie było prostsze. Super materiały.' },
+    { userId: 5, courseId: 6, content: 'Generyki i dekoratory wreszcie zrozumiałe. Polecam z całego serca.' },
+    // Course 7: Docker & Containers
+    { userId: 2, courseId: 7, content: 'Kurs praktyczny i konkretny. Po pierwszym dniu miałem działający kontener.' },
+    { userId: 3, courseId: 7, content: 'Docker compose wyjaśniony w sposób naprawdę przystępny.' },
+    // Course 12: Testing with Jest
+    { userId: 1, courseId: 12, content: 'Testy jednostkowe przestały być dla mnie czarną magią. Kurs bardzo pomocy.' },
+    { userId: 3, courseId: 12, content: 'Mockowanie i snapshoty omówione dokładnie. Wreszcie rozumiem TDD.' },
+    { userId: 7, courseId: 12, content: 'Dobre ćwiczenia, dużo kodu do pisania samodzielnie – właśnie tego potrzebowałem.' },
+  ];
+
+  for (const rev of reviewsData) {
+    const mappedUserId = usersCreated[(rev.userId - 1) % usersCreated.length];
+    const mappedCourseId = coursesCreated[(rev.courseId - 1) % coursesCreated.length];
+    await prisma.courseReview.upsert({
+      where: { userId_courseId: { userId: mappedUserId, courseId: mappedCourseId } },
+      update: { content: rev.content },
+      create: { userId: mappedUserId, courseId: mappedCourseId, content: rev.content },
+    });
   }
 }
 

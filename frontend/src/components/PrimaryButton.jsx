@@ -12,18 +12,32 @@ export const PrimaryButtonSubmit = (props) =>{
     )
 }
 const PrimaryButton = (props) => {
+  const handleClick = () => {
+    if (props.clickHandler) props.clickHandler()
+  }
 
-    return(
+  if (props.href) {
+    return (
       <Link
-        onClick={props.clickHandler?()=>props.clickHandler():()=>null}
+        onClick={handleClick}
         to={props.href}
         aria-current={props.ariaCurrent}
-        className="bg-open-know-primary
-         text-white dark:open-know-primary
-         rounded-md px-3 py-2 text-sm font-medium"
-                  
-      > {props.children} </Link>
+        className="bg-open-know-primary text-white dark:open-know-primary rounded-md px-3 py-2 text-sm font-medium"
+      >
+        {props.children}
+      </Link>
     )
+  }
+
+  return (
+    <button
+      type={props.type || 'button'}
+      onClick={handleClick}
+      className="bg-open-know-primary text-white dark:open-know-primary rounded-md px-3 py-2 text-sm font-medium"
+    >
+      {props.children}
+    </button>
+  )
 }
 
 export default PrimaryButton
