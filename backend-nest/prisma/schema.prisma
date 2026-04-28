@@ -136,6 +136,7 @@ model materialpages {
   title       String?   @db.VarChar(255)
   created_at  DateTime? @default(now()) @db.Timestamp(6)
   coursematerials coursematerials @relation(fields: [materialid], references: [uniqueid], onDelete: Cascade)
+  quiz        Quiz?
 
   @@index([materialid], map: "idx_materialpages_materialid")
   @@unique([materialid, page_number], map: "unique_material_page")
@@ -153,6 +154,43 @@ model usersmaterialprogress {
 
   @@unique([userscoursesid, materialid], map: "unique_userscourses_material")
   @@index([userscoursesid], map: "idx_ump_userscoursesid")
+}
+
+model Quiz {
+  id                        Int         @id @default(autoincrement())
+  createdAt                 DateTime       @default(now())
+  updatedAt                 DateTime       @updatedAt
+  parentMaterialId          Int            @unique
+  parentMaterial            materialpages  @relation(fields: [parentMaterialId], references: [uniqueid])
+  
+  // Storing the logic for passing requirements
+  minimumPointsRequired     Float?
+  minimumPercentageRequired Float?         @default(100.0)
+  isPercentageMode          Boolean        @default(false)
+  
+  questions                 QuizQuestion[]
+}
+
+model QuizQuestion {
+  id                        Int         @id @default(autoincrement())
+  awardedPoints                        Float
+  isMultipleChoice                     Boolean      @default(false)
+  multipleChoiceAwardPartiallyCorrect  Boolean      @default(false)
+  
+  // Relations
+  quizId                               Int
+  quiz                                 Quiz         @relation(fields: [quizId], references: [id], onDelete: Cascade)
+  answers                              QuizAnswer[] 
+}
+
+model QuizAnswer {
+  id                        Int         @id @default(autoincrement())
+  text       String
+  isCorrect  Boolean      @default(false)
+  
+  // Relations
+  questionId Int
+  question   QuizQuestion @relation(fields: [questionId], references: [id], onDelete: Cascade)
 }
 
 enum accesslevel {
