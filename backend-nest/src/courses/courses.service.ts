@@ -455,7 +455,7 @@ export class CoursesService {
     }
 
     // courses.service.ts
-    async getMaterials(courseId: number, userId: number) {
+    async getMaterials(courseId: number, userId?: number) {
         const course = await this.prisma.courses.findUnique({
             where: { id: courseId },
         });
@@ -473,14 +473,16 @@ export class CoursesService {
         }
 
         // 🔒 PARTIAL → pokazujemy materiały tylko zapisanym użytkownikom
-        const userCourse = await this.prisma.userscourses.findUnique({
-            where: {
-                userid_courseid: {
-                    userid: userId,
-                    courseid: courseId,
-                },
-            },
-        });
+        const userCourse = userId
+            ? await this.prisma.userscourses.findUnique({
+                  where: {
+                      userid_courseid: {
+                          userid: userId,
+                          courseid: courseId,
+                      },
+                  },
+              })
+            : null;
 
         if (!userCourse) {
             throw new ForbiddenException('Not enrolled');
@@ -631,8 +633,9 @@ export class CoursesService {
         const last = await this.prisma.materialpages.findFirst({ where: { materialid: materialId }, orderBy: { page_number: 'desc' } });
         const pageNumber = (last?.page_number ?? 0) + 1;
 
-        // Create page
-        const createdPage = await this.prisma.materialpages.create({ data: { materialid: materialId, page_number: pageNumber, content: dto.content } });
+        // Create page — extract title from content if present so the title column is populated
+        const pageTitle: string | null = (dto.content as any)?.title ?? null;
+        const createdPage = await this.prisma.materialpages.create({ data: { materialid: materialId, page_number: pageNumber, title: pageTitle, content: dto.content } });
 
         // increment pages_count on material (safe if column exists with default 0)
         try {

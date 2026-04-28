@@ -193,7 +193,6 @@ export class CoursesController {
 
     // GET /courses/:id/materials (zalogowany)
     @ApiBearerAuth()
-    @UseGuards(JwtAuthGuard)
     @Get(':id/materials')
     getMaterials(
         @Param('id') courseId: string,
@@ -201,7 +200,7 @@ export class CoursesController {
     ) {
         return this.coursesService.getMaterials(
             Number(courseId),
-            req.user.userId,
+            req?.user?.userId,
         );
     }
 
@@ -298,7 +297,33 @@ export class CoursesController {
             req.user.userId,
         );
     }
-    
+
+    @ApiBearerAuth()
+    @UseGuards(JwtAuthGuard)
+    @Post(':id/rate')
+    rateCourse(
+        @Param('id') courseId: string,
+        @Body() dto: CreateCourseRatingDto,
+        @Req() req,
+    ) {
+        return this.coursesService.rateCourse(Number(courseId), req.user.userId, dto.rating);
+    }
+
+    @Get(':id/reviews')
+    getReviews(@Param('id') courseId: string) {
+        return this.coursesService.getReviews(Number(courseId));
+    }
+
+    @ApiBearerAuth()
+    @UseGuards(JwtAuthGuard)
+    @Post(':id/review')
+    addReview(
+        @Param('id') courseId: string,
+        @Body() dto: CreateCourseReviewDto,
+        @Req() req,
+    ) {
+        return this.coursesService.addReview(Number(courseId), req.user.userId, dto.content);
+    }
 
 
 }
