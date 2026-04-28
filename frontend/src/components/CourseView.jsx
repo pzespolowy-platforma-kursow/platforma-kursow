@@ -1,4 +1,4 @@
-import {useParams } from "react-router-dom"
+import {useParams, useSearchParams } from "react-router-dom"
 import PrimaryButton from "./PrimaryButton"
 import { useDispatch, useSelector } from "react-redux"
 import { GlobeAltIcon, LockClosedIcon, UserGroupIcon} from "@heroicons/react/24/outline"
@@ -42,6 +42,8 @@ export const CourseView = () => {
     const dispatch = useDispatch()
     const user = useSelector(state=>state.user)
     const id = useParams().id
+    const [searchParams] = useSearchParams()
+    const inviteCode = searchParams.get('invite')
     const [modalVisible,setModalVisible] = useState(false)
     const [enrollModalVisible, setEnrollModalVisible] = useState(false)
     const [enrollBusy, setEnrollBusy] = useState(false)
@@ -139,6 +141,12 @@ export const CourseView = () => {
             setEnrollBusy(false)
         }
     }
+    const enrollWithInviteHandler = async () => {
+        if (!user) return
+        await coursesService.enrollToCourse(id, inviteCode)
+        const myCourses = await coursesService.getActiveCourses()
+        dispatch(setUserCourses(myCourses))
+    }
     const applyToPartialCourseHandler = async () => {
         if (!user) {
             return
@@ -169,7 +177,7 @@ export const CourseView = () => {
     }
     useEffect(()=>{
         async function  getDescription(){
-            const description = await coursesService.getCourseDescription(id);
+            const description = await coursesService.getCourseDescription(id, inviteCode);
             setDescription(description)
         }
         async function getReviews() {
@@ -215,6 +223,7 @@ export const CourseView = () => {
 
     const currentCourse = user && user.courses &&  user.courses.filter(c=>c.id==id)[0]
     const isPartialCourse = description.access === 'partial'
+    const isHiddenCourse = description.access === 'hidden'
     const canApplyToPartialCourse = isPartialCourse && !currentCourse
     
     const accessCategories = [
@@ -238,8 +247,17 @@ export const CourseView = () => {
                     <div>
                         {
                         currentCourse ? 
-                        <WarnButton clickHandler={()=>setModalVisible(true)}>Wypisz się</WarnButton>
-                        : canApplyToPartialCourse && user ?
+                        <WarnButton clickHandler={()=>setModalVisible(true)}>Wypisz się</WarnButton>                        : isHiddenCourse && inviteCode ?
+                        <PrimaryButton
+                            clickHandler={user ? enrollWithInviteHandler : null}
+                            href={user ? null : '/login'}
+                        >
+                            Dołącz z zaproszeniem
+                        </PrimaryButton>
+                        : isHiddenCourse ?
+                        <span className="flex items-center gap-x-1 text-sm text-gray-500">
+                            <LockClosedIcon className="size-4" /> Kurs prywatny
+                        </span>                        : canApplyToPartialCourse && user ?
                         <button
                             type="button"
                             onClick={applyToPartialCourseHandler}
