@@ -1,5 +1,16 @@
+/*
+  Warnings:
+
+  - Made the column `tokens` on table `courses` required. This step will fail if there are existing NULL values in that column.
+  - Made the column `tokens` on table `users` required. This step will fail if there are existing NULL values in that column.
+
+*/
 -- AlterTable
-ALTER TABLE "courses" ALTER COLUMN "draft" SET DEFAULT false;
+ALTER TABLE "courses" ALTER COLUMN "draft" SET DEFAULT false,
+ALTER COLUMN "tokens" SET NOT NULL;
+
+-- AlterTable
+ALTER TABLE "users" ALTER COLUMN "tokens" SET NOT NULL;
 
 -- CreateTable
 CREATE TABLE "Quiz" (
