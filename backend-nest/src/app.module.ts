@@ -7,12 +7,11 @@ import { MaterialsController } from './materials/materials.controller';
 import { MaterialsService } from './materials/materials.service';
 import { MaterialsModule } from './materials/materials.module';
 import { InvitesModule } from './invite/invites.module';
-import { QuizController } from './quiz/quiz.controller';
-import { QuizService } from './quiz/quiz.service';
+import { InboxModule } from './inbox/inbox.module';
 
 @Module({
-  imports: [PrismaModule, UsersModule, CoursesModule, AuthModule, MaterialsModule, InvitesModule],
-  controllers: [MaterialsController, QuizController],
-  providers: [MaterialsService, QuizService],
+  imports: [PrismaModule, UsersModule, CoursesModule, AuthModule, MaterialsModule, InvitesModule, InboxModule],
+  controllers: [MaterialsController],
+  providers: [MaterialsService],
 })
 export class AppModule {}

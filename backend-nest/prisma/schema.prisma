@@ -77,6 +77,7 @@ model courses {
   relatedInvites  Invites_hidden[]
   ratings         CourseRating[]
   reviews         CourseReview[]
+  inboxMessages   InboxMessage[]
 
   @@index([author], map: "idx_courses_author")
 }
@@ -94,6 +95,8 @@ model users {
   invitesCreated  Invites_hidden[]
   ratings         CourseRating[]
   reviews         CourseReview[]
+  sentMessages    InboxMessage[]  @relation("MessageSender")
+  receivedMessages InboxMessage[] @relation("MessageRecipient")
 }
 
 model Draft {
@@ -201,6 +204,12 @@ enum partialapplicationstatus {
   not_accepted
 }
 
+enum messagetype {
+  question
+  reply
+  system
+}
+
 model CourseRating {
   uniqueid  Int      @id @default(autoincrement())
   userId    Int
@@ -227,4 +236,27 @@ model CourseReview {
   @@unique([userId, courseId], map: "unique_user_course_review")
   @@index([courseId], map: "idx_coursereview_courseid")
   @@map("coursereviews")
+}
+
+model InboxMessage {
+  uniqueid        Int           @id @default(autoincrement())
+  recipientId     Int
+  senderId        Int?
+  type            messagetype
+  subject         String        @db.VarChar(255)
+  body            String        @db.Text
+  isRead          Boolean       @default(false)
+  relatedCourseId Int?
+  parentMessageId Int?
+  createdAt       DateTime      @default(now()) @db.Timestamp(6)
+
+  recipient       users         @relation("MessageRecipient", fields: [recipientId], references: [id], onDelete: Cascade)
+  sender          users?        @relation("MessageSender", fields: [senderId], references: [id], onDelete: SetNull)
+  relatedCourse   courses?      @relation(fields: [relatedCourseId], references: [id], onDelete: SetNull)
+  parentMessage   InboxMessage? @relation("MessageThread", fields: [parentMessageId], references: [uniqueid], onDelete: SetNull)
+  childMessages   InboxMessage[] @relation("MessageThread")
+
+  @@index([recipientId], map: "idx_inboxmessage_recipient")
+  @@index([senderId], map: "idx_inboxmessage_sender")
+  @@map("inboxmessages")
 }
