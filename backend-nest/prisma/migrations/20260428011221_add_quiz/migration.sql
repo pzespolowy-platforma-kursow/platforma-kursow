@@ -3,7 +3,7 @@ ALTER TABLE "courses" ALTER COLUMN "draft" SET DEFAULT false;
 
 -- CreateTable
 CREATE TABLE "Quiz" (
-    "id" TEXT NOT NULL,
+    "id" SERIAL NOT NULL,
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updatedAt" TIMESTAMP(3) NOT NULL,
     "parentMaterialId" INTEGER NOT NULL,
@@ -16,21 +16,21 @@ CREATE TABLE "Quiz" (
 
 -- CreateTable
 CREATE TABLE "QuizQuestion" (
-    "id" TEXT NOT NULL,
+    "id" SERIAL NOT NULL,
     "awardedPoints" DOUBLE PRECISION NOT NULL,
     "isMultipleChoice" BOOLEAN NOT NULL DEFAULT false,
     "multipleChoiceAwardPartiallyCorrect" BOOLEAN NOT NULL DEFAULT false,
-    "quizId" TEXT NOT NULL,
+    "quizId" INTEGER NOT NULL,
 
     CONSTRAINT "QuizQuestion_pkey" PRIMARY KEY ("id")
 );
 
 -- CreateTable
 CREATE TABLE "QuizAnswer" (
-    "id" TEXT NOT NULL,
+    "id" SERIAL NOT NULL,
     "text" TEXT NOT NULL,
     "isCorrect" BOOLEAN NOT NULL DEFAULT false,
-    "questionId" TEXT NOT NULL,
+    "questionId" INTEGER NOT NULL,
 
     CONSTRAINT "QuizAnswer_pkey" PRIMARY KEY ("id")
 );
