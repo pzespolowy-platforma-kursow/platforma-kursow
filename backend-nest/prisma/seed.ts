@@ -20,27 +20,26 @@ async function main() {
 
   // 1. Users
   const usersData = [
-    { name: 'Alice Lee', email: 'alice@example.com', password:(await bcrypt.hash('password1',saltRounds)) },
-    { name: 'Bob Martin', email: 'bob@example.com', password:(await bcrypt.hash('password1',saltRounds)) },
-    { name: 'Carol Nguyen', email: 'carol@example.com', password:(await bcrypt.hash('password1',saltRounds)) },
-    { name: 'Dave Kowalski', email: 'dave@example.com', password:(await bcrypt.hash('password1',saltRounds)) },
-    { name: 'Eve Nowak', email: 'eve@example.com', password:(await bcrypt.hash('password1',saltRounds)) },
-    { name: 'Frank Zielinski', email: 'frank@example.com', password:(await bcrypt.hash('password1',saltRounds)) },
-    { name: 'Grace Chen', email: 'grace@example.com', password:(await bcrypt.hash('password1',saltRounds)) },
-    { name: 'Hank Adams', email: 'hank@example.com', password:(await bcrypt.hash('password1',saltRounds)) },
-    { name: 'Ivy Kaczmarek', email: 'ivy@example.com', password:(await bcrypt.hash('password1',saltRounds)) },
-    { name: 'Jack Smith', email: 'jack@example.com', password:(await bcrypt.hash('password1',saltRounds)) },
-    { name: 'Laura Kowalska', email: 'laura@example.com', password:(await bcrypt.hash('password1',saltRounds)) },
-    { name: 'Michał Nowak', email: 'michal@example.com', password:(await bcrypt.hash('password1',saltRounds)) },
-    { name: 'Anna Wiśniewska', email: 'anna@example.com', password:(await bcrypt.hash('password1',saltRounds)) },
-    { name: 'Piotr Zieliński', email: 'piotr@example.com', password:(await bcrypt.hash('password1',saltRounds)) },
-    { name: 'Katarzyna Szymańska', email: 'katarzyna@example.com', password:(await bcrypt.hash('password1',saltRounds)) },
-    { name: 'Marcin Jabłoński', email: 'marcin@example.com', password:(await bcrypt.hash('password1',saltRounds)) },
-    { name: 'Olga Krawczyk', email: 'olga@example.com', password:(await bcrypt.hash('password1',saltRounds)) },
-    { name: 'Tomasz Lewandowski', email: 'tomasz@example.com', password:(await bcrypt.hash('password1',saltRounds)) },
-    { name: 'Natalia Dąbrowska', email: 'natalia@example.com', password:(await bcrypt.hash('password1',saltRounds)) },
-    { name: 'Jakub Kaczmarek', email: 'jakub@example.com', password:(await bcrypt.hash('password1',saltRounds)) },
-
+    { name: 'Alice Lee', email: 'alice@example.com', avatar: 'https://i.pravatar.cc/150?u=alice', password:(await bcrypt.hash('password1',saltRounds)) },
+    { name: 'Bob Martin', email: 'bob@example.com', avatar: 'https://i.pravatar.cc/150?u=bob', password:(await bcrypt.hash('password1',saltRounds)) },
+    { name: 'Carol Nguyen', email: 'carol@example.com', avatar: 'https://i.pravatar.cc/150?u=carol', password:(await bcrypt.hash('password1',saltRounds)) },
+    { name: 'Dave Kowalski', email: 'dave@example.com', avatar: null, password:(await bcrypt.hash('password1',saltRounds)) },
+    { name: 'Eve Nowak', email: 'eve@example.com', avatar: 'https://i.pravatar.cc/150?u=eve', password:(await bcrypt.hash('password1',saltRounds)) },
+    { name: 'Frank Zielinski', email: 'frank@example.com', avatar: null, password:(await bcrypt.hash('password1',saltRounds)) },
+    { name: 'Grace Chen', email: 'grace@example.com', avatar: 'https://i.pravatar.cc/150?u=grace', password:(await bcrypt.hash('password1',saltRounds)) },
+    { name: 'Hank Adams', email: 'hank@example.com', avatar: null, password:(await bcrypt.hash('password1',saltRounds)) },
+    { name: 'Ivy Kaczmarek', email: 'ivy@example.com', avatar: 'https://i.pravatar.cc/150?u=ivy', password:(await bcrypt.hash('password1',saltRounds)) },
+    { name: 'Jack Smith', email: 'jack@example.com', avatar: null, password:(await bcrypt.hash('password1',saltRounds)) },
+    { name: 'Laura Kowalska', email: 'laura@example.com', avatar: 'https://i.pravatar.cc/150?u=laura', password:(await bcrypt.hash('password1',saltRounds)) },
+    { name: 'Michał Nowak', email: 'michal@example.com', avatar: null, password:(await bcrypt.hash('password1',saltRounds)) },
+    { name: 'Anna Wiśniewska', email: 'anna@example.com', avatar: 'https://i.pravatar.cc/150?u=anna', password:(await bcrypt.hash('password1',saltRounds)) },
+    { name: 'Piotr Zieliński', email: 'piotr@example.com', avatar: null, password:(await bcrypt.hash('password1',saltRounds)) },
+    { name: 'Katarzyna Szymańska', email: 'katarzyna@example.com', avatar: 'https://i.pravatar.cc/150?u=katarzyna', password:(await bcrypt.hash('password1',saltRounds)) },
+    { name: 'Marcin Jabłoński', email: 'marcin@example.com', avatar: null, password:(await bcrypt.hash('password1',saltRounds)) },
+    { name: 'Olga Krawczyk', email: 'olga@example.com', avatar: 'https://i.pravatar.cc/150?u=olga', password:(await bcrypt.hash('password1',saltRounds)) },
+    { name: 'Tomasz Lewandowski', email: 'tomasz@example.com', avatar: null, password:(await bcrypt.hash('password1',saltRounds)) },
+    { name: 'Natalia Dąbrowska', email: 'natalia@example.com', avatar: 'https://i.pravatar.cc/150?u=natalia', password:(await bcrypt.hash('password1',saltRounds)) },
+    { name: 'Jakub Kaczmarek', email: 'jakub@example.com', avatar: null, password:(await bcrypt.hash('password1',saltRounds)) },
   ];
 
   const usersCreated: number[] = [];
@@ -48,13 +47,17 @@ async function main() {
     let created;
     const existing = await prisma.users.findUnique({ where: { email: u.email } });
     if (existing) {
-      created = existing;
+      created = await prisma.users.update({
+        where: { id: existing.id },
+        data: { avatar: u.avatar }, // Update avatar for existing users during seed
+      });
     } else {
       created = await prisma.users.create({
         data: {
           name: u.name,
           email: u.email,
           password: u.password,
+          avatar: u.avatar,
         },
       });
     }

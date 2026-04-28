@@ -89,8 +89,16 @@ const ProfilePage = () => {
       setPassword('');
       
       // Update Redux if email or name changed (for Navbar)
-      if (loggedInUser.email !== updatedUser.email || loggedInUser.name !== updatedUser.name || loggedInUser.avatar !== updatedUser.avatar) {
-          const newAuthData = { ...loggedInUser, ...updatedUser };
+      const cachedAvatar = loggedInUser.user?.avatar || loggedInUser.avatar;
+      const cachedName = loggedInUser.user?.name || loggedInUser.name;
+      const cachedEmail = loggedInUser.user?.email || loggedInUser.email;
+
+      if (cachedEmail !== updatedUser.email || cachedName !== updatedUser.name || cachedAvatar !== updatedUser.avatar) {
+          // If login structure has `user: {...}`, preserve it, otherwise flatten
+          const newAuthData = loggedInUser.user 
+            ? { ...loggedInUser, user: { ...loggedInUser.user, ...updatedUser } }
+            : { ...loggedInUser, ...updatedUser };
+            
           // Note: you might need a new JWT token if email changed (depends on backend). 
           // But simply updating the local cache is a good start.
           window.localStorage.setItem('OpenKnowUser', JSON.stringify(newAuthData));

@@ -40,8 +40,9 @@ const ProfileMenu = (props) => {
                 <span className="sr-only">Open user menu</span>
                 <img
                   alt="profile avatar"
-                  src={user?.avatar || "/src/assets/Profile_avatar_placeholder_large.png"}
+                  src={user?.user?.avatar || user?.avatar || "/src/assets/Profile_avatar_placeholder_large.png"}
                   className="size-8 rounded-full bg-gray-800 outline outline-1 -outline-offset-1 outline-white/10 object-cover"
+                  onError={(e) => { e.target.src = "/src/assets/Profile_avatar_placeholder_large.png"; }}
                 />
               </MenuButton>
 
