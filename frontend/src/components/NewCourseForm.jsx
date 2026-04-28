@@ -5,6 +5,8 @@ import { useSelector,useDispatch  } from "react-redux"
 import { setNewCourse, updateCoursePage } from "../reducers/newCourseReducer";
 import { useParams,useNavigate } from "react-router-dom";
 import coursesService from "../service/courses";
+import { EditQuizForm } from "./Quiz/EditQuizForm";
+
 const NewCoursePageForm =() =>{
     const newCourse = useSelector(state =>state.newCourse)
     const pageCount=useSelector(state=>state.newCourse.pageNumber)
@@ -50,7 +52,7 @@ const NewCoursePageForm =() =>{
     }
     
     return(
-         <div className="flex min-h-full justify-center ">
+         <div className="flex min-h-full justify-center h-screen">
             <div className="w-7/10 flex flex-col gap-y-4">
             <div className="flex flex-cols items-center justify-between ">
                 <div className="font-semibold text-3xl text-open-know-secondary">
@@ -130,6 +132,7 @@ const NewCoursePageForm =() =>{
                     onChange={(e)=>dispatch(updateCoursePage({...page,content:e.target.value}))}
                 ></textarea>
             </div>
+            <EditQuizForm/>
             </div>
         </div>
     )
