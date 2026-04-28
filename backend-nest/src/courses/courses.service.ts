@@ -4,10 +4,15 @@ import { CreateCourseDto } from './dto/create-course.dto';
 import { CreateMaterialDto } from './dto/create-material.dto';
 import { CreateMaterialPageDto } from './dto/create-material-page.dto';
 import { InvitesService } from 'src/invite/invite.service';
+import { InboxService } from '../inbox/inbox.service';
 
 @Injectable()
 export class CoursesService {
-    constructor(private prisma: PrismaService, private inviteService: InvitesService) { }
+    constructor(
+        private prisma: PrismaService,
+        private inviteService: InvitesService,
+        private inboxService: InboxService,
+    ) { }
 
     private computeRating(ratings: { rating: number }[]) {
         if (ratings.length === 0) return { avgRating: null, ratingCount: 0 };
@@ -128,6 +133,13 @@ export class CoursesService {
             },
         });
 
+        await this.inboxService.sendSystemMessage(
+            application.applicantId,
+            `Zgłoszenie do kursu "${application.courseName}" zaakceptowane`,
+            `Twoje zgłoszenie do kursu "${application.courseName}" zostało zaakceptowane. Możesz teraz rozpocząć naukę.`,
+            application.courseId,
+        );
+
         return { success: true, status: 'accepted' };
     }
 
@@ -148,6 +160,13 @@ export class CoursesService {
                 where: { uniqueid: existingEnrollment.uniqueid },
             });
         }
+
+        await this.inboxService.sendSystemMessage(
+            application.applicantId,
+            `Zgłoszenie do kursu "${application.courseName}" odrzucone`,
+            `Niestety Twoje zgłoszenie do kursu "${application.courseName}" zostało odrzucone.`,
+            application.courseId,
+        );
 
         return { success: true, status: 'not_accepted' };
     }

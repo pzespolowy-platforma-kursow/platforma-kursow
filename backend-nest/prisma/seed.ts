@@ -1185,6 +1185,107 @@ const updatedMaterials = [
   }
 }
 
+async function seedInbox() {
+  const users = await prisma.users.findMany({ select: { id: true, name: true }, orderBy: { id: 'asc' }, take: 10 });
+  const courses = await prisma.courses.findMany({ select: { id: true, name: true, author: true }, orderBy: { id: 'asc' }, take: 10 });
+  if (users.length < 3 || courses.length < 2) return;
+
+  // existing system messages can be recreated on each seed — use createMany with skipDuplicates won't work
+  // for determinism, delete and recreate
+  await prisma.inboxMessage.deleteMany({});
+
+  const u = (i: number) => users[(i - 1) % users.length].id;
+  const c = (i: number) => courses[(i - 1) % courses.length];
+
+  // system messages: application accepted / rejected
+  await prisma.inboxMessage.create({
+    data: {
+      recipientId: u(4), senderId: null, type: 'system',
+      subject: `Zgłoszenie do kursu "${c(1).name}" zaakceptowane`,
+      body: `Twoje zgłoszenie do kursu "${c(1).name}" zostało zaakceptowane. Możesz teraz rozpocząć naukę.`,
+      relatedCourseId: c(1).id, isRead: true,
+    },
+  });
+
+  await prisma.inboxMessage.create({
+    data: {
+      recipientId: u(5), senderId: null, type: 'system',
+      subject: `Zgłoszenie do kursu "${c(2).name}" odrzucone`,
+      body: `Niestety Twoje zgłoszenie do kursu "${c(2).name}" zostało odrzucone.`,
+      relatedCourseId: c(2).id, isRead: false,
+    },
+  });
+
+  await prisma.inboxMessage.create({
+    data: {
+      recipientId: u(3), senderId: null, type: 'system',
+      subject: `Zgłoszenie do kursu "${c(3).name}" zaakceptowane`,
+      body: `Twoje zgłoszenie do kursu "${c(3).name}" zostało zaakceptowane. Możesz teraz rozpocząć naukę.`,
+      relatedCourseId: c(3).id, isRead: false,
+    },
+  });
+
+  // question from user to course author
+  const question1 = await prisma.inboxMessage.create({
+    data: {
+      recipientId: c(1).author,
+      senderId: u(6),
+      type: 'question',
+      subject: `Pytanie dotyczące kursu "${c(1).name}"`,
+      body: 'Cześć, mam pytanie na temat drugiego rozdziału. Czy materiały będą zaktualizowane o nowe przykłady z hooków?',
+      relatedCourseId: c(1).id, isRead: false,
+    },
+  });
+
+  const question2 = await prisma.inboxMessage.create({
+    data: {
+      recipientId: c(2).author,
+      senderId: u(7),
+      type: 'question',
+      subject: `Pytanie dotyczące kursu "${c(2).name}"`,
+      body: 'Witam, jak wygląda kwestia certyfikatu po ukończeniu kursu? Czy jest możliwość uzyskania potwierdzenia?',
+      relatedCourseId: c(2).id, isRead: true,
+    },
+  });
+
+  // reply from author back to user
+  await prisma.inboxMessage.create({
+    data: {
+      recipientId: question2.senderId!,
+      senderId: c(2).author,
+      type: 'reply',
+      subject: `Re: ${question2.subject}`,
+      body: 'Cześć! Tak, po ukończeniu kursu z wynikiem powyżej 80% możesz pobrać certyfikat ze strony swojego profilu. Powodzenia!',
+      relatedCourseId: c(2).id,
+      parentMessageId: question2.uniqueid, isRead: false,
+    },
+  });
+
+  // additional question without reply
+  await prisma.inboxMessage.create({
+    data: {
+      recipientId: c(3).author,
+      senderId: u(8),
+      type: 'question',
+      subject: `Pytanie dotyczące kursu "${c(3).name}"`,
+      body: 'Czy ten kurs jest odpowiedni dla kogoś bez żadnego doświadczenia programistycznego?',
+      relatedCourseId: c(3).id, isRead: false,
+    },
+  });
+
+  // system notification about review requirement
+  await prisma.inboxMessage.create({
+    data: {
+      recipientId: u(1), senderId: null, type: 'system',
+      subject: 'Zgłoszenie wymaga poprawy',
+      body: `Twój materiał do kursu "${c(1).name}" wymaga uzupełnienia — proszę dodać co najmniej jedno ćwiczenie praktyczne do każdego rozdziału.`,
+      relatedCourseId: c(1).id, isRead: false,
+    },
+  });
+}
+
+main()
+  .then(() => seedInbox())
 async function seedInvites() {
   console.log('Seeding invite codes for hidden courses...');
 
