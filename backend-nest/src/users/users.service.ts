@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { ConflictException, Injectable } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
@@ -98,17 +98,24 @@ export class UsersService {
       dataToUpdate.password = await bcrypt.hash(dto.password, 10);
     }
     
-    return this.prisma.users.update({
-      where: { id: userId },
-      data: dataToUpdate,
-      select: {
-        id: true,
-        email: true,
-        name: true,
-        avatar: true,
-        tokens: true,
-        created_at: true,
-      },
-    });
+    try {
+      return await this.prisma.users.update({
+        where: { id: userId },
+        data: dataToUpdate,
+        select: {
+          id: true,
+          email: true,
+          name: true,
+          avatar: true,
+          tokens: true,
+          created_at: true,
+        },
+      });
+    } catch (e) {
+      if ((e as any)?.code === 'P2002') {
+        throw new ConflictException('Email jest już zajęty');
+      }
+      throw e;
+    }
   }
 }

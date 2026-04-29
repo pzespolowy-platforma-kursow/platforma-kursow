@@ -1676,7 +1676,7 @@ main()
   .then(() => seedInvites())
   .catch((e) => {
     console.error(e);
-    process.exit(0);
+    process.exit(1);
   })
   .finally(async () => {
     await prisma.$disconnect();
