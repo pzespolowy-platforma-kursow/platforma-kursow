@@ -1638,8 +1638,6 @@ async function seedInbox() {
   });
 }
 
-main()
-  .then(() => seedInbox())
 async function seedInvites() {
   console.log('Seeding invite codes for hidden courses...');
 
@@ -1673,6 +1671,7 @@ async function seedInvites() {
 }
 
 main()
+  .then(() => seedInbox())
   .then(() => seedInvites())
   .catch((e) => {
     console.error(e);
