@@ -51,6 +51,7 @@ export class AuthService {
         email: user.email,
         name: user.name,
         tokens: user.tokens,
+        avatar: user.avatar,
       },
     }
   }
