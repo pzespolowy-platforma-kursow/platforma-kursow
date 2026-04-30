@@ -6,12 +6,15 @@ import { register } from 'module';
 import { async } from 'rxjs';
 import { LoginDto } from './dto/login.dto';
 import * as bcrypt from 'bcrypt';
-
+import { RecoverDTO } from './dto/recover.dto';
+import * as crypto from 'crypto';
+import { EmailService } from '../mailer/email.service';
 @Injectable()
 export class AuthService {
   constructor(
     private usersService: UsersService,
     private jwtService: JwtService,
+    private emailService : EmailService
   ) { }
 
 
@@ -67,5 +70,17 @@ export class AuthService {
     // 2️⃣ tworzymy usera
     return this.usersService.create(dto);
   }
-
+  async recover(dto: RecoverDTO){
+    const existingUser = await this.usersService.findByEmail(dto.email);
+    if(existingUser){
+      const resetToken = crypto.randomBytes(8).toString('hex');
+      if(await this.usersService.updatePasswordByEmail(existingUser.email,resetToken)){
+          this.emailService.sendPasswordRecoveryEmail(existingUser,resetToken);
+          return {message:'Password recovered. Check your e-mail'}
+      }
+    }
+    else{
+      throw new BadRequestException('Email invalid');
+    }
+  }
 }
