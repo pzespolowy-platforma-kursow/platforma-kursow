@@ -118,4 +118,11 @@ export class UsersService {
       throw e;
     }
   }
+  async updatePasswordByEmail(email : string, password: string){
+    const hashedPassword = await bcrypt.hash(password, 10);
+    return this.prisma.users.update({
+        where: { email: email},
+        data : {password:hashedPassword}
+    })
+  }
 }
