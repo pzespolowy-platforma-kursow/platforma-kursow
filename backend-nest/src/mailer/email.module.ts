@@ -15,6 +15,7 @@ import {join} from 'path';
         transport: {
           host: config.get('MAIL_HOST'),
           port: config.get<number>('MAIL_PORT'),
+          secure: false,
           auth: {
             user: config.get('MAIL_ADDRESS'),
             pass: config.get('MAIL_PASSWORD'),
