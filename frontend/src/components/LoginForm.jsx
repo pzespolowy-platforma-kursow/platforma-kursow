@@ -48,7 +48,7 @@ const LoginForm = ({
                   Hasło
                 </label>
                 <div className="text-sm">
-                  <Link to="#" className="font-semibold text-open-know-secondary hover:text-indigo-300">
+                  <Link to="/recovery" className="font-semibold text-open-know-secondary hover:text-indigo-300">
                     Zapomniałeś hasło?
                   </Link>
                 </div>

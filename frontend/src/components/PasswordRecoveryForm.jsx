@@ -2,6 +2,8 @@ import { useState } from "react"
 import { InputField } from "./atoms/InputField"
 import { PrimaryButtonSubmit } from "./PrimaryButton"
 import loginService from "../service/login"
+import { useDispatch } from "react-redux"
+import { displayGeneralError } from "../reducers/errorMessageReducer"
 const RecoveryInfo = () => {
     return(
         <div className="flex flex-col gap-y-2 justify-center items-center">
@@ -24,6 +26,7 @@ const Message = ({msg}) => {
 }
 export const PasswordRecoveryFrom = () => {
 
+    const dispatch = useDispatch()
     const [email,setEmail] = useState('')
     const [message,setMessage] = useState(null)
     const handlePasswordReset = async (e) => {
@@ -36,7 +39,7 @@ export const PasswordRecoveryFrom = () => {
             }
         }
         catch(error){
-            console.log(error)
+            dispatch(displayGeneralError(error.response.data.message))
         }
         
     }
