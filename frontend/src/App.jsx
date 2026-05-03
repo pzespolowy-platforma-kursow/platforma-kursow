@@ -16,6 +16,7 @@ import { CourseView } from "./components/CourseView";
 import CourseMaterials from "./components/CourseMaterials";
 import CourseMaterialPage from "./components/CourseMaterialPage";
 import { ErrorModal } from "./components/ErrorModal";
+import InvitePage from "./components/InvitePage";
 import { loginMessageProvider } from "./service/errorMessageProvider";
 const App = () =>{
   const dispatch =useDispatch();
@@ -86,6 +87,7 @@ const App = () =>{
           <Route path='/course/:id' element={<CourseView />}/>
           <Route path='/course/:id/materials' element={<CourseMaterials />}/>
           <Route path='/course/:id/materials/:materialId' element={<CourseMaterialPage />}/>
+          <Route path='/invite/:code' element={<InvitePage />}/>
           <Route path="*" element={<Navigate to='/' />} />
         </Routes>
       

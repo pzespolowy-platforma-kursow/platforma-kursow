@@ -193,7 +193,6 @@ export class CoursesController {
 
     // GET /courses/:id/materials (zalogowany)
     @ApiBearerAuth()
-    @UseGuards(JwtAuthGuard)
     @Get(':id/materials')
     getMaterials(
         @Param('id') courseId: string,
@@ -201,7 +200,7 @@ export class CoursesController {
     ) {
         return this.coursesService.getMaterials(
             Number(courseId),
-            req.user.userId,
+            req?.user?.userId,
         );
     }
 
