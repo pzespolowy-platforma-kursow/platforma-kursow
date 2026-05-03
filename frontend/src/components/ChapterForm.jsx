@@ -65,14 +65,20 @@ const SectionForm = ({sectionState}) => {
         dispatch(addSection({heading:'',paragraphs:[]}))
         dispatch(setEditedSectionId(sections.length))
     }
+    const apiUrl = import.meta.env.VITE_API_URL || 'http://localhost:3000'
     if (!currentSection) return null
     return(
         <div className="flex h-full w-full flex-col gap-y-2">
+            <div className="text-gray-700">Nagłówek sekcji</div>
+            <InputField
+                value={currentSection.heading || ''}
+                onChange={(e) => dispatch(updateSection({ ...currentSection, heading: e.target.value }))}
+            />
             <FroalaEditorComponent
                 config={{
                     language: 'pl',
-                    imageUploadURL: 'http://localhost:3000/upload',
-                    videoUploadURL: 'http://localhost:3000/upload',
+                    imageUploadURL: `${apiUrl}/upload`,
+                    videoUploadURL: `${apiUrl}/upload`,
                 }}
                 model={currentSection.paragraphs.join('')}
                 onModelChange={(model) => dispatch(updateSection({ ...currentSection, paragraphs: [model] }))}

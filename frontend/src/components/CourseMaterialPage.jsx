@@ -45,6 +45,9 @@ export function MaterialContent({content}) {
         <div className="space-y-5">
           {content.sections.map((section, index) => (
             <section key={`${section.heading || 'section'}-${index}`}>
+              {section.heading ? (
+                <h2 className="text-xl font-semibold text-black">{section.heading}</h2>
+              ) : null}
               {Array.isArray(section.paragraphs) ? (
                 <div className="mt-3 space-y-3 text-base leading-7 text-gray-700 fr-view">
                   {section.paragraphs.map((paragraph, paragraphIndex) => (

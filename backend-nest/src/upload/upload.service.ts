@@ -1,4 +1,4 @@
-import { Injectable, OnModuleInit } from '@nestjs/common';
+import { BadRequestException, Injectable, OnModuleInit } from '@nestjs/common';
 import { Client } from 'minio';
 
 @Injectable()
@@ -38,7 +38,18 @@ export class UploadService implements OnModuleInit {
   }
 
   async upload(file: Express.Multer.File): Promise<string> {
-    const filename = `${Date.now()}-${file.originalname.replace(/\s+/g, '_')}`;
+    if (!file) {
+      throw new BadRequestException('Brak pliku.');
+    }
+    if (!/^(image|video)\//.test(file.mimetype)) {
+      throw new BadRequestException('Niedozwolony typ pliku. Dozwolone są obrazy i filmy.');
+    }
+    const maxSize = 50 * 1024 * 1024;
+    if (file.size > maxSize) {
+      throw new BadRequestException('Plik jest za duży. Maksymalny rozmiar to 50 MB.');
+    }
+    const safeName = file.originalname.replace(/[^a-zA-Z0-9.\-_]/g, '_');
+    const filename = `${Date.now()}-${safeName}`;
     await this.client.putObject(this.bucket, filename, file.buffer, file.size, {
       'Content-Type': file.mimetype,
     });
