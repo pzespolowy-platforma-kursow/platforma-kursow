@@ -27,4 +27,20 @@ const addTokens = async (amount) => {
     return response.data
 }
 
-export default { addTokens }
+const getProfile = async () => {
+    const config = getAuthConfig(true)
+    if (!config) throw new Error('Not authenticated')
+    
+    const response = await axios.get(`${baseUrl}/users/me`, config)
+    return response.data
+}
+
+const updateProfile = async (userData) => {
+    const config = getAuthConfig(true)
+    if (!config) throw new Error('Not authenticated')
+
+    const response = await axios.patch(`${baseUrl}/users/me`, userData, config)
+    return response.data
+}
+
+export default { addTokens, getProfile, updateProfile }
