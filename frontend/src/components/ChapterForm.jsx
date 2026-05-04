@@ -7,18 +7,34 @@ import { addSection, initPage, setEditedSectionId, setPageBullets, setPageLead, 
 import { MaterialContent } from "./CourseMaterialPage"
 import { useNavigate } from "react-router-dom"
 import { SelectField } from "./atoms/SelectField"
-import FroalaEditorComponent from 'react-froala-wysiwyg'
+// Froala Editor
 import 'froala-editor/css/froala_style.min.css'
 import 'froala-editor/css/froala_editor.pkgd.min.css'
-import 'froala-editor/js/plugins/image.min.js'
-import 'froala-editor/js/plugins/link.min.js'
-import 'froala-editor/js/plugins/lists.min.js'
-import 'froala-editor/js/plugins/table.min.js'
+import 'froala-editor/js/languages/pl'
 import 'froala-editor/js/plugins/video.min.js'
+import 'froala-editor/css/plugins/video.min.css'
+import 'froala-editor/js/third_party/embedly.min.js'
+import 'froala-editor/css/third_party/embedly.min.css'
+import 'froala-editor/js/plugins/align.min.js'
+import 'froala-editor/js/plugins/code_snippet.min.js'
+import 'froala-editor/css/plugins/code_snippet.min.css'
 import 'froala-editor/js/plugins/colors.min.js'
-import 'froala-editor/js/plugins/code_view.min.js'
+import 'froala-editor/css/plugins/colors.min.css'
+import 'froala-editor/js/plugins/draggable.min.js'
+import 'froala-editor/css/plugins/draggable.min.css'
+import 'froala-editor/js/plugins/emoticons.min.js'
+import 'froala-editor/css/plugins/emoticons.min.css'
+import 'froala-editor/js/plugins/font_family.min.js'
 import 'froala-editor/js/plugins/font_size.min.js'
+import 'froala-editor/js/third_party/spell_checker.min.js'
+import 'froala-editor/css/third_party/spell_checker.min.css'
+import 'froala-editor/js/plugins/table.min.js'
+import 'froala-editor/css/plugins/table.min.css'
+import 'froala-editor/js/plugins/lists.min.js'
+import 'froala-editor/js/plugins/image.min.js'
+import 'froala-editor/css/plugins/image.min.css'
 import 'font-awesome/css/font-awesome.min.css'
+import FroalaEditorComponent from 'react-froala-wysiwyg'
 const EDITION = {
         GENERAL:1,
         SECTION:2,
@@ -47,23 +63,26 @@ const SectionForm = ({sectionState}) => {
         dispatch(addSection({heading:'',paragraphs:[]}))
         dispatch(setEditedSectionId(sections.length))
     }
+    if (!currentSection) return null
     return(
         <div className="flex h-full w-full flex-col gap-y-2">
-            <div className="text-gray-700">Nagłówek</div>
-            <InputField value={currentSection.heading} onChange={(e) => dispatch(updateSection({...currentSection,heading:e.target.value}))}/>
+            <div className="text-gray-700">Nagłówek sekcji</div>
+            <InputField
+                value={currentSection.heading || ''}
+                onChange={(e) => dispatch(updateSection({ ...currentSection, heading: e.target.value }))}
+            />
             <div className="text-gray-700">Treść sekcji</div>
             <FroalaEditorComponent
                 tag='textarea'
-                model={currentSection.paragraphs.join('\n')}
-                onModelChange={(model) => dispatch(updateSection({...currentSection, paragraphs: model.split('\n')}))}
                 config={{
-                    placeholderText: 'Wpisz treść sekcji...',
-                    imageUploadURL: `${apiUrl}/materials/upload-image`,
+                    language: 'pl',
+                    imageUploadURL: `${apiUrl}/upload`,
+                    videoUploadURL: `${apiUrl}/upload`,
                     imageUploadMethod: 'POST',
                     imageAllowedTypes: ['jpeg', 'jpg', 'png', 'gif', 'webp'],
-                    pluginsEnabled: ['image', 'link', 'lists', 'table', 'video', 'colors', 'codeView', 'fontSize'],
-                    toolbarButtons: ['bold', 'italic', 'underline', '|', 'fontSize', 'color', '|', 'insertImage', 'insertLink', 'insertTable', 'insertVideo', '|', 'formatUL', 'formatOL', '|', 'html'],
                 }}
+                model={currentSection.paragraphs.join('')}
+                onModelChange={(model) => dispatch(updateSection({ ...currentSection, paragraphs: [model] }))}
             />
             <div className="flex w-full justify-end">
                 <PrimaryButtonSubmit clickHandler={() => newSection()}>Nowa sekcja</PrimaryButtonSubmit>

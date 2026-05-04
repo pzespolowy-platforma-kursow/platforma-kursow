@@ -324,6 +324,4 @@ export class CoursesController {
     ) {
         return this.coursesService.addReview(Number(courseId), req.user.userId, dto.content);
     }
-
-
 }
