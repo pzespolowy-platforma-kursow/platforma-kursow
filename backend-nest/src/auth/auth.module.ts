@@ -4,7 +4,7 @@ import { AuthService } from './auth.service';
 import { AuthController } from './auth.controller';
 import { UsersModule } from '../users/users.module';
 import { JwtStrategy } from './jwt.strategy';
-
+import { EmailModule } from '../mailer/email.module';
 
 
 @Module({
@@ -16,6 +16,7 @@ import { JwtStrategy } from './jwt.strategy';
         expiresIn: '1d',
       },
     }),
+    EmailModule
   ],
   providers: [AuthService, JwtStrategy],
   controllers: [AuthController],

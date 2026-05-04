@@ -28,3 +28,6 @@ __pycache__
 backend-nest/prisma/generated
 .nvimlog
 .pymon
+data/mailpit.db
+data/mailpit.db-shm
+data/mailpit.db-wal

@@ -118,4 +118,35 @@ export class UsersService {
       throw e;
     }
   }
+  async updatePasswordByEmail(email : string, password: string){
+    const hashedPassword = await bcrypt.hash(password, 10);
+    return this.prisma.users.update({
+        where: { email: email},
+        data : {password:hashedPassword}
+    })
+  }
+
+  async setResetToken(email: string, token: string, expiry: Date) {
+    return this.prisma.users.update({
+      where: { email },
+      data: { resetToken: token, resetTokenExpiry: expiry },
+    });
+  }
+
+  async findByResetToken(token: string) {
+    return this.prisma.users.findFirst({
+      where: {
+        resetToken: token,
+        resetTokenExpiry: { gt: new Date() },
+      },
+    });
+  }
+
+  async resetPassword(userId: number, newPassword: string) {
+    const hashedPassword = await bcrypt.hash(newPassword, 10);
+    return this.prisma.users.update({
+      where: { id: userId },
+      data: { password: hashedPassword, resetToken: null, resetTokenExpiry: null },
+    });
+  }
 }

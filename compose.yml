@@ -66,9 +66,24 @@ services:
             - ./frontend/package-lock.json
             - ./frontend/package.json
           target: /app
+  mailpit:
+      image: axllent/mailpit
+      container_name: mailpit
+      restart: unless-stopped
+      volumes:
+          - ./data:/data
+      ports:
+          - 8025:8025
+          - 1025:1025
+      environment:
+          MP_MAX_MESSAGES: 5000
+          MP_DATABASE: /data/mailpit.db
+          MP_SMTP_AUTH_ACCEPT_ANY: 1
+          MP_SMTP_AUTH_ALLOW_INSECURE: 1
   minio:
     image: minio/minio
     container_name: minio
+    restart: unless-stopped
     command: server /data --console-address ":9002"
     ports:
       - "9000:9000"
@@ -78,7 +93,6 @@ services:
       MINIO_ROOT_PASSWORD: minioadmin
     volumes:
       - minio-data:/data
-
 volumes:
   data:
   minio-data:

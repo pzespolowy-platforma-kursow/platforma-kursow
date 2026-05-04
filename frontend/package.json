@@ -20,6 +20,7 @@
     "clsx": "^2.1.1",
     "dompurify": "^3.4.1",
     "font-awesome": "^4.7.0",
+    "froala-editor": "^4.5.2",
     "lucide-react": "^1.8.0",
     "motion": "^12.23.24",
     "react": "^19.2.0",

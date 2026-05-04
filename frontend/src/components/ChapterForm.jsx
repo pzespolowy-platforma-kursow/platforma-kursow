@@ -1,6 +1,5 @@
 import { useState } from "react"
 import { InputField } from "./atoms/InputField"
-import { TextArea } from "./atoms/TextArea"
 import { PrimaryButtonSubmit } from "./PrimaryButton"
 import { SecondaryButtonSubmit } from "./SecondaryButton"
 import { useDispatch, useSelector } from "react-redux"
@@ -8,17 +7,15 @@ import { addSection, initPage, setEditedSectionId, setPageBullets, setPageLead, 
 import { MaterialContent } from "./CourseMaterialPage"
 import { useNavigate } from "react-router-dom"
 import { SelectField } from "./atoms/SelectField"
-// Require Editor files
-import 'froala-editor/css/froala_style.min.css';
-import 'froala-editor/css/froala_editor.pkgd.min.css';
+// Froala Editor
+import 'froala-editor/css/froala_style.min.css'
+import 'froala-editor/css/froala_editor.pkgd.min.css'
 import 'froala-editor/js/languages/pl'
-import 'froala-editor/js/plugins/video.min.js';
-import 'froala-editor/css/plugins/video.min.css';
+import 'froala-editor/js/plugins/video.min.js'
+import 'froala-editor/css/plugins/video.min.css'
 import 'froala-editor/js/third_party/embedly.min.js'
 import 'froala-editor/css/third_party/embedly.min.css'
 import 'froala-editor/js/plugins/align.min.js'
-import 'froala-editor/js/plugins/code_snippet.min.js'
-import 'froala-editor/css/plugins/code_snippet.min.css'
 import 'froala-editor/js/plugins/colors.min.js'
 import 'froala-editor/css/plugins/colors.min.css'
 import 'froala-editor/js/plugins/draggable.min.js'
@@ -34,10 +31,8 @@ import 'froala-editor/css/plugins/table.min.css'
 import 'froala-editor/js/plugins/lists.min.js'
 import 'froala-editor/js/plugins/image.min.js'
 import 'froala-editor/css/plugins/image.min.css'
-
-
-import FroalaEditorComponent from 'react-froala-wysiwyg';
-
+import 'font-awesome/css/font-awesome.min.css'
+import FroalaEditorComponent from 'react-froala-wysiwyg'
 const EDITION = {
         GENERAL:1,
         SECTION:2,
@@ -61,11 +56,11 @@ const SectionForm = ({sectionState}) => {
     const currentSectionId = useSelector(state => state.draftPage.editedSectionId)
     const currentSection = sections[currentSectionId]
     const dispatch = useDispatch()
+    const apiUrl = import.meta.env.VITE_API_URL || 'http://localhost:3000'
     const newSection = () => {
         dispatch(addSection({heading:'',paragraphs:[]}))
         dispatch(setEditedSectionId(sections.length))
     }
-    const apiUrl = import.meta.env.VITE_API_URL || 'http://localhost:3000'
     if (!currentSection) return null
     return(
         <div className="flex h-full w-full flex-col gap-y-2">
@@ -74,11 +69,15 @@ const SectionForm = ({sectionState}) => {
                 value={currentSection.heading || ''}
                 onChange={(e) => dispatch(updateSection({ ...currentSection, heading: e.target.value }))}
             />
+            <div className="text-gray-700">Treść sekcji</div>
             <FroalaEditorComponent
+                tag='textarea'
                 config={{
                     language: 'pl',
                     imageUploadURL: `${apiUrl}/upload`,
                     videoUploadURL: `${apiUrl}/upload`,
+                    imageUploadMethod: 'POST',
+                    imageAllowedTypes: ['jpeg', 'jpg', 'png', 'gif', 'webp'],
                 }}
                 model={currentSection.paragraphs.join('')}
                 onModelChange={(model) => dispatch(updateSection({ ...currentSection, paragraphs: [model] }))}
