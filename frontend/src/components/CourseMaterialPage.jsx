@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import coursesService from "../service/courses";
+import DOMPurify from "dompurify";
+import "froala-editor/css/froala_style.min.css";
 
 function renderQuestionBlock(question) {
   if (!question) {
@@ -47,9 +49,9 @@ export function MaterialContent({content}) {
                 <h2 className="text-xl font-semibold text-black">{section.heading}</h2>
               ) : null}
               {Array.isArray(section.paragraphs) ? (
-                <div className="mt-3 space-y-3 text-base leading-7 text-gray-700">
+                <div className="mt-3 space-y-3 text-base leading-7 text-gray-700 fr-view">
                   {section.paragraphs.map((paragraph, paragraphIndex) => (
-                    <p key={`${paragraphIndex}-${paragraph}`}>{paragraph}</p>
+                    <div key={paragraphIndex} dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(paragraph) }} />
                   ))}
                 </div>
               ) : null}

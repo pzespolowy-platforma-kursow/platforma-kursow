@@ -5,16 +5,16 @@ import { MailerService } from '@nestjs-modules/mailer';
 export class EmailService {
   constructor(private readonly mailerService: MailerService) {}
 
-  async sendPasswordRecoveryEmail(user: any, recoveryPassword: string){
+  async sendPasswordRecoveryEmail(user: any, resetToken: string){
+    const resetUrl = `${process.env.FRONTEND_URL || 'http://localhost:5173'}/reset-password?token=${resetToken}`;
     await this.mailerService.sendMail({
       to: user.email,
       template: './recovery',
       context: {
         name: user.name,
-        token: recoveryPassword,
+        resetUrl,
       },
       subject: 'Reset hasła',
-      
     });
   }
 }

@@ -17,4 +17,9 @@ const recover = async (email) => {
     const response = (await axios.post(`${baseUrl}/auth/recover`,{email})).data
     return response
 }
-export default {login,register,recover}
+
+const resetPassword = async (token, newPassword) => {
+    const response = (await axios.post(`${baseUrl}/auth/reset-password`, { token, newPassword })).data
+    return response
+}
+export default {login, register, recover, resetPassword}

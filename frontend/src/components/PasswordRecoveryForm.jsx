@@ -12,8 +12,7 @@ const RecoveryInfo = () => {
             </div>
             <div className="flex justify-center">
                 Podaj swój adres e-mail, którym logujesz się do swojego konta.
-                Na twój adres zostanie przesłane nowe hasło, którym będziesz mógł się zalogować do serwisu. 
-                Dla swojego bezpieczeństwa zmień hasło po pierwszym logowaniu.     
+                Zostanie wysłany link do zresetowania hasła, który będzie ważny przez 1 godzinę.
              </div>
         </div>
     )
@@ -24,7 +23,7 @@ const Message = ({msg}) => {
         <div className="text-open-know-primary">{msg}</div>
     )
 }
-export const PasswordRecoveryFrom = () => {
+export const PasswordRecoveryForm = () => {
 
     const dispatch = useDispatch()
     const [email,setEmail] = useState('')
@@ -34,7 +33,7 @@ export const PasswordRecoveryFrom = () => {
         try{
             const result = await loginService.recover(email)
             if(result){
-                setMessage('Hasło zostało wysłane na twój adres e-mail')
+                setMessage('Jeśli podany adres e-mail istnieje w systemie, otrzymasz wiadomość z linkiem do resetowania hasła.')
                 setEmail('')
             }
         }

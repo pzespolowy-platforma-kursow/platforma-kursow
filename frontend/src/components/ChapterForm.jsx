@@ -1,6 +1,5 @@
 import { useState } from "react"
 import { InputField } from "./atoms/InputField"
-import { TextArea } from "./atoms/TextArea"
 import { PrimaryButtonSubmit } from "./PrimaryButton"
 import { SecondaryButtonSubmit } from "./SecondaryButton"
 import { useDispatch, useSelector } from "react-redux"
@@ -8,6 +7,18 @@ import { addSection, initPage, setEditedSectionId, setPageBullets, setPageLead, 
 import { MaterialContent } from "./CourseMaterialPage"
 import { useNavigate } from "react-router-dom"
 import { SelectField } from "./atoms/SelectField"
+import FroalaEditorComponent from 'react-froala-wysiwyg'
+import 'froala-editor/css/froala_style.min.css'
+import 'froala-editor/css/froala_editor.pkgd.min.css'
+import 'froala-editor/js/plugins/image.min.js'
+import 'froala-editor/js/plugins/link.min.js'
+import 'froala-editor/js/plugins/lists.min.js'
+import 'froala-editor/js/plugins/table.min.js'
+import 'froala-editor/js/plugins/video.min.js'
+import 'froala-editor/js/plugins/colors.min.js'
+import 'froala-editor/js/plugins/code_view.min.js'
+import 'froala-editor/js/plugins/font_size.min.js'
+import 'font-awesome/css/font-awesome.min.css'
 const EDITION = {
         GENERAL:1,
         SECTION:2,
@@ -31,6 +42,7 @@ const SectionForm = ({sectionState}) => {
     const currentSectionId = useSelector(state => state.draftPage.editedSectionId)
     const currentSection = sections[currentSectionId]
     const dispatch = useDispatch()
+    const apiUrl = import.meta.env.VITE_API_URL || 'http://localhost:3000'
     const newSection = () => {
         dispatch(addSection({heading:'',paragraphs:[]}))
         dispatch(setEditedSectionId(sections.length))
@@ -40,7 +52,19 @@ const SectionForm = ({sectionState}) => {
             <div className="text-gray-700">Nagłówek</div>
             <InputField value={currentSection.heading} onChange={(e) => dispatch(updateSection({...currentSection,heading:e.target.value}))}/>
             <div className="text-gray-700">Treść sekcji</div>
-            <TextArea value={currentSection.paragraphs.join('\n')} onChange={(e) => dispatch(updateSection({...currentSection,paragraphs:[...e.target.value.split('\n')]}))}/>
+            <FroalaEditorComponent
+                tag='textarea'
+                model={currentSection.paragraphs.join('\n')}
+                onModelChange={(model) => dispatch(updateSection({...currentSection, paragraphs: model.split('\n')}))}
+                config={{
+                    placeholderText: 'Wpisz treść sekcji...',
+                    imageUploadURL: `${apiUrl}/materials/upload-image`,
+                    imageUploadMethod: 'POST',
+                    imageAllowedTypes: ['jpeg', 'jpg', 'png', 'gif', 'webp'],
+                    pluginsEnabled: ['image', 'link', 'lists', 'table', 'video', 'colors', 'codeView', 'fontSize'],
+                    toolbarButtons: ['bold', 'italic', 'underline', '|', 'fontSize', 'color', '|', 'insertImage', 'insertLink', 'insertTable', 'insertVideo', '|', 'formatUL', 'formatOL', '|', 'html'],
+                }}
+            />
             <div className="flex w-full justify-end">
                 <PrimaryButtonSubmit clickHandler={() => newSection()}>Nowa sekcja</PrimaryButtonSubmit>
             </div>
