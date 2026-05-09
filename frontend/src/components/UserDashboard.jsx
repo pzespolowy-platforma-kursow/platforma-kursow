@@ -1,4 +1,4 @@
-import { AcademicCapIcon,CircleStackIcon,ChartBarIcon,TrashIcon,PencilIcon, ClipboardDocumentListIcon, InboxIcon } from "@heroicons/react/24/outline";
+import { AcademicCapIcon,CircleStackIcon,ChartBarIcon,TrashIcon,PencilIcon, ClipboardDocumentListIcon, InboxIcon, KeyIcon } from "@heroicons/react/24/outline";
 import { useEffect, useState } from "react";
 import { useSelector, useDispatch } from "react-redux";
 import  PrimaryButton from "./PrimaryButton";
@@ -436,6 +436,7 @@ const menuItems=[
     ['Moje kursy',<CircleStackIcon className="h-6 w-6 " />,'/dashboard/mycourses'],
     ['Aplikacje do kursów',<ClipboardDocumentListIcon className="h-6 w-6 " />,'/dashboard/applications'],
     ['Skrzynka odbiorcza',<InboxIcon className="h-6 w-6 " />,'/dashboard/inbox'],
+    ['Zaproszenia',<KeyIcon className="h-6 w-6 " />,'/dashboard/invites'],
     ['Statystyki',<ChartBarIcon className="h-6 w-6 " />,'/dashboard/statistics'] 
 ]
 const MenuItem = (props) => {
@@ -596,6 +597,7 @@ const UserDashboard = () =>{
                     </Route>
                     <Route path='/applications' element={<Applications />} />
                     <Route path='/inbox' element={<Inbox />} />
+                    <Route path='/invites' element={<InviteManager />} />
                     <Route path='/statistics' element={<Statistics />} />
                 </Routes>
             
