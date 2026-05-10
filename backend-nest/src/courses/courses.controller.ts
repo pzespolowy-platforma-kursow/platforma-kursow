@@ -6,8 +6,11 @@ import {
     Post,
     Query,
     Req,
+    UploadedFile,
     UseGuards,
+    UseInterceptors,
 } from '@nestjs/common';
+import { FileInterceptor } from '@nestjs/platform-express';
 import { CoursesService } from './courses.service';
 import { CreateCourseDto } from './dto/create-course.dto';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
@@ -325,5 +328,25 @@ export class CoursesController {
         @Req() req,
     ) {
         return this.coursesService.addReview(Number(courseId), req.user.userId, dto.content);
+    }
+
+    @ApiBearerAuth()
+    @UseGuards(JwtAuthGuard)
+    @Post(':courseId/materials/:materialId/pages/:page/submit')
+    @UseInterceptors(FileInterceptor('file'))
+    submitAttachment(
+        @Param('courseId') courseId: string,
+        @Param('materialId') materialId: string,
+        @Param('page') page: string,
+        @UploadedFile() file: Express.Multer.File,
+        @Req() req,
+    ) {
+        return this.coursesService.submitAttachment(
+            Number(courseId),
+            Number(materialId),
+            Number(page),
+            req.user.userId,
+            file,
+        );
     }
 }

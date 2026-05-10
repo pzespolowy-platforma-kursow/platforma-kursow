@@ -124,6 +124,17 @@ const createMaterialPage = async (content, courseId,materialId) => {
     const result = (await axios.post(`${baseUrl}/courses/${courseId}/materials/${materialId}/pages`,{content},getAuthConfig(true)))
     return result
 }
+const submitAttachment = async (courseId, materialId, page, file) => {
+    const formData = new FormData()
+    formData.append('file', file)
+    const config = getAuthConfig(true)
+    const result = (await axios.post(
+        `${baseUrl}/courses/${courseId}/materials/${materialId}/pages/${page}/submit`,
+        formData,
+        { ...config, headers: { ...config.headers, 'Content-Type': 'multipart/form-data' } }
+    )).data
+    return result
+}
 export default {
     getAllCourses,
     getMyCourses,
@@ -149,4 +160,5 @@ export default {
     rateCourse,
     getReviews,
     addReview,
+    submitAttachment,
 }

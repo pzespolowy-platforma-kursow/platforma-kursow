@@ -48,12 +48,32 @@ export class UploadService implements OnModuleInit {
     if (file.size > maxSize) {
       throw new BadRequestException('Plik jest za duży. Maksymalny rozmiar to 50 MB.');
     }
+    return this._put(this.bucket, file);
+  }
+
+  /** Upload dowolnego pliku (załączniki od uczestników kursu) */
+  async uploadAny(file: Express.Multer.File): Promise<string> {
+    if (!file) {
+      throw new BadRequestException('Brak pliku.');
+    }
+    const maxSize = 100 * 1024 * 1024;
+    if (file.size > maxSize) {
+      throw new BadRequestException('Plik jest za duży. Maksymalny rozmiar to 100 MB.');
+    }
+    return this._put('submissions', file);
+  }
+
+  private async _put(bucket: string, file: Express.Multer.File): Promise<string> {
+    const exists = await this.client.bucketExists(bucket);
+    if (!exists) {
+      await this.client.makeBucket(bucket);
+    }
     const safeName = file.originalname.replace(/[^a-zA-Z0-9.\-_]/g, '_');
     const filename = `${Date.now()}-${safeName}`;
-    await this.client.putObject(this.bucket, filename, file.buffer, file.size, {
+    await this.client.putObject(bucket, filename, file.buffer, file.size, {
       'Content-Type': file.mimetype,
     });
     const publicUrl = process.env.MINIO_PUBLIC_URL || 'http://localhost:9000';
-    return `${publicUrl}/${this.bucket}/${filename}`;
+    return `${publicUrl}/${bucket}/${filename}`;
   }
 }

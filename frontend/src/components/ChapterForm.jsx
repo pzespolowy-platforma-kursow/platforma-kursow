@@ -1,9 +1,10 @@
 import { useState } from "react"
 import { InputField } from "./atoms/InputField"
+import { TextArea } from "./atoms/TextArea"
 import { PrimaryButtonSubmit } from "./PrimaryButton"
 import { SecondaryButtonSubmit } from "./SecondaryButton"
 import { useDispatch, useSelector } from "react-redux"
-import { addSection, initPage, setEditedSectionId, setPageBullets, setPageLead, setPageNote, setPageTitle, setPageVideo, updateSection } from "../reducers/draftPage"
+import { addSection, initPage, setEditedSectionId, setPageBullets, setPageLead, setPageNote, setPageTitle, setPageVideo, setPageRequiresAttachment, updateSection } from "../reducers/draftPage"
 import { MaterialContent } from "./CourseMaterialPage"
 import { useNavigate } from "react-router-dom"
 import { SelectField } from "./atoms/SelectField"
@@ -99,6 +100,24 @@ const ExtrasForm = () => {
             <InputField placeholder='https://www.youtube.com/embed/0P3nKn0w' value={content.video} onChange={ e => dispatch(setPageVideo(e.target.value))}/>
             <div className="text-gray-700">Podsumowanie w punktach</div>
             <TextArea value={content.bullets?.join('\n')} onChange={e => dispatch(setPageBullets(e.target.value.split('\n')))}/>
+            <div className="mt-2 flex items-center gap-x-3">
+                <button
+                    type="button"
+                    onClick={() => dispatch(setPageRequiresAttachment(!content.requiresAttachment))}
+                    className={`rounded-md px-3 py-1.5 text-sm font-medium ${
+                        content.requiresAttachment
+                            ? 'bg-open-know-primary text-white'
+                            : 'bg-open-know-tertiary text-gray-700'
+                    }`}
+                >
+                    Załącznik od uczestnika
+                </button>
+                <span className="text-sm text-gray-500">
+                    {content.requiresAttachment
+                        ? 'Ta strona będzie wymagać przesłania pliku przez uczestnika'
+                        : 'Kliknij, aby oznaczyć stronę jako wymagającą załącznika'}
+                </span>
+            </div>
         </div>
     )
 }

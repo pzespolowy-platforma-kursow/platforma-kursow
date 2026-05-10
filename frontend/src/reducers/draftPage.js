@@ -98,6 +98,15 @@ const draftPageSlice = createSlice({
                     video:action.payload
                 }
             }
+        },
+        setRequiresAttachment(state, action) {
+            return {
+                ...state,
+                content: {
+                    ...state.content,
+                    requiresAttachment: action.payload
+                }
+            }
         }
     }
 })
@@ -154,6 +163,11 @@ export const setPageNote = (note) => {
 export const setPageVideo = (link) => {
     return dispatch => {
         dispatch(actions.setVideo(link))
+    }
+}
+export const setPageRequiresAttachment = (value) => {
+    return dispatch => {
+        dispatch(actions.setRequiresAttachment(value))
     }
 }
 export default draftPageSlice.reducer
