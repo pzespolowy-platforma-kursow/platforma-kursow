@@ -110,6 +110,36 @@ const ActiveCourseBlock = (props) => {
 const ActiveCourses = (props) => {
     const user = useSelector(state=>state.user)
     const dispatch = useDispatch()
+    const [showTokensModal, setShowTokensModal] = useState(false)
+    const [busyPurchase, setBusyPurchase] = useState(false)
+    const tokenOptions = [
+        { amount: 20, price: 10 },
+        { amount: 50, price: 20 },
+        { amount: 100, price: 38 },
+    ]
+    const getTokensCount = () => user?.user?.tokens ?? user?.tokens ?? 0
+    const handleBuy = async (amount) => {
+        setBusyPurchase(true)
+        try {
+            const result = await usersService.addTokens(amount)
+            const newTokens = typeof result?.tokens === 'number'
+                ? result.tokens
+                : (user?.user?.tokens ?? user?.tokens ?? 0) + amount
+            let updated
+            if (user?.user) {
+                updated = { ...user, user: { ...user.user, tokens: newTokens } }
+            } else {
+                updated = { ...user, tokens: newTokens }
+            }
+            dispatch(setNewUser(updated))
+            window.localStorage.setItem('OpenKnowUser', JSON.stringify(updated))
+            setShowTokensModal(false)
+        } catch (err) {
+            console.error('Purchase failed', err)
+        } finally {
+            setBusyPurchase(false)
+        }
+    }
     useEffect(()=>{
         async function getActiveCourses(){
             const myCourses  = await coursesService.getActiveCourses()
@@ -124,6 +154,44 @@ const ActiveCourses = (props) => {
         return null
     return (
         <div className="text-gray-700">
+            <div className="flex justify-end items-center gap-x-3 mb-4">
+                <div className="text-sm text-gray-600">Tokeny: <span className="font-bold text-open-know-primary">{getTokensCount()}</span></div>
+                <button
+                    onClick={() => setShowTokensModal(true)}
+                    className="rounded-md bg-open-know-primary px-3 py-1 text-sm font-medium text-white"
+                >
+                    Kup tokeny
+                </button>
+            </div>
+            {showTokensModal && (
+                <div className="fixed inset-0 z-50 flex items-center justify-center">
+                    <div className="absolute inset-0 bg-black opacity-40" onClick={() => setShowTokensModal(false)} />
+                    <div className="bg-white rounded-md p-6 z-10 w-96">
+                        <h3 className="text-lg font-medium mb-4">Kup tokeny</h3>
+                        <table className="w-full mb-4">
+                            <tbody>
+                                {tokenOptions.map(opt => (
+                                    <tr key={opt.amount} className="border-b">
+                                        <td className="py-3">{opt.amount} tokenów</td>
+                                        <td className="py-3 text-right">
+                                            <button
+                                                onClick={() => handleBuy(opt.amount)}
+                                                disabled={busyPurchase}
+                                                className="rounded-md bg-open-know-primary px-3 py-1 text-sm font-medium text-white"
+                                            >
+                                                {opt.price} zł
+                                            </button>
+                                        </td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                        <div className="flex justify-end">
+                            <button onClick={() => setShowTokensModal(false)} className="px-3 py-1 text-sm">Zamknij</button>
+                        </div>
+                    </div>
+                </div>
+            )}
             <h1 className="text-xl font-medium">Miło Cię widzieć, {user.user.name}</h1>
             <div className="my-4 text-black ">
                 Mogą Cię zainteresować:
@@ -461,51 +529,6 @@ const UserDashboard = () =>{
     const [selectedItem,setSelectedItem] = useState(menuItems[0])
     const location = useLocation()
     const activeItem = menuItems.find(i => location.pathname.startsWith(i[2])) ?? selectedItem
-    const [showTokensModal, setShowTokensModal] = useState(false)
-    const [busyPurchase, setBusyPurchase] = useState(false)
-
-    const tokenOptions = [
-        { amount: 20, price: 10 },
-        { amount: 50, price: 20 },
-        { amount: 100, price: 38 },
-    ]
-
-    const getTokensCount = () => {
-        return user?.user?.tokens ?? user?.tokens ?? 0
-    }
-
-    const handleBuy = async (amount) => {
-        setBusyPurchase(true)
-        try {
-            const result = await usersService.addTokens(amount)
-            // result may contain updated user or tokens
-            const stored = JSON.parse(window.localStorage.getItem('OpenKnowUser')) || user
-            if (result?.user) {
-                const updated = { ...stored, user: result.user }
-                dispatch(setNewUser(updated))
-                window.localStorage.setItem('OpenKnowUser', JSON.stringify(updated))
-            } else if (typeof result?.tokens === 'number') {
-                const updated = { ...stored }
-                if (updated.user) updated.user.tokens = result.tokens
-                else updated.tokens = result.tokens
-                dispatch(setNewUser(updated))
-                window.localStorage.setItem('OpenKnowUser', JSON.stringify(updated))
-            } else {
-                // fallback: increment locally
-                const updated = { ...stored }
-                if (updated.user) updated.user.tokens = (updated.user.tokens ?? 0) + amount
-                else updated.tokens = (updated.tokens ?? 0) + amount
-                dispatch(setNewUser(updated))
-                window.localStorage.setItem('OpenKnowUser', JSON.stringify(updated))
-            }
-            setShowTokensModal(false)
-        } catch (err) {
-            console.error('Purchase failed', err)
-        } finally {
-            setBusyPurchase(false)
-        }
-    }
-    
     return(
         <div className="flex max-h-80% h-[90vh] py-5 gap-x-2 mx-4 " >
             <div className="w-1/5 h-10/10 outline-2 outline-open-know-tertiary p-4 rounded-md gap-x-4 flex-grow ">
@@ -527,49 +550,6 @@ const UserDashboard = () =>{
             }
             </div>
             <div className="w-4/5 h-10/10 outline-2 outline-open-know-tertiary p-4 rounded-md gap-x-4 flex-grow">
-                <div className="flex justify-between items-center mb-4">
-                    <div />
-                    <div className="flex items-center gap-x-3">
-                        <div className="text-sm text-gray-600">Tokeny: <span className="font-bold text-open-know-primary">{getTokensCount()}</span></div>
-                        <button
-                            onClick={() => setShowTokensModal(true)}
-                            className="rounded-md bg-open-know-primary px-3 py-1 text-sm font-medium text-white"
-                        >
-                            Kup tokeny
-                        </button>
-                    </div>
-                </div>
-
-                {showTokensModal && (
-                    <div className="fixed inset-0 z-50 flex items-center justify-center">
-                        <div className="absolute inset-0 bg-black opacity-40" onClick={() => setShowTokensModal(false)} />
-                        <div className="bg-white rounded-md p-6 z-10 w-96">
-                            <h3 className="text-lg font-medium mb-4">Kup tokeny</h3>
-                            <table className="w-full mb-4">
-                                <tbody>
-                                    {tokenOptions.map(opt => (
-                                        <tr key={opt.amount} className="border-b">
-                                            <td className="py-3">{opt.amount} tokenów</td>
-                                            <td className="py-3 text-right">
-                                                <button
-                                                    onClick={() => handleBuy(opt.amount)}
-                                                    disabled={busyPurchase}
-                                                    className="rounded-md bg-open-know-primary px-3 py-1 text-sm font-medium text-white"
-                                                >
-                                                    {opt.price} zł
-                                                </button>
-                                            </td>
-                                        </tr>
-                                    ))}
-                                </tbody>
-                            </table>
-                            <div className="flex justify-end">
-                                <button onClick={() => setShowTokensModal(false)} className="px-3 py-1 text-sm">Zamknij</button>
-                            </div>
-                        </div>
-                    </div>
-                )}
-
                 <Routes>
                     <Route path='/activecourses' element={<ActiveCourses />} />
                     <Route path='/' element={ <Navigate replace to='/dashboard/activecourses' />} />
