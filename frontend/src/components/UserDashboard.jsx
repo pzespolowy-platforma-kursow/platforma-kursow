@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { useSelector, useDispatch } from "react-redux";
 import  PrimaryButton from "./PrimaryButton";
 import { PrimaryButtonSubmit } from "./PrimaryButton";
-import { Route,Navigate,Routes,Link} from "react-router-dom";
+import { Route,Navigate,Routes,Link,useLocation} from "react-router-dom";
 import { NewCourseDescriptionForm, NewCourseForm, NewMaterial } from "./NewCourseForm";
 import { CourseEditForm, EditDescription, EditGeneral, EditMaterial,NewMaterialChapterForm,NewMaterialForm} from "./CourseEditForm";
 import coursesService from '../service/courses'
@@ -459,6 +459,8 @@ const UserDashboard = () =>{
     const user = useSelector(state=>state.user)
     const dispatch = useDispatch()
     const [selectedItem,setSelectedItem] = useState(menuItems[0])
+    const location = useLocation()
+    const activeItem = menuItems.find(i => location.pathname.startsWith(i[2])) ?? selectedItem
     const [showTokensModal, setShowTokensModal] = useState(false)
     const [busyPurchase, setBusyPurchase] = useState(false)
 
@@ -509,9 +511,9 @@ const UserDashboard = () =>{
             <div className="w-1/5 h-10/10 outline-2 outline-open-know-tertiary p-4 rounded-md gap-x-4 flex-grow ">
             {
                 menuItems.map(i=>(
-                    <div key={i} 
+                    <div key={i[0]} 
                      className={
-                            i===selectedItem?
+                            i===activeItem?
                             "text-open-know-secondary underline underline-offset-auto":
                             "text-gray-700"
                         }>
