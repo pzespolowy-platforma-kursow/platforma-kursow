@@ -683,8 +683,8 @@ export class CoursesService {
     }
 
     // zwraca kursy, których autorem jest podany użytkownik
-    getAuthoredCourses(userId: number) {
-        return this.prisma.courses.findMany({
+    async getAuthoredCourses(userId: number) {
+        const courses = await this.prisma.courses.findMany({
             where: { author: userId },
             select: {
                 id: true,
@@ -695,9 +695,15 @@ export class CoursesService {
                 access: true,
                 created_at: true,
                 author: true,
+                _count: { select: { userscourses: true } },
             },
             orderBy: { created_at: 'desc' },
         });
+        return courses.map(c => ({
+            ...c,
+            membersCount: c._count.userscourses,
+            _count: undefined,
+        }));
     }
 
     // Update course description (only author)
