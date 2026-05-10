@@ -11,6 +11,7 @@ import {
 import { CoursesService } from './courses.service';
 import { CreateCourseDto } from './dto/create-course.dto';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
+import { OptionalJwtAuthGuard } from '../auth/optional-jwt-auth.guard';
 import { CreateMaterialDto } from './dto/create-material.dto';
 import { CreateMaterialPageDto } from './dto/create-material-page.dto';
 import { UpdateCourseDescriptionDto } from './dto/update-course-description.dto';
@@ -80,6 +81,7 @@ export class CoursesController {
     @ApiBearerAuth()
     @Get(':id/description')
     @ApiQuery({name: 'code', required:false})
+    @UseGuards(OptionalJwtAuthGuard)
     getDescription(
         @Param('id') id: string, 
         @Req() req,
