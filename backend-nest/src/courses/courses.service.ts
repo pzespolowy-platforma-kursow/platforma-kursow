@@ -5,6 +5,7 @@ import { CreateMaterialDto } from './dto/create-material.dto';
 import { CreateMaterialPageDto } from './dto/create-material-page.dto';
 import { InvitesService } from 'src/invite/invite.service';
 import { InboxService } from '../inbox/inbox.service';
+import { UploadService } from '../upload/upload.service';
 
 @Injectable()
 export class CoursesService {
@@ -12,6 +13,7 @@ export class CoursesService {
         private prisma: PrismaService,
         private inviteService: InvitesService,
         private inboxService: InboxService,
+        private uploadService: UploadService,
     ) { }
 
     private computeRating(ratings: { rating: number }[]) {
@@ -768,6 +770,50 @@ export class CoursesService {
         });
 
         return review;
+    }
+
+    async submitAttachment(
+        courseId: number,
+        materialId: number,
+        pageNumber: number,
+        userId: number,
+        file: Express.Multer.File,
+    ) {
+        const course = await this.prisma.courses.findUnique({ where: { id: courseId } });
+        if (!course) throw new NotFoundException('Course not found');
+
+        const enrolled = await this.prisma.userscourses.findUnique({
+            where: { userid_courseid: { userid: userId, courseid: courseId } },
+        });
+        if (!enrolled) throw new ForbiddenException('Not enrolled in this course');
+
+        const pageRec = await this.prisma.materialpages.findFirst({
+            where: { materialid: materialId, page_number: pageNumber },
+        });
+        if (!pageRec) throw new NotFoundException('Page not found');
+
+        const fileUrl = await this.uploadService.uploadAny(file);
+
+        const submission = await this.prisma.pageSubmission.create({
+            data: {
+                pageId: pageRec.uniqueid,
+                userId,
+                courseId,
+                materialId,
+                fileKey: fileUrl,
+                fileName: file.originalname,
+            },
+        });
+
+        const submitter = await this.prisma.users.findUnique({ where: { id: userId }, select: { name: true } });
+        await this.inboxService.sendSystemMessage(
+            course.author,
+            `Nowy załącznik: ${course.name}`,
+            `Użytkownik ${submitter?.name ?? 'nieznany'} przesłał plik "${file.originalname}" do strony ${pageNumber} materiału kursu "${course.name}".\n\nLink do pliku: ${fileUrl}`,
+            courseId,
+        );
+
+        return { success: true, fileUrl, submissionId: submission.uniqueid };
     }
 
 }

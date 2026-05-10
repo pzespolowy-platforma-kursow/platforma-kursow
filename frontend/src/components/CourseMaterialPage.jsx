@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { Link, useParams } from "react-router-dom";
 import DOMPurify from "dompurify";
 import "froala-editor/css/froala_style.min.css";
@@ -26,7 +26,72 @@ function renderQuestionBlock(question) {
   );
 }
 
-export function MaterialContent({content}) {
+function AttachmentSection({ courseId, materialId, page }) {
+  const [selectedFile, setSelectedFile] = useState(null)
+  const [uploading, setUploading] = useState(false)
+  const [uploadDone, setUploadDone] = useState(false)
+  const [uploadError, setUploadError] = useState(null)
+  const inputRef = useRef(null)
+
+  const handleSend = async () => {
+    if (!selectedFile) return
+    setUploading(true)
+    setUploadError(null)
+    try {
+      await coursesService.submitAttachment(courseId, materialId, page, selectedFile)
+      setUploadDone(true)
+      setSelectedFile(null)
+    } catch {
+      setUploadError('Nie udało się przesłać pliku. Spróbuj ponownie.')
+    } finally {
+      setUploading(false)
+    }
+  }
+
+  return (
+    <div className="mt-4 rounded-xl border border-open-know-primary/30 bg-open-know-primary/5 px-4 py-4">
+      <h3 className="mb-2 text-base font-semibold text-open-know-secondary">Prześlij załącznik</h3>
+      <p className="mb-3 text-sm text-gray-600">
+        Twórca kursu wymaga przesłania pliku dla tej strony materiału.
+      </p>
+      {uploadDone ? (
+        <p className="text-sm font-medium text-green-600">Plik został przesłany pomyślnie.</p>
+      ) : (
+        <div className="flex items-center gap-x-3 flex-wrap gap-y-2">
+          <input
+            ref={inputRef}
+            type="file"
+            className="hidden"
+            onChange={(e) => { setSelectedFile(e.target.files?.[0] ?? null); setUploadDone(false); }}
+          />
+          <button
+            type="button"
+            onClick={() => inputRef.current?.click()}
+            className="rounded-md bg-open-know-tertiary px-3 py-1.5 text-sm font-medium text-gray-700"
+          >
+            Wybierz plik
+          </button>
+          {selectedFile && (
+            <span className="text-sm text-gray-700 truncate max-w-xs">{selectedFile.name}</span>
+          )}
+          <button
+            type="button"
+            onClick={handleSend}
+            disabled={!selectedFile || uploading}
+            className="rounded-md bg-open-know-primary px-3 py-1.5 text-sm font-medium text-white disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            {uploading ? 'Wysyłanie...' : 'Wyślij'}
+          </button>
+          {uploadError && (
+            <span className="text-sm text-red-600">{uploadError}</span>
+          )}
+        </div>
+      )}
+    </div>
+  )
+}
+
+export function MaterialContent({content, courseId, materialId, page}) {
   if (!content || typeof content !== "object") {
     return <p className="text-gray-700">Brak treści materiału.</p>;
   }
@@ -108,10 +173,13 @@ export function MaterialContent({content}) {
         ) : null}
 
       {renderQuestionBlock(content.sampleQuestion)}
+
+      {content.requiresAttachment && courseId
+        ? <AttachmentSection courseId={courseId} materialId={materialId} page={page} />
+        : null}
     </div>
   );
 }
-
 function CourseMaterialPage() {
   const { id, materialId } = useParams();
   const [courseName, setCourseName] = useState("Materiał kursu");
@@ -236,7 +304,7 @@ function CourseMaterialPage() {
       ) : null}
 
       <div className="rounded-2xl bg-white px-6 py-6 shadow-sm ring-1 ring-gray-200">
-        {<MaterialContent content={pageData?.content} />}
+        {<MaterialContent content={pageData?.content} courseId={id} materialId={materialId} page={currentPage} />}
       </div>
 
       {error ? (
