@@ -206,6 +206,10 @@ export class CoursesService {
         const ratings = await this.prisma.courseRating.findMany({ where: { courseId: courseId }, select: { rating: true } });
         const ratingInfo = this.computeRating(ratings);
         const reviewCount = await this.prisma.courseReview.count({ where: { courseId: courseId } });
+        const myRatingRow = userId ? await this.prisma.courseRating.findUnique({
+            where: { userId_courseId: { userId, courseId } },
+            select: { rating: true },
+        }) : null;
         const basePayload = {
             name: course.name,
             description: course.description,
@@ -215,6 +219,7 @@ export class CoursesService {
             materials: materials.map(m => ({ id: m.uniqueid, title: m.name })),
             ...ratingInfo,
             reviewCount,
+            myRating: myRatingRow?.rating ?? null,
         };
         // public: everyone can see
         if (course.access === 'public') return basePayload;

@@ -179,6 +179,7 @@ export const CourseView = () => {
         async function  getDescription(){
             const description = await coursesService.getCourseDescription(id, inviteCode);
             setDescription(description)
+            if (description.myRating) setUserRating(description.myRating)
         }
         async function getReviews() {
             const data = await coursesService.getReviews(id)
