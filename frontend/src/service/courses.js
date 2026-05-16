@@ -135,6 +135,23 @@ const submitAttachment = async (courseId, materialId, page, file) => {
     )).data
     return result
 }
+const createBookmark = async (pageId, note) => {
+    const result = (await axios.post(`${baseUrl}/courses/bookmarks`,{
+        pageId,
+        note
+    },getAuthConfig(true)))
+
+    return result
+}
+const removeBookmark = async (pageId) => {
+    const result = (await axios.delete(`${baseUrl}/courses/bookmarks`,{...getAuthConfig(true),data:{pageId}}))
+
+    return result
+}
+const getBookmarksForMaterial = async (materialId) => {
+    const result = (await axios.get(`${baseUrl}/courses/bookmarks/${materialId}`,getAuthConfig(true))).data
+    return result
+}
 export default {
     getAllCourses,
     getMyCourses,
@@ -161,4 +178,7 @@ export default {
     getReviews,
     addReview,
     submitAttachment,
+    createBookmark,
+    removeBookmark,
+    getBookmarksForMaterial
 }
