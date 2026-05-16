@@ -583,7 +583,20 @@ export class CoursesService {
         if (!material || material.courseid !== courseId) throw new NotFoundException('Material not found');
 
         const pageRec = await this.prisma.materialpages.findFirst({
-            where: { materialid: materialId, page_number: page },
+            where: { 
+                materialid: materialId,
+                page_number: page 
+            },
+            include:{
+                bookmarks :{
+                    where:{
+                        userId:userId
+                    },
+                    select:{
+                        note:true
+                    }
+                }
+            }
         });
         if (!pageRec) throw new NotFoundException('Page not found');
 
@@ -816,4 +829,48 @@ export class CoursesService {
         return { success: true, fileUrl, submissionId: submission.uniqueid };
     }
 
+    async createBookmark(
+        pageId: number,
+        userId : number,
+        note? : string
+    ){
+        return await this.prisma.bookmarks.create({
+            data:{
+                pageId: pageId,
+                userId : userId,
+                note : note
+            }
+        })
+    }
+    async removeBookmark(
+        pageId: number,
+        userId : number
+    ){
+         return await this.prisma.bookmarks.deleteMany({
+            where : {
+                userId:userId,
+                pageId:pageId
+            }
+         })
+    }
+    async getBookmarksByMaterial(materialId:number,userId:number){
+        const pagesIds = await this.prisma.materialpages.findMany({
+            select: { uniqueid: true },
+            where: {materialid:materialId}
+        });
+        const ids = pagesIds.map(p=>p.uniqueid)
+        const bookmarks = await this.prisma.bookmarks.findMany({
+            where:{
+                pageId : {
+                    in:ids
+                },
+                userId:userId
+            },
+            select:{
+                uniqueid:true,
+                note:true
+            }
+        })
+        return bookmarks
+    }
 }
