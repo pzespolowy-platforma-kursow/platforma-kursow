@@ -3,6 +3,10 @@ import { Link, useParams } from "react-router-dom";
 import DOMPurify from "dompurify";
 import "froala-editor/css/froala_style.min.css";
 import coursesService from "../service/courses";
+import { BookmarkIcon, XMarkIcon } from "@heroicons/react/24/outline";
+import { InputField } from "./atoms/InputField";
+import { PrimaryButtonSubmit } from "./PrimaryButton";
+import { TextArea } from "./atoms/TextArea";
 
 function renderQuestionBlock(question) {
   if (!question) {
@@ -190,7 +194,8 @@ function CourseMaterialPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [navigationLoading, setNavigationLoading] = useState(false);
-
+  const [bookmarkWindowDisplayed,setBookmarkWindowDisplayed] = useState(false)
+  const [bookmarkNote,setBookmarkNote] = useState('') 
   useEffect(() => {
     let cancelled = false;
 
@@ -279,6 +284,40 @@ function CourseMaterialPage() {
   const isFirstPage = currentPage <= 1;
   const isLastPage = totalPages ? currentPage >= totalPages : false;
 
+  const handleBookmarkCreate = async () => {
+      try{
+        const result = await coursesService.createBookmark(pageData.uniqueid,bookmarkNote)
+        if(result.data){
+          setPageData({...pageData,bookmarks:[result.data]})
+        }
+        setBookmarkWindowDisplayed(false)
+      }
+      catch(error){
+        alert("Nie można utworzyć zakładki")
+      }
+  }
+
+  const handleBookmarkClick = async ()  =>{
+      if(pageData.bookmarks[0]){
+        try{
+          const result = await coursesService.removeBookmark(pageData.uniqueid)
+          if(result.data){
+            setPageData({...pageData,bookmarks:[]})
+          }
+        }
+          catch(error){
+            alert("Nie można usunąć")
+          }
+       }
+          
+      else{
+        setBookmarkWindowDisplayed(true)
+      }
+  }
+  const hideBookmarkWindow = () => {
+      setBookmarkWindowDisplayed(false)
+      setBookmarkNote('')
+  }
   return (
     <div className="mx-auto max-w-4xl px-6 py-6">
       <div className="mb-6 flex items-center justify-between gap-4">
@@ -294,8 +333,35 @@ function CourseMaterialPage() {
           </h1>
           <p className="mt-2 text-sm text-gray-600">{courseName}</p>
         </div>
-        <div className="rounded-full bg-gray-100 px-4 py-2 text-sm text-gray-700">
-          Strona {currentPage}{totalPages ? ` z ${totalPages}` : ""}
+        <div className="flex gap-x-4 items-center">
+          <div className="relative">
+                <BookmarkIcon 
+                  className={`h-6 w-6 
+                  ${pageData.bookmarks[0] ? 
+                  `text-open-know-secondary` : 
+                  `text-open-know-tertiary hover:text-open-know-primary`
+                  } 
+                  `} 
+                  onClick={() => handleBookmarkClick()}
+                  />
+                  {
+                    bookmarkWindowDisplayed && (
+                      <div className="absolute z-2 w-max bg-white flex flex-col gap-y-2 outline outline-open-know-tertiary rounded-md p-2.5">
+                        <div className="flex justify-between">
+                          <div>Zakładka</div>
+                          <XMarkIcon className="h-6 w-6" onClick={() => hideBookmarkWindow()}/>
+                          </div>
+                        <TextArea value={bookmarkNote} onChange={(e) => setBookmarkNote(e.target.value)} placeholder={'notatka'}/>
+                        <PrimaryButtonSubmit clickHandler={() =>handleBookmarkCreate()}>Utwórz</PrimaryButtonSubmit>
+                      </div>
+                  )
+
+                }
+                  
+          </div>
+          <div className="rounded-full bg-gray-100 px-4 py-2 text-sm text-gray-700">
+            Strona {currentPage}{totalPages ? ` z ${totalPages}` : ""}
+          </div>
         </div>
       </div>
 
