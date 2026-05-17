@@ -28,3 +28,4 @@ __pycache__
 backend-nest/prisma/generated
 .nvimlog
 .pymon
+frontend/.vite
