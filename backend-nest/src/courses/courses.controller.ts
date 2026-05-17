@@ -4,6 +4,7 @@ import {
     Delete,
     Get,
     Param,
+    ParseIntPipe,
     Post,
     Query,
     Req,
@@ -225,7 +226,7 @@ export class CoursesController {
         );
     }
     @ApiBearerAuth()
-    @UseGuards(JwtAuthGuard)
+    @UseGuards(OptionalJwtAuthGuard)
     @Get(':courseId/materials/:materialId/page/:page')
     getMaterialPage(
         @Param('courseId') courseId: string,
@@ -237,7 +238,7 @@ export class CoursesController {
             Number(courseId),
             Number(materialId),
             Number(page),
-            req.user.userId,
+            req?.user?.userId,
         );
     }
 
@@ -355,28 +356,29 @@ export class CoursesController {
     @UseGuards(JwtAuthGuard)
     @Post('bookmarks')
     addBookmark(
-        @Req() req
-    ){
-        return this.coursesService.createBookmark(req.body.pageId,req.user.userId,req.body.note)
+        @Body() body: { pageId: number; note?: string },
+        @Req() req,
+    ) {
+        return this.coursesService.createBookmark(body.pageId, req.user.userId, body.note);
     }
 
     @ApiBearerAuth()
     @UseGuards(JwtAuthGuard)
     @Delete('bookmarks')
     removeBookmark(
-        @Req() req
-    ){
-        return this.coursesService.removeBookmark(req.body.pageId,req.user.userId)
+        @Body() body: { pageId: number },
+        @Req() req,
+    ) {
+        return this.coursesService.removeBookmark(body.pageId, req.user.userId);
     }
-    
+
     @ApiBearerAuth()
     @UseGuards(JwtAuthGuard)
     @Get('bookmarks/:materialId')
     getBookmarks(
-        @Param('materialId') materialId: number,
-        @Req() req
-    )
-    {
-        return this.coursesService.getBookmarksByMaterial(materialId,req.user?.userId)
+        @Param('materialId', ParseIntPipe) materialId: number,
+        @Req() req,
+    ) {
+        return this.coursesService.getBookmarksByMaterial(materialId, req.user.userId);
     }
 }

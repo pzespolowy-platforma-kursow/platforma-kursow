@@ -199,7 +199,7 @@ const BookmarksList = ({bookmarks, itemClicked}) => {
                       <li key={b.pageId} className="text-sm">
                         <Link 
                           className="hover:text-open-know-secondary"
-                          onClick={() => itemClicked(b.pageId)}>
+                          onClick={() => itemClicked(b.pageNumber)}>
                           {b.note !==''? b.note: <span className="italic">Zakładka</span>}
                         </Link>
                       </li>
@@ -330,7 +330,7 @@ function CourseMaterialPage() {
   }
 
   const handleBookmarkClick = async ()  =>{
-      if(pageData.bookmarks[0]){
+      if(pageData?.bookmarks?.[0]){
         try{
           const result = await coursesService.removeBookmark(pageData.uniqueid)
           if(result.data){
@@ -371,7 +371,7 @@ function CourseMaterialPage() {
             <div className="flex gap-x-1 items-center">
                 <BookmarkIcon 
                   className={`h-6 w-6 
-                  ${pageData.bookmarks[0] ? 
+                  ${pageData?.bookmarks?.[0] ? 
                   `text-open-know-secondary` : 
                   `text-open-know-tertiary hover:text-open-know-primary`
                   } 

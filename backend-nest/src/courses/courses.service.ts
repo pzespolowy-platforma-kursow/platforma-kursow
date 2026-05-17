@@ -583,20 +583,15 @@ export class CoursesService {
         if (!material || material.courseid !== courseId) throw new NotFoundException('Material not found');
 
         const pageRec = await this.prisma.materialpages.findFirst({
-            where: { 
-                materialid: materialId,
-                page_number: page 
-            },
-            include:{
-                bookmarks :{
-                    where:{
-                        userId:userId
+            where: { materialid: materialId, page_number: page },
+            ...(userId ? {
+                include: {
+                    bookmarks: {
+                        where: { userId },
+                        select: { note: true },
                     },
-                    select:{
-                        note:true
-                    }
-                }
-            }
+                },
+            } : {}),
         });
         if (!pageRec) throw new NotFoundException('Page not found');
 
@@ -831,16 +826,14 @@ export class CoursesService {
 
     async createBookmark(
         pageId: number,
-        userId : number,
-        note? : string
-    ){
-        return await this.prisma.bookmarks.create({
-            data:{
-                pageId: pageId,
-                userId : userId,
-                note : note
-            }
-        })
+        userId: number,
+        note?: string,
+    ) {
+        return await this.prisma.bookmarks.upsert({
+            where: { user_page_unique_bookmark: { userId, pageId } },
+            update: { note: note ?? null },
+            create: { pageId, userId, note },
+        });
     }
     async removeBookmark(
         pageId: number,
@@ -853,24 +846,17 @@ export class CoursesService {
             }
          })
     }
-    async getBookmarksByMaterial(materialId:number,userId:number){
-        const pagesIds = await this.prisma.materialpages.findMany({
-            select: { uniqueid: true },
-            where: {materialid:materialId}
+    async getBookmarksByMaterial(materialId: number, userId: number) {
+        const pages = await this.prisma.materialpages.findMany({
+            select: { uniqueid: true, page_number: true },
+            where: { materialid: materialId },
         });
-        const ids = pagesIds.map(p=>p.uniqueid)
+        const ids = pages.map(p => p.uniqueid);
+        const pageNumberMap = new Map(pages.map(p => [p.uniqueid, p.page_number]));
         const bookmarks = await this.prisma.bookmarks.findMany({
-            where:{
-                pageId : {
-                    in:ids
-                },
-                userId:userId
-            },
-            select:{
-                pageId:true,
-                note:true
-            }
-        })
-        return bookmarks
+            where: { pageId: { in: ids }, userId },
+            select: { pageId: true, note: true },
+        });
+        return bookmarks.map(b => ({ ...b, pageNumber: pageNumberMap.get(b.pageId) ?? null }));
     }
 }
