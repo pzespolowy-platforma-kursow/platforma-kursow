@@ -3,7 +3,7 @@ import { Link, useParams } from "react-router-dom";
 import DOMPurify from "dompurify";
 import "froala-editor/css/froala_style.min.css";
 import coursesService from "../service/courses";
-import { BookmarkIcon, XMarkIcon } from "@heroicons/react/24/outline";
+import { BookmarkIcon, ChevronDownIcon, XMarkIcon } from "@heroicons/react/24/outline";
 import { InputField } from "./atoms/InputField";
 import { PrimaryButtonSubmit } from "./PrimaryButton";
 import { TextArea } from "./atoms/TextArea";
@@ -184,6 +184,34 @@ export function MaterialContent({content, courseId, materialId, page}) {
     </div>
   );
 }
+const BookmarksList = ({bookmarks, itemClicked}) => {
+
+  return (
+     <div className="absolute z-2 flex w-max flex-col p-2.5 outline outline-open-know-tertiary rounded-md">
+        <div className="flex w-full justify-center">Zakładki</div>
+        <div className="p-1">
+            {
+              bookmarks.length ==0 ?
+              'Brak zakładek dla tego materiału'
+              : (
+                <ul className="flex flex-col gap-y-1">
+                    {bookmarks.map(b=>(
+                      <li key={b.pageId} className="text-sm">
+                        <Link 
+                          className="hover:text-open-know-secondary"
+                          onClick={() => itemClicked(b.pageId)}>
+                          {b.note !==''? b.note: <span className="italic">Zakładka</span>}
+                        </Link>
+                      </li>
+                    ))}
+                
+                </ul>
+              )
+            }
+        </div>
+     </div>
+  )
+}
 function CourseMaterialPage() {
   const { id, materialId } = useParams();
   const [courseName, setCourseName] = useState("Materiał kursu");
@@ -196,6 +224,8 @@ function CourseMaterialPage() {
   const [navigationLoading, setNavigationLoading] = useState(false);
   const [bookmarkWindowDisplayed,setBookmarkWindowDisplayed] = useState(false)
   const [bookmarkNote,setBookmarkNote] = useState('') 
+  const [bookmarksList,setBookmarksList] = useState(false)
+  const [bookmarks,setBookmarks] = useState([])
   useEffect(() => {
     let cancelled = false;
 
@@ -204,9 +234,10 @@ function CourseMaterialPage() {
         setLoading(true);
         setError(null);
 
-        const [courseData, page] = await Promise.all([
+        const [courseData, page,bookmarksData] = await Promise.all([
           coursesService.getCourseDescription(id),
           coursesService.getMaterialPage(id, materialId, 1),
+          coursesService.getBookmarksForMaterial(materialId)
         ]);
 
         if (cancelled) {
@@ -221,7 +252,7 @@ function CourseMaterialPage() {
         setMaterialName(selectedMaterial?.title || page?.title || "Materiał");
         setPageData(page);
         setCurrentPage(page?.page_number || 1);
-
+        setBookmarks(bookmarksData)
         try {
           const materials = await coursesService.getMaterials(id);
 
@@ -289,6 +320,7 @@ function CourseMaterialPage() {
         const result = await coursesService.createBookmark(pageData.uniqueid,bookmarkNote)
         if(result.data){
           setPageData({...pageData,bookmarks:[result.data]})
+          setBookmarks([...bookmarks,{pageId:result.data.pageId,note:result.data.note}])
         }
         setBookmarkWindowDisplayed(false)
       }
@@ -303,6 +335,7 @@ function CourseMaterialPage() {
           const result = await coursesService.removeBookmark(pageData.uniqueid)
           if(result.data){
             setPageData({...pageData,bookmarks:[]})
+            setBookmarks(bookmarks.filter(b=>b.pageId!=pageData.uniqueid))
           }
         }
           catch(error){
@@ -335,6 +368,7 @@ function CourseMaterialPage() {
         </div>
         <div className="flex gap-x-4 items-center">
           <div className="relative">
+            <div className="flex gap-x-1 items-center">
                 <BookmarkIcon 
                   className={`h-6 w-6 
                   ${pageData.bookmarks[0] ? 
@@ -344,6 +378,10 @@ function CourseMaterialPage() {
                   `} 
                   onClick={() => handleBookmarkClick()}
                   />
+                  <ChevronDownIcon className="w-3 h-3" 
+                    onClick={() => setBookmarksList((displayed) => !displayed)}
+                  />
+              </div>
                   {
                     bookmarkWindowDisplayed && (
                       <div className="absolute z-2 w-max bg-white flex flex-col gap-y-2 outline outline-open-know-tertiary rounded-md p-2.5">
@@ -351,11 +389,14 @@ function CourseMaterialPage() {
                           <div>Zakładka</div>
                           <XMarkIcon className="h-6 w-6" onClick={() => hideBookmarkWindow()}/>
                           </div>
-                        <TextArea value={bookmarkNote} onChange={(e) => setBookmarkNote(e.target.value)} placeholder={'notatka'}/>
+                        <TextArea value={bookmarkNote} onChange={(e) => setBookmarkNote(e.target.value)} placeholder={'notatka'} maxLength={40}/>
                         <PrimaryButtonSubmit clickHandler={() =>handleBookmarkCreate()}>Utwórz</PrimaryButtonSubmit>
                       </div>
                   )
 
+                }
+                {
+                  bookmarksList && <BookmarksList bookmarks={bookmarks} itemClicked = {changePage}/>
                 }
                   
           </div>
