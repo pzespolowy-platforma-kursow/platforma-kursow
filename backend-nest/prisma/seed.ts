@@ -396,9 +396,31 @@ async function main() {
     { courseid: 30, name: 'Zestaw danych przykładowych', type: 'file', content: { type: 'file', filename: 'ml-sample-dataset.csv', url: 'https://files.example.com/ml-sample-dataset.csv' } },
   ];
 
+  for (let i = 1; i <= coursesData.length; i += 1) {
+    materials.push({
+      courseid: i,
+      name: 'Zadanie z zalacznikiem',
+      type: 'text',
+      content: {
+        type: 'text',
+        difficulty: 'beginner',
+        topics: ['zadanie', 'zalacznik'],
+        body: 'W tym materiale znajduje sie zadanie wymagajace przeslania zalacznika.',
+      },
+    });
+  }
+
+  const paidMaterialPricing: Record<string, number> = {
+    'Cheatsheet: Hooki podstawowe': 15,
+    'Przykładowy projekt API': 25,
+    'Zestaw zapytań przykładowych': 10,
+    'Checklist: bezpieczeństwo kontenerów': 20,
+    'Repo z przykładami': 12,
+  };
 
   for (const m of materials) {
     const mappedCourseId = coursesCreated[m.courseid - 1];
+    const materialTokens = paidMaterialPricing[m.name] ?? 0;
     const existingMaterial = await prisma.coursematerials.findFirst({
       where: { courseid: mappedCourseId, name: m.name },
     });
@@ -406,13 +428,13 @@ async function main() {
     if (existingMaterial) {
       await prisma.coursematerials.update({
         where: { uniqueid: existingMaterial.uniqueid },
-        data: { type: m.type, content: m.content, pages_count: existingMaterial.pages_count ?? 0 },
+        data: { type: m.type, content: m.content, pages_count: existingMaterial.pages_count ?? 0, tokens: materialTokens },
       });
       continue;
     }
 
     await prisma.coursematerials.create({
-      data: { courseid: mappedCourseId, name: m.name, type: m.type, content: m.content, pages_count: 0 },
+      data: { courseid: mappedCourseId, name: m.name, type: m.type, content: m.content, pages_count: 0, tokens: materialTokens },
     });
   }
 
@@ -1304,6 +1326,30 @@ const updatedMaterials = [
     },
 ];
 
+  updatedMaterials.push({
+    materialName: 'Zadanie z zalacznikiem',
+    pages: [
+      {
+        page_number: 1,
+        title: 'Zadanie do wykonania',
+        content: {
+          type: 'article',
+          lead: 'Przygotuj rozwiazanie i dolacz plik jako zalacznik.',
+          sections: [
+            {
+              heading: 'Instrukcja',
+              paragraphs: [
+                'Wykonaj zadanie opisane w kursie i przeslij wynik jako plik.',
+                'Zalacznik jest wymagany do zaliczenia materialu.',
+              ],
+            },
+          ],
+          requiresAttachment: true,
+        } as any,
+      },
+    ],
+  });
+
   const reactBasicsCourseId = coursesCreated[0];
 
   for (const materialSeed of updatedMaterials) {
@@ -1636,6 +1682,35 @@ async function seedInbox() {
       relatedCourseId: c(1).id, isRead: false,
     },
   });
+
+  const paidMaterials = await prisma.coursematerials.findMany({
+    where: { tokens: { gt: 0 } },
+    select: { uniqueid: true, name: true, tokens: true, courseid: true },
+    orderBy: { uniqueid: 'asc' },
+    take: 3,
+  });
+
+  for (let i = 0; i < paidMaterials.length; i += 1) {
+    const material = paidMaterials[i];
+    const course = await prisma.courses.findUnique({
+      where: { id: material.courseid },
+      select: { id: true, name: true },
+    });
+
+    if (!course) continue;
+
+    await prisma.inboxMessage.create({
+      data: {
+        recipientId: u(i + 1),
+        senderId: null,
+        type: 'system',
+        subject: `Dodatkowy materiał płatny w "${course.name}"`,
+        body: `W kursie "${course.name}" dostępny jest płatny materiał "${material.name}" za ${material.tokens} tokenów.`,
+        relatedCourseId: course.id,
+        isRead: false,
+      },
+    });
+  }
 }
 
 async function seedInvites() {

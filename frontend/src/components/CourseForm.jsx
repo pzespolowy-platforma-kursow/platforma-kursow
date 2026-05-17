@@ -1,5 +1,5 @@
 import { useSelector,useDispatch } from "react-redux"
-import { setDraftCourseName,setDraftCourseAccess,setDraftCourseTags, setDraftCourse, setCourseAccess } from "../reducers/draftCourseReducer"
+import { setDraftCourseName,setDraftCourseAccess,setDraftCourseTags, setDraftCourse, setCourseAccess, setDraftCourseTokens } from "../reducers/draftCourseReducer"
 import { PrimaryButtonSubmit } from "./PrimaryButton"
 import SecondaryButton from "./SecondaryButton"
 import { Navigate } from "react-router-dom"
@@ -44,6 +44,17 @@ export const CourseForm = ({handleSubmit,primaryLabel}) => {
                     value={draftCourse && (Array.isArray(draftCourse.tags) ? draftCourse.tags.join(' ') : (draftCourse.tags || ''))}
                     onChange={(e)=>dispatch(setDraftCourseTags(e.target.value.split(' ').filter(t => t !== '')))}
                     name='tags'
+                    required={false}
+                />
+            </div>
+            <div>Cena kursu (tokeny)</div>
+            <div>
+                <InputField
+                    type="number"
+                    min="0"
+                    value={Number.isFinite(draftCourse?.tokens) ? draftCourse.tokens : 0}
+                    onChange={(e)=>dispatch(setDraftCourseTokens(Math.max(0, parseInt(e.target.value || '0', 10))))}
+                    name='tokens'
                     required={false}
                 />
             </div>

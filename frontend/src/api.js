@@ -4,8 +4,10 @@ const api = axios.create({
   baseURL: "http://localhost:3000",
 });
 
+const getToken = () => JSON.parse(window.localStorage.getItem("OpenKnowUser"))?.accessToken;
+
 api.interceptors.request.use((config) => {
-  const token = window.localStorage.getItem("token");
+  const token = getToken();
 
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;
