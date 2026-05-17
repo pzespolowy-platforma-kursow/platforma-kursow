@@ -184,6 +184,14 @@ export function MaterialContent({content, courseId, materialId, page}) {
     </div>
   );
 }
+const getStoredToken = () => {
+  try {
+    return JSON.parse(window.localStorage.getItem("OpenKnowUser"))?.accessToken ?? null;
+  } catch {
+    return null;
+  }
+};
+
 function CourseMaterialPage() {
   const { id, materialId } = useParams();
   const [courseName, setCourseName] = useState("Materiał kursu");
@@ -197,6 +205,7 @@ function CourseMaterialPage() {
   const [accessDenied, setAccessDenied] = useState(false);
   const [materialPrice, setMaterialPrice] = useState(null);
   const [showPurchaseConfirm, setShowPurchaseConfirm] = useState(false);
+  const [purchasing, setPurchasing] = useState(false);
   const dispatch = useDispatch();
   const user = useSelector((state) => state.user);
 
@@ -232,12 +241,25 @@ function CourseMaterialPage() {
 
         const price = detailedMaterial?.tokens ?? 0;
         if (price > 0) {
+          const token = getStoredToken();
+          if (!token) {
+            // Not logged in — show payment UI immediately, no API call
+            if (!cancelled) {
+              setAccessDenied(true);
+              setMaterialPrice(price);
+              setPageData(null);
+              setCurrentPage(1);
+            }
+            return;
+          }
           const { hasAccess } = await materialsService.checkAccess(materialId);
           if (!hasAccess) {
-            setAccessDenied(true);
-            setMaterialPrice(price);
-            setPageData(null);
-            setCurrentPage(1);
+            if (!cancelled) {
+              setAccessDenied(true);
+              setMaterialPrice(price);
+              setPageData(null);
+              setCurrentPage(1);
+            }
             return;
           }
         }
@@ -284,19 +306,30 @@ function CourseMaterialPage() {
 
   const handlePurchase = async () => {
     try {
-      setLoading(true);
+      setPurchasing(true);
       setError(null);
       await materialsService.purchaseMaterial(materialId);
-      const updatedProfile = await usersService.getProfile();
-      const stored = JSON.parse(window.localStorage.getItem("OpenKnowUser")) || user;
-      const newAuthData = stored?.user
-        ? { ...stored, user: { ...stored.user, tokens: updatedProfile.tokens } }
-        : { ...stored, tokens: updatedProfile.tokens };
-      window.localStorage.setItem("OpenKnowUser", JSON.stringify(newAuthData));
-      dispatch(setNewUser(newAuthData));
-      const page = await coursesService.getMaterialPage(id, materialId, 1);
+
+      // Update token balance (non-critical — do not block on failure)
+      usersService.getProfile().then((updatedProfile) => {
+        const stored = JSON.parse(window.localStorage.getItem("OpenKnowUser")) || {};
+        const newAuthData = { ...stored, tokens: updatedProfile.tokens };
+        window.localStorage.setItem("OpenKnowUser", JSON.stringify(newAuthData));
+        dispatch(setNewUser(newAuthData));
+      }).catch(() => {});
+
+      // Purchase succeeded — clear access denied regardless of page load outcome
       setAccessDenied(false);
       setMaterialPrice(null);
+
+      let page;
+      try {
+        page = await coursesService.getMaterialPage(id, materialId, 1);
+      } catch {
+        setError("Materiał zakupiony. Odśwież stronę, aby wyświetlić treść.");
+        return;
+      }
+
       setPageData(page);
       setCurrentPage(page?.page_number || 1);
       await coursesService.viewMaterialPage(id, materialId, page?.page_number || 1);
@@ -304,7 +337,7 @@ function CourseMaterialPage() {
       setError("Nie udało się zakupić materiału. Sprawdź czy masz wystarczającą liczbę tokenów.");
     } finally {
       setShowPurchaseConfirm(false);
-      setLoading(false);
+      setPurchasing(false);
     }
   };
 
@@ -364,9 +397,10 @@ function CourseMaterialPage() {
                 <button
                   type="button"
                   onClick={handlePurchase}
-                  className="rounded-md bg-open-know-primary px-4 py-2 text-sm font-medium text-white"
+                  disabled={purchasing}
+                  className="rounded-md bg-open-know-primary px-4 py-2 text-sm font-medium text-white disabled:opacity-50 disabled:cursor-not-allowed"
                 >
-                  Potwierdź
+                  {purchasing ? "Przetwarzanie..." : "Potwierdź"}
                 </button>
               </div>
             </div>

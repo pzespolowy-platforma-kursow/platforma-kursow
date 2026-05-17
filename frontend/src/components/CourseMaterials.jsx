@@ -6,6 +6,34 @@ import usersService from "../service/users";
 import { useDispatch, useSelector } from "react-redux";
 import { setNewUser } from "../reducers/userReducer";
 
+const getStoredToken = () => {
+  try {
+    return JSON.parse(window.localStorage.getItem("OpenKnowUser"))?.accessToken ?? null;
+  } catch {
+    return null;
+  }
+};
+
+async function buildMaterialsWithAccess(materialsData) {
+  return Promise.all(
+    materialsData.map(async (material) => {
+      if (material.tokens > 0) {
+        const token = getStoredToken();
+        if (!token) {
+          return { ...material, hasAccess: false };
+        }
+        try {
+          const { hasAccess } = await materialsService.checkAccess(material.uniqueid);
+          return { ...material, hasAccess };
+        } catch {
+          return { ...material, hasAccess: false };
+        }
+      }
+      return { ...material, hasAccess: true };
+    })
+  );
+}
+
 function CourseMaterials() {
   const { id } = useParams();
   const [courseName, setCourseName] = useState("Materiały kursu");
@@ -26,22 +54,7 @@ function CourseMaterials() {
           coursesService.getCourseDescription(id),
         ]);
 
-        const materialsWithAccess = await Promise.all(
-          materialsData.map(async (material) => {
-            if (material.tokens > 0) {
-              if (!user) {
-                return { ...material, hasAccess: false };
-              }
-              try {
-                const { hasAccess } = await materialsService.checkAccess(material.uniqueid);
-                return { ...material, hasAccess };
-              } catch {
-                return { ...material, hasAccess: false };
-              }
-            }
-            return { ...material, hasAccess: true };
-          })
-        );
+        const materialsWithAccess = await buildMaterialsWithAccess(materialsData);
 
         setMaterials(materialsWithAccess);
         setCourseName(courseData?.name || "Materiały kursu");
@@ -59,30 +72,12 @@ function CourseMaterials() {
     try {
       await materialsService.purchaseMaterial(materialId);
       const updatedProfile = await usersService.getProfile();
-      const stored = JSON.parse(window.localStorage.getItem("OpenKnowUser")) || user;
-      const newAuthData = stored?.user
-        ? { ...stored, user: { ...stored.user, tokens: updatedProfile.tokens } }
-        : { ...stored, tokens: updatedProfile.tokens };
+      const stored = JSON.parse(window.localStorage.getItem("OpenKnowUser")) || {};
+      const newAuthData = { ...stored, tokens: updatedProfile.tokens };
       window.localStorage.setItem("OpenKnowUser", JSON.stringify(newAuthData));
       dispatch(setNewUser(newAuthData));
-      // Refresh materials to update access status
       const materialsData = await coursesService.getMaterials(id);
-      const materialsWithAccess = await Promise.all(
-        materialsData.map(async (material) => {
-          if (material.tokens > 0) {
-            if (!user) {
-              return { ...material, hasAccess: false };
-            }
-            try {
-              const { hasAccess } = await materialsService.checkAccess(material.uniqueid);
-              return { ...material, hasAccess };
-            } catch {
-              return { ...material, hasAccess: false };
-            }
-          }
-          return { ...material, hasAccess: true };
-        })
-      );
+      const materialsWithAccess = await buildMaterialsWithAccess(materialsData);
       setMaterials(materialsWithAccess);
     } catch (error) {
       setError("Nie udało się zakupić materiału. Sprawdź czy masz wystarczającą liczbę tokenów.");

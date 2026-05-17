@@ -86,13 +86,17 @@ export class MaterialsService {
     return { success: true, newlyPurchased: true };
   }
 
-  async checkUserAccess(userId: number, materialId: number): Promise<boolean> {
+  async checkUserAccess(userId: number | null, materialId: number): Promise<boolean> {
     const material = await this.prisma.coursematerials.findUnique({
       where: { uniqueid: materialId },
     });
 
     if (!material || material.tokens <= 0) {
       return true; // Not a paid material, so access is granted
+    }
+
+    if (!userId) {
+      return false; // Not authenticated — no access to paid material
     }
 
     const purchase = await this.prisma.purchasedMaterial.findUnique({
