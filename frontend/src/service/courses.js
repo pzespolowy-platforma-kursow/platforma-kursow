@@ -107,6 +107,10 @@ const createMaterialPage = async (content, courseId,materialId) => {
     const result = (await axios.post(`${baseUrl}/courses/${courseId}/materials/${materialId}/pages`,{content},getAuthConfig(true)))
     return result
 }
+const getCertificate = async (courseId) => {
+    const result = (await axios.get(`${baseUrl}/certificate/${courseId}`, getAuthConfig(true))).data
+    return result
+}
 export default {
     getAllCourses,
     getMyCourses,
@@ -127,5 +131,6 @@ export default {
     rateCourse,
     getReviews,
     addReview,
-    createMaterialPage
+    createMaterialPage,
+    getCertificate
 }

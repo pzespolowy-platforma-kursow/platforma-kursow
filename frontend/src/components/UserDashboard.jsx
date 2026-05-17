@@ -90,6 +90,20 @@ const MyCourses = () =>{
 }
 
 const ActiveCourseBlock = (props) => {
+    const [downloading, setDownloading] = useState(false)
+    const completed = props.course.percentage === 100
+
+    const handleDownloadCertificate = async () => {
+        setDownloading(true)
+        try {
+            const { pdfUrl } = await coursesService.getCertificate(props.course.id)
+            window.open(pdfUrl, '_blank')
+        } catch (err) {
+            console.error('Certificate generation failed', err)
+        } finally {
+            setDownloading(false)
+        }
+    }
 
     return (
         <div className="">
@@ -100,6 +114,18 @@ const ActiveCourseBlock = (props) => {
                     <div className="my-2.5 text-center">Ukończono: {props.course.percentage} %</div>
                     <div className="my-2.5 text-center">Liczba punktów: 15</div>
                     <div className="flex justify-center"><PrimaryButton href={`/course/${props.course.id}/materials`}>Kontynuuj naukę</PrimaryButton></div>
+                    {completed && (
+                        <div className="flex justify-center mt-3">
+                            <button
+                                type="button"
+                                onClick={handleDownloadCertificate}
+                                disabled={downloading}
+                                className="rounded-md bg-white text-open-know-secondary px-4 py-2 text-sm font-semibold disabled:opacity-60"
+                            >
+                                {downloading ? 'Generowanie...' : 'Pobierz certyfikat'}
+                            </button>
+                        </div>
+                    )}
                 </div>
             </div>
         </div>
