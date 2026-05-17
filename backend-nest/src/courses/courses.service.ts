@@ -867,7 +867,7 @@ export class CoursesService {
                 userId:userId
             },
             select:{
-                uniqueid:true,
+                pageId:true,
                 note:true
             }
         })

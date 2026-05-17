@@ -359,6 +359,7 @@ export class CoursesController {
     ){
         return this.coursesService.createBookmark(req.body.pageId,req.user.userId,req.body.note)
     }
+
     @ApiBearerAuth()
     @UseGuards(JwtAuthGuard)
     @Delete('bookmarks')
@@ -367,6 +368,7 @@ export class CoursesController {
     ){
         return this.coursesService.removeBookmark(req.body.pageId,req.user.userId)
     }
+    
     @ApiBearerAuth()
     @UseGuards(JwtAuthGuard)
     @Get('bookmarks/:materialId')
