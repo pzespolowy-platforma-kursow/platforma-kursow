@@ -1,8 +1,10 @@
 import {
     Body,
     Controller,
+    Delete,
     Get,
     Param,
+    ParseIntPipe,
     Post,
     Query,
     Req,
@@ -53,6 +55,13 @@ export class CoursesController {
     @Get('applications')
     getApplications(@Req() req) {
         return this.coursesService.getApplicationsForAuthor(req.user.userId);
+    }
+
+    @ApiBearerAuth()
+    @UseGuards(JwtAuthGuard)
+    @Get('saved')
+    getSavedCourses(@Req() req) {
+        return this.coursesService.getSavedCourses(req.user.userId);
     }
 
     @ApiBearerAuth()
@@ -170,6 +179,27 @@ export class CoursesController {
 
     @ApiBearerAuth()
     @UseGuards(JwtAuthGuard)
+    @Post(':id/save')
+    saveCourse(
+        @Param('id') courseId: string,
+        @Body() body: { type: 'FAVORITE' | 'WATCH_LATER' },
+        @Req() req,
+    ) {
+        return this.coursesService.saveCourse(req.user.userId, Number(courseId), body.type);
+    }
+
+    @ApiBearerAuth()
+    @UseGuards(JwtAuthGuard)
+    @Delete(':id/save')
+    unsaveCourse(
+        @Param('id') courseId: string,
+        @Req() req,
+    ) {
+        return this.coursesService.unsaveCourse(req.user.userId, Number(courseId));
+    }
+
+    @ApiBearerAuth()
+    @UseGuards(JwtAuthGuard)
     @Get(':id/content')
     getContent(
         @Param('id') courseId: string,
@@ -223,7 +253,8 @@ export class CoursesController {
             req.user.userId,
         );
     }
-
+    @ApiBearerAuth()
+    @UseGuards(OptionalJwtAuthGuard)
     @Get(':courseId/materials/:materialId/page/:page')
     getMaterialPage(
         @Param('courseId') courseId: string,
@@ -348,5 +379,34 @@ export class CoursesController {
             req.user.userId,
             file,
         );
+    }
+    @ApiBearerAuth()
+    @UseGuards(JwtAuthGuard)
+    @Post('bookmarks')
+    addBookmark(
+        @Body() body: { pageId: number; note?: string },
+        @Req() req,
+    ) {
+        return this.coursesService.createBookmark(body.pageId, req.user.userId, body.note);
+    }
+
+    @ApiBearerAuth()
+    @UseGuards(JwtAuthGuard)
+    @Delete('bookmarks')
+    removeBookmark(
+        @Body() body: { pageId: number },
+        @Req() req,
+    ) {
+        return this.coursesService.removeBookmark(body.pageId, req.user.userId);
+    }
+
+    @ApiBearerAuth()
+    @UseGuards(JwtAuthGuard)
+    @Get('bookmarks/:materialId')
+    getBookmarks(
+        @Param('materialId', ParseIntPipe) materialId: number,
+        @Req() req,
+    ) {
+        return this.coursesService.getBookmarksByMaterial(materialId, req.user.userId);
     }
 }

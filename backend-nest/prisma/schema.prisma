@@ -81,6 +81,7 @@ model courses {
   reviews         CourseReview[]
   inboxMessages   InboxMessage[]
   pageSubmissions PageSubmission[]
+  savedBy         SavedCourse[]
 
   @@index([author], map: "idx_courses_author")
 }
@@ -104,6 +105,8 @@ model users {
   sentMessages    InboxMessage[]  @relation("MessageSender")
   receivedMessages InboxMessage[] @relation("MessageRecipient")
   pageSubmissions PageSubmission[]
+  bookmarks       Bookmarks[] 
+  savedCourses    SavedCourse[]
   purchasedMaterials PurchasedMaterial[]
 }
 
@@ -146,7 +149,7 @@ model materialpages {
   coursematerials coursematerials @relation(fields: [materialid], references: [uniqueid], onDelete: Cascade)
   quiz        Quiz?
   submissions PageSubmission[]
-
+  bookmarks   Bookmarks[]
   @@index([materialid], map: "idx_materialpages_materialid")
   @@unique([materialid, page_number], map: "unique_material_page")
 }
@@ -287,6 +290,34 @@ model PageSubmission {
   @@index([pageId], map: "idx_pagesubmission_pageid")
   @@index([userId], map: "idx_pagesubmission_userid")
   @@map("pagesubmissions")
+}
+
+model Bookmarks {
+  uniqueid    Int           @id @default(autoincrement())
+  userId      Int
+  pageId      Int
+  note        String?
+  user        users        @relation(fields: [userId], references: [id], onDelete: Cascade)  
+  page        materialpages @relation(fields: [pageId], references: [uniqueid], onDelete: Cascade)
+  @@index([pageId], map: "idx_bookmark_pageid")
+  @@index([userId], map: "idx_bookmark_userid")
+  @@unique([userId, pageId],name: "user_page_unique_bookmark")
+}
+
+enum SavedCourseType {
+  FAVORITE
+  WATCH_LATER
+}
+
+model SavedCourse {
+  id        Int             @id @default(autoincrement())
+  userId    Int
+  courseId  Int
+  type      SavedCourseType
+  savedAt   DateTime        @default(now())
+  user      users           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  course    courses         @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  @@unique([userId, courseId])
 }
 
 model PurchasedMaterial {

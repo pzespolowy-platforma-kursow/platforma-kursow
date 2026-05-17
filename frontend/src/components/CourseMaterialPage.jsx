@@ -3,6 +3,10 @@ import { Link, useParams } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import DOMPurify from "dompurify";
 import coursesService from "../service/courses";
+import { BookmarkIcon, ChevronDownIcon, XMarkIcon } from "@heroicons/react/24/outline";
+import { InputField } from "./atoms/InputField";
+import { PrimaryButtonSubmit } from "./PrimaryButton";
+import { TextArea } from "./atoms/TextArea";
 import materialsService from "../service/materials";
 import usersService from "../service/users";
 import { setNewUser } from "../reducers/userReducer";
@@ -184,6 +188,35 @@ export function MaterialContent({content, courseId, materialId, page}) {
     </div>
   );
 }
+const BookmarksList = ({bookmarks, itemClicked}) => {
+
+  return (
+     <div className="absolute z-2 flex w-max flex-col p-2.5 outline outline-open-know-tertiary rounded-md">
+        <div className="flex w-full justify-center">Zakładki</div>
+        <div className="p-1">
+            {
+              bookmarks.length ==0 ?
+              'Brak zakładek dla tego materiału'
+              : (
+                <ul className="flex flex-col gap-y-1">
+                    {bookmarks.map(b=>(
+                      <li key={b.pageId} className="text-sm">
+                        <Link 
+                          className="hover:text-open-know-secondary"
+                          onClick={() => itemClicked(b.pageNumber)}>
+                          {b.note !==''? b.note: <span className="italic">Zakładka</span>}
+                        </Link>
+                      </li>
+                    ))}
+                
+                </ul>
+              )
+            }
+        </div>
+     </div>
+  )
+}
+
 const getStoredToken = () => {
   try {
     return JSON.parse(window.localStorage.getItem("OpenKnowUser"))?.accessToken ?? null;
@@ -191,7 +224,6 @@ const getStoredToken = () => {
     return null;
   }
 };
-
 function CourseMaterialPage() {
   const { id, materialId } = useParams();
   const [courseName, setCourseName] = useState("Materiał kursu");
@@ -202,13 +234,16 @@ function CourseMaterialPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [navigationLoading, setNavigationLoading] = useState(false);
+  const [bookmarkWindowDisplayed,setBookmarkWindowDisplayed] = useState(false)
+  const [bookmarkNote,setBookmarkNote] = useState('') 
+  const [bookmarksList,setBookmarksList] = useState(false)
+  const [bookmarks,setBookmarks] = useState([])
   const [accessDenied, setAccessDenied] = useState(false);
   const [materialPrice, setMaterialPrice] = useState(null);
   const [showPurchaseConfirm, setShowPurchaseConfirm] = useState(false);
   const [purchasing, setPurchasing] = useState(false);
   const dispatch = useDispatch();
   const user = useSelector((state) => state.user);
-
   useEffect(() => {
     let cancelled = false;
 
@@ -219,9 +254,10 @@ function CourseMaterialPage() {
         setAccessDenied(false);
         setMaterialPrice(null);
 
-        const [courseData, materials] = await Promise.all([
+        const [courseData, materials, bookmarksData] = await Promise.all([
           coursesService.getCourseDescription(id),
           coursesService.getMaterials(id),
+          coursesService.getBookmarksForMaterial(materialId),
         ]);
 
         if (cancelled) {
@@ -238,6 +274,7 @@ function CourseMaterialPage() {
         setCourseName(courseData?.name || "Materiał kursu");
         setMaterialName(detailedMaterial?.name || selectedMaterial?.title || "Materiał");
         setTotalPages(detailedMaterial?.pages_count || null);
+        setBookmarks(bookmarksData);
 
         const price = detailedMaterial?.tokens ?? 0;
         if (price > 0) {
@@ -417,6 +454,42 @@ function CourseMaterialPage() {
   const isFirstPage = currentPage <= 1;
   const isLastPage = totalPages ? currentPage >= totalPages : false;
 
+  const handleBookmarkCreate = async () => {
+      try{
+        const result = await coursesService.createBookmark(pageData.uniqueid,bookmarkNote)
+        if(result.data){
+          setPageData({...pageData,bookmarks:[result.data]})
+          setBookmarks([...bookmarks,{pageId:result.data.pageId,note:result.data.note}])
+        }
+        setBookmarkWindowDisplayed(false)
+      }
+      catch(error){
+        alert("Nie można utworzyć zakładki")
+      }
+  }
+
+  const handleBookmarkClick = async ()  =>{
+      if(pageData?.bookmarks?.[0]){
+        try{
+          const result = await coursesService.removeBookmark(pageData.uniqueid)
+          if(result.data){
+            setPageData({...pageData,bookmarks:[]})
+            setBookmarks(bookmarks.filter(b=>b.pageId!=pageData.uniqueid))
+          }
+        }
+          catch(error){
+            alert("Nie można usunąć")
+          }
+       }
+          
+      else{
+        setBookmarkWindowDisplayed(true)
+      }
+  }
+  const hideBookmarkWindow = () => {
+      setBookmarkWindowDisplayed(false)
+      setBookmarkNote('')
+  }
   return (
     <div className="mx-auto max-w-4xl px-6 py-6">
       <div className="mb-6 flex items-center justify-between gap-4">
@@ -432,8 +505,43 @@ function CourseMaterialPage() {
           </h1>
           <p className="mt-2 text-sm text-gray-600">{courseName}</p>
         </div>
-        <div className="rounded-full bg-gray-100 px-4 py-2 text-sm text-gray-700">
-          Strona {currentPage}{totalPages ? ` z ${totalPages}` : ""}
+        <div className="flex gap-x-4 items-center">
+          <div className="relative">
+            <div className="flex gap-x-1 items-center">
+                <BookmarkIcon 
+                  className={`h-6 w-6 
+                  ${pageData?.bookmarks?.[0] ? 
+                  `text-open-know-secondary` : 
+                  `text-open-know-tertiary hover:text-open-know-primary`
+                  } 
+                  `} 
+                  onClick={() => handleBookmarkClick()}
+                  />
+                  <ChevronDownIcon className="w-3 h-3" 
+                    onClick={() => setBookmarksList((displayed) => !displayed)}
+                  />
+              </div>
+                  {
+                    bookmarkWindowDisplayed && (
+                      <div className="absolute z-2 w-max bg-white flex flex-col gap-y-2 outline outline-open-know-tertiary rounded-md p-2.5">
+                        <div className="flex justify-between">
+                          <div>Zakładka</div>
+                          <XMarkIcon className="h-6 w-6" onClick={() => hideBookmarkWindow()}/>
+                          </div>
+                        <TextArea value={bookmarkNote} onChange={(e) => setBookmarkNote(e.target.value)} placeholder={'notatka'} maxLength={40}/>
+                        <PrimaryButtonSubmit clickHandler={() =>handleBookmarkCreate()}>Utwórz</PrimaryButtonSubmit>
+                      </div>
+                  )
+
+                }
+                {
+                  bookmarksList && <BookmarksList bookmarks={bookmarks} itemClicked = {changePage}/>
+                }
+                  
+          </div>
+          <div className="rounded-full bg-gray-100 px-4 py-2 text-sm text-gray-700">
+            Strona {currentPage}{totalPages ? ` z ${totalPages}` : ""}
+          </div>
         </div>
       </div>
 

@@ -1,4 +1,4 @@
-import { AcademicCapIcon,CircleStackIcon,ChartBarIcon,TrashIcon,PencilIcon, ClipboardDocumentListIcon, InboxIcon, KeyIcon } from "@heroicons/react/24/outline";
+import { AcademicCapIcon,CircleStackIcon,ChartBarIcon,TrashIcon,PencilIcon, ClipboardDocumentListIcon, InboxIcon, KeyIcon, HeartIcon, ClockIcon } from "@heroicons/react/24/outline";
 import { useEffect, useState } from "react";
 import { useSelector, useDispatch } from "react-redux";
 import  PrimaryButton from "./PrimaryButton";
@@ -91,17 +91,54 @@ const MyCourses = () =>{
     )
 }
 
-const ActiveCourseBlock = (props) => {
+const ActiveCourseBlock = ({ course, savedType, onSave, onUnsave }) => {
+    const [busy, setBusy] = useState(false)
+
+    const handleSave = async (type) => {
+        if (busy) return
+        setBusy(true)
+        try {
+            if (savedType === type) {
+                await onUnsave(course.id)
+            } else {
+                await onSave(course.id, type)
+            }
+        } finally {
+            setBusy(false)
+        }
+    }
 
     return (
         <div className="">
             <div className="h-full flex flex-col bg-open-know-secondary text-white px-3 py-6 rounded-md font-medium" >
-                <div className="my-2.5 text-center">{props.course.name}</div>
+                <div className="flex items-start justify-between mb-2">
+                    <span className="flex-1 text-center">{course.name}</span>
+                    <div className="flex gap-x-1 ml-2 shrink-0">
+                        <button
+                            type="button"
+                            title="Ulubione"
+                            disabled={busy}
+                            onClick={() => handleSave('FAVORITE')}
+                            className={`rounded p-0.5 ${savedType === 'FAVORITE' ? 'text-red-300' : 'text-white/50 hover:text-white'}`}
+                        >
+                            <HeartIcon className="h-4 w-4" />
+                        </button>
+                        <button
+                            type="button"
+                            title="Na później"
+                            disabled={busy}
+                            onClick={() => handleSave('WATCH_LATER')}
+                            className={`rounded p-0.5 ${savedType === 'WATCH_LATER' ? 'text-yellow-300' : 'text-white/50 hover:text-white'}`}
+                        >
+                            <ClockIcon className="h-4 w-4" />
+                        </button>
+                    </div>
+                </div>
                 <div className="mt-auto">
                     <hr className="my-4"/>
-                    <div className="my-2.5 text-center">Ukończono: {props.course.percentage} %</div>
+                    <div className="my-2.5 text-center">Ukończono: {course.percentage} %</div>
                     <div className="my-2.5 text-center">Liczba punktów: 15</div>
-                    <div className="flex justify-center"><PrimaryButton href={`/course/${props.course.id}/materials`}>Kontynuuj naukę</PrimaryButton></div>
+                    <div className="flex justify-center"><PrimaryButton href={`/course/${course.id}/materials`}>Kontynuuj naukę</PrimaryButton></div>
                 </div>
             </div>
         </div>
@@ -112,6 +149,7 @@ const ActiveCourses = (props) => {
     const dispatch = useDispatch()
     const [showTokensModal, setShowTokensModal] = useState(false)
     const [busyPurchase, setBusyPurchase] = useState(false)
+    const [savedMap, setSavedMap] = useState({})
     const tokenOptions = [
         { amount: 20, price: 10 },
         { amount: 50, price: 20 },
@@ -142,14 +180,27 @@ const ActiveCourses = (props) => {
     }
     useEffect(()=>{
         async function getActiveCourses(){
-            const myCourses  = await coursesService.getActiveCourses()
-            console.log(myCourses)
+            const [myCourses, savedData] = await Promise.all([
+                coursesService.getActiveCourses(),
+                coursesService.getSavedCourses().catch(() => []),
+            ])
             dispatch(setUserCourses(myCourses))
+            const map = {}
+            savedData.forEach(s => { map[s.id] = s.savedType })
+            setSavedMap(map)
         }
         getActiveCourses()
-        
-        
     },[])
+
+    const handleSaveCourse = async (courseId, type) => {
+        await coursesService.saveCourse(courseId, type)
+        setSavedMap(prev => ({ ...prev, [courseId]: type }))
+    }
+
+    const handleUnsaveCourse = async (courseId) => {
+        await coursesService.unsaveCourse(courseId)
+        setSavedMap(prev => { const next = { ...prev }; delete next[courseId]; return next })
+    }
     if(!user.courses)
         return null
     return (
@@ -214,7 +265,7 @@ const ActiveCourses = (props) => {
             </div>
             <div className="grid gap-4 grid-cols-3 items-stretch my-8 max-h-80 overflow-y-auto">
                 {
-                    user.courses.map(course =><ActiveCourseBlock key={course.id} course={course} />)
+                    user.courses.map(course =><ActiveCourseBlock key={course.id} course={course} savedType={savedMap[course.id]} onSave={handleSaveCourse} onUnsave={handleUnsaveCourse} />)
                 }
             </div>
            
@@ -499,8 +550,82 @@ const Applications = () => {
 }
 
 
+const FavoriteCourses = () => {
+    const [savedCourses, setSavedCourses] = useState(null)
+    const [activeTab, setActiveTab] = useState('FAVORITE')
+
+    useEffect(() => {
+        coursesService.getSavedCourses().then(setSavedCourses).catch(() => setSavedCourses([]))
+    }, [])
+
+    const handleUnsave = async (courseId) => {
+        try {
+            await coursesService.unsaveCourse(courseId)
+            setSavedCourses(prev => prev.filter(c => c.id !== courseId))
+        } catch {
+            // ignore
+        }
+    }
+
+    if (savedCourses === null) return <div className="px-4 py-4 text-gray-700">Ładowanie...</div>
+
+    const filtered = savedCourses.filter(c => c.savedType === activeTab)
+
+    return (
+        <div className="text-gray-700">
+            <h1 className="text-xl font-medium mb-4">Ulubione kursy</h1>
+            <div className="flex gap-x-2 mb-6">
+                <button
+                    type="button"
+                    onClick={() => setActiveTab('FAVORITE')}
+                    className={`rounded-md px-4 py-2 text-sm font-medium ${activeTab === 'FAVORITE' ? 'bg-open-know-primary text-white' : 'bg-open-know-tertiary text-gray-700'}`}
+                >
+                    ❤️ Ulubione
+                </button>
+                <button
+                    type="button"
+                    onClick={() => setActiveTab('WATCH_LATER')}
+                    className={`rounded-md px-4 py-2 text-sm font-medium ${activeTab === 'WATCH_LATER' ? 'bg-open-know-primary text-white' : 'bg-open-know-tertiary text-gray-700'}`}
+                >
+                    🕐 Na później
+                </button>
+            </div>
+            {filtered.length === 0 ? (
+                <div className="rounded-md bg-open-know-tertiary px-4 py-3 text-black">
+                    {activeTab === 'FAVORITE' ? 'Brak ulubionych kursów.' : 'Brak kursów oznaczonych jako „Na później".'}
+                </div>
+            ) : (
+                <div className="grid grid-cols-2 gap-4">
+                    {filtered.map(course => (
+                        <div key={course.id} className="rounded-md border border-open-know-tertiary px-4 py-4 flex items-start justify-between gap-x-4">
+                            <div className="flex flex-col gap-y-1 min-w-0">
+                                <Link to={`/course/${course.id}/materials`} className="font-medium text-open-know-secondary hover:underline">
+                                    {course.name}
+                                </Link>
+                                {course.shortDescription && (
+                                    <p className="text-sm text-gray-600 line-clamp-2">{course.shortDescription}</p>
+                                )}
+                                <div className="text-xs text-gray-400">Ukończono: {course.percentage}%</div>
+                            </div>
+                            <button
+                                type="button"
+                                title="Usuń z listy"
+                                onClick={() => handleUnsave(course.id)}
+                                className="shrink-0 text-gray-400 hover:text-red-400"
+                            >
+                                <TrashIcon className="h-4 w-4" />
+                            </button>
+                        </div>
+                    ))}
+                </div>
+            )}
+        </div>
+    )
+}
+
 const menuItems=[
     ['Aktywne kursy',<AcademicCapIcon className="h-6 w-6 " />,'/dashboard/activecourses'],
+    ['Ulubione',<HeartIcon className="h-6 w-6 " />,'/dashboard/favorites'],
     ['Moje kursy',<CircleStackIcon className="h-6 w-6 " />,'/dashboard/mycourses'],
     ['Aplikacje do kursów',<ClipboardDocumentListIcon className="h-6 w-6 " />,'/dashboard/applications'],
     ['Skrzynka odbiorcza',<InboxIcon className="h-6 w-6 " />,'/dashboard/inbox'],
@@ -552,6 +677,7 @@ const UserDashboard = () =>{
             <div className="w-4/5 h-10/10 outline-2 outline-open-know-tertiary p-4 rounded-md gap-x-4 flex-grow">
                 <Routes>
                     <Route path='/activecourses' element={<ActiveCourses />} />
+                    <Route path='/favorites' element={<FavoriteCourses />} />
                     <Route path='/' element={ <Navigate replace to='/dashboard/activecourses' />} />
                     <Route path='/mycourses'  >
                         <Route path="" element={<MyCourses />} />
