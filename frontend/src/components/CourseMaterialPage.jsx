@@ -1,8 +1,12 @@
 import { useEffect, useState, useRef } from "react";
 import { Link, useParams } from "react-router-dom";
+import { useDispatch, useSelector } from "react-redux";
 import DOMPurify from "dompurify";
-import "froala-editor/css/froala_style.min.css";
 import coursesService from "../service/courses";
+import materialsService from "../service/materials";
+import usersService from "../service/users";
+import { setNewUser } from "../reducers/userReducer";
+import "froala-editor/css/froala_style.min.css";
 
 function renderQuestionBlock(question) {
   if (!question) {
@@ -190,6 +194,11 @@ function CourseMaterialPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [navigationLoading, setNavigationLoading] = useState(false);
+  const [accessDenied, setAccessDenied] = useState(false);
+  const [materialPrice, setMaterialPrice] = useState(null);
+  const [showPurchaseConfirm, setShowPurchaseConfirm] = useState(false);
+  const dispatch = useDispatch();
+  const user = useSelector((state) => state.user);
 
   useEffect(() => {
     let cancelled = false;
@@ -198,10 +207,12 @@ function CourseMaterialPage() {
       try {
         setLoading(true);
         setError(null);
+        setAccessDenied(false);
+        setMaterialPrice(null);
 
-        const [courseData, page] = await Promise.all([
+        const [courseData, materials] = await Promise.all([
           coursesService.getCourseDescription(id),
-          coursesService.getMaterialPage(id, materialId, 1),
+          coursesService.getMaterials(id),
         ]);
 
         if (cancelled) {
@@ -211,27 +222,30 @@ function CourseMaterialPage() {
         const selectedMaterial = courseData?.materials?.find(
           (material) => String(material.id) === String(materialId)
         );
+        const detailedMaterial = materials.find(
+          (material) => String(material.uniqueid) === String(materialId)
+        );
 
         setCourseName(courseData?.name || "Materiał kursu");
-        setMaterialName(selectedMaterial?.title || page?.title || "Materiał");
-        setPageData(page);
-        setCurrentPage(page?.page_number || 1);
+        setMaterialName(detailedMaterial?.name || selectedMaterial?.title || "Materiał");
+        setTotalPages(detailedMaterial?.pages_count || null);
 
-        try {
-          const materials = await coursesService.getMaterials(id);
-
-          if (!cancelled) {
-            const detailedMaterial = materials.find(
-              (material) => String(material.uniqueid) === String(materialId)
-            );
-            setTotalPages(detailedMaterial?.pages_count || null);
-          }
-        } catch (materialError) {
-          if (!cancelled) {
-            setTotalPages(null);
+        const price = detailedMaterial?.tokens ?? 0;
+        if (price > 0) {
+          const { hasAccess } = await materialsService.checkAccess(materialId);
+          if (!hasAccess) {
+            setAccessDenied(true);
+            setMaterialPrice(price);
+            setPageData(null);
+            setCurrentPage(1);
+            return;
           }
         }
 
+        const page = await coursesService.getMaterialPage(id, materialId, 1);
+
+        setPageData(page);
+        setCurrentPage(page?.page_number || 1);
         await coursesService.viewMaterialPage(id, materialId, page?.page_number || 1);
       } catch (err) {
         if (!cancelled) {
@@ -268,8 +282,98 @@ function CourseMaterialPage() {
     }
   }
 
+  const handlePurchase = async () => {
+    try {
+      setLoading(true);
+      setError(null);
+      await materialsService.purchaseMaterial(materialId);
+      const updatedProfile = await usersService.getProfile();
+      const stored = JSON.parse(window.localStorage.getItem("OpenKnowUser")) || user;
+      const newAuthData = stored?.user
+        ? { ...stored, user: { ...stored.user, tokens: updatedProfile.tokens } }
+        : { ...stored, tokens: updatedProfile.tokens };
+      window.localStorage.setItem("OpenKnowUser", JSON.stringify(newAuthData));
+      dispatch(setNewUser(newAuthData));
+      const page = await coursesService.getMaterialPage(id, materialId, 1);
+      setAccessDenied(false);
+      setMaterialPrice(null);
+      setPageData(page);
+      setCurrentPage(page?.page_number || 1);
+      await coursesService.viewMaterialPage(id, materialId, page?.page_number || 1);
+    } catch (purchaseError) {
+      setError("Nie udało się zakupić materiału. Sprawdź czy masz wystarczającą liczbę tokenów.");
+    } finally {
+      setShowPurchaseConfirm(false);
+      setLoading(false);
+    }
+  };
+
   if (loading) {
     return <div className="px-6 py-6">Ładowanie materiału...</div>;
+  }
+
+  if (accessDenied) {
+    return (
+      <div className="mx-auto max-w-3xl px-6 py-6">
+        <Link
+          to={`/course/${id}/materials`}
+          className="text-sm font-medium text-open-know-secondary"
+        >
+          Powrót do listy materiałów
+        </Link>
+        <h1 className="mt-3 text-2xl font-semibold text-open-know-secondary">
+          {materialName}
+        </h1>
+        <p className="mt-2 text-sm text-gray-600">{courseName}</p>
+        <div className="mt-6 rounded-2xl bg-white px-6 py-6 shadow-sm ring-1 ring-gray-200">
+          <p className="text-base text-gray-700">
+            Ten materiał jest płatny. Koszt: {materialPrice} tokenów.
+          </p>
+          {user ? (
+            <button
+              type="button"
+              onClick={() => setShowPurchaseConfirm(true)}
+              className="mt-4 rounded-md bg-open-know-primary px-4 py-2 text-sm font-medium text-white"
+            >
+              Kup dostęp
+            </button>
+          ) : (
+            <p className="mt-4 text-sm text-gray-600">Zaloguj się, aby kupić dostęp.</p>
+          )}
+          {error ? (
+            <div className="mt-4 rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">
+              {error}
+            </div>
+          ) : null}
+        </div>
+        {showPurchaseConfirm ? (
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4">
+            <div className="w-full max-w-md rounded-2xl bg-white px-6 py-5 shadow-lg">
+              <h2 className="text-lg font-semibold text-gray-900">Potwierdź zakup</h2>
+              <p className="mt-3 text-sm text-gray-700">
+                Czy na pewno chcesz kupić ten materiał za {materialPrice} tokenów?
+              </p>
+              <div className="mt-6 flex justify-end gap-3">
+                <button
+                  type="button"
+                  onClick={() => setShowPurchaseConfirm(false)}
+                  className="rounded-md border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700"
+                >
+                  Anuluj
+                </button>
+                <button
+                  type="button"
+                  onClick={handlePurchase}
+                  className="rounded-md bg-open-know-primary px-4 py-2 text-sm font-medium text-white"
+                >
+                  Potwierdź
+                </button>
+              </div>
+            </div>
+          </div>
+        ) : null}
+      </div>
+    );
   }
 
   if (error && !pageData) {

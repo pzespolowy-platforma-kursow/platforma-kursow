@@ -481,6 +481,7 @@ export class CoursesService {
                 name: dto.name,
                 type: dto.type,
                 content: dto.content,
+                tokens: dto.tokens ?? 0,
             },
         });
     }

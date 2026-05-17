@@ -37,4 +37,73 @@ export class MaterialsService {
 
     return { success: true, newlyCompleted: true, percentage: newPercentage };
   }
+
+  async purchaseMaterial(userId: number, materialId: number) {
+    const material = await this.prisma.coursematerials.findUnique({
+      where: { uniqueid: materialId },
+    });
+
+    if (!material) {
+      throw new NotFoundException('Material not found');
+    }
+
+    if (material.tokens <= 0) {
+      throw new ForbiddenException('This material is not for sale.');
+    }
+
+    const user = await this.prisma.users.findUnique({ where: { id: userId } });
+
+    if (!user) {
+      throw new NotFoundException('User not found');
+    }
+
+    if (user.tokens < material.tokens) {
+      throw new ForbiddenException('Not enough tokens.');
+    }
+
+    const existingPurchase = await this.prisma.purchasedMaterial.findUnique({
+      where: { userId_materialId: { userId, materialId } },
+    });
+
+    if (existingPurchase) {
+      return { success: true, alreadyPurchased: true };
+    }
+
+    await this.prisma.$transaction(async (prisma) => {
+      await prisma.users.update({
+        where: { id: userId },
+        data: { tokens: { decrement: material.tokens } },
+      });
+
+      await prisma.purchasedMaterial.create({
+        data: {
+          userId,
+          materialId,
+        },
+      });
+    });
+
+    return { success: true, newlyPurchased: true };
+  }
+
+  async checkUserAccess(userId: number, materialId: number): Promise<boolean> {
+    const material = await this.prisma.coursematerials.findUnique({
+      where: { uniqueid: materialId },
+    });
+
+    if (!material || material.tokens <= 0) {
+      return true; // Not a paid material, so access is granted
+    }
+
+    const purchase = await this.prisma.purchasedMaterial.findUnique({
+      where: {
+        userId_materialId: {
+          userId,
+          materialId,
+        },
+      },
+    });
+
+    return !!purchase;
+  }
 }

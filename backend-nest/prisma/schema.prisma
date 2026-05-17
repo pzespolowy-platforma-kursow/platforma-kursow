@@ -13,11 +13,13 @@ model coursematerials {
   type       String    @db.VarChar(50)
   name       String    @db.VarChar(255)
   courseid   Int
+  tokens     Int       @default(0)
   pages_count Int      @default(0)
   materialpages materialpages[]
   usersmaterialprogress usersmaterialprogress[]
   created_at DateTime? @default(now()) @db.Timestamp(6)
   courses    courses   @relation(fields: [courseid], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  purchasedBy PurchasedMaterial[]
 
   @@index([courseid], map: "idx_coursematerials_courseid")
 }
@@ -102,6 +104,7 @@ model users {
   sentMessages    InboxMessage[]  @relation("MessageSender")
   receivedMessages InboxMessage[] @relation("MessageRecipient")
   pageSubmissions PageSubmission[]
+  purchasedMaterials PurchasedMaterial[]
 }
 
 model Draft {
@@ -284,4 +287,16 @@ model PageSubmission {
   @@index([pageId], map: "idx_pagesubmission_pageid")
   @@index([userId], map: "idx_pagesubmission_userid")
   @@map("pagesubmissions")
+}
+
+model PurchasedMaterial {
+  id          Int      @id @default(autoincrement())
+  userId      Int
+  materialId  Int
+  purchasedAt DateTime @default(now())
+
+  user     users           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  material coursematerials @relation(fields: [materialId], references: [uniqueid], onDelete: Cascade)
+
+  @@unique([userId, materialId])
 }
