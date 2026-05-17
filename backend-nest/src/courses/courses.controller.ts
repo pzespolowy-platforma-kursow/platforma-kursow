@@ -59,6 +59,13 @@ export class CoursesController {
 
     @ApiBearerAuth()
     @UseGuards(JwtAuthGuard)
+    @Get('saved')
+    getSavedCourses(@Req() req) {
+        return this.coursesService.getSavedCourses(req.user.userId);
+    }
+
+    @ApiBearerAuth()
+    @UseGuards(JwtAuthGuard)
     @Post('applications/:applicationId/accept')
     acceptApplication(
         @Param('applicationId') applicationId: string,
@@ -168,6 +175,27 @@ export class CoursesController {
             req.user.userId,
             Number(courseId),
         );
+    }
+
+    @ApiBearerAuth()
+    @UseGuards(JwtAuthGuard)
+    @Post(':id/save')
+    saveCourse(
+        @Param('id') courseId: string,
+        @Body() body: { type: 'FAVORITE' | 'WATCH_LATER' },
+        @Req() req,
+    ) {
+        return this.coursesService.saveCourse(req.user.userId, Number(courseId), body.type);
+    }
+
+    @ApiBearerAuth()
+    @UseGuards(JwtAuthGuard)
+    @Delete(':id/save')
+    unsaveCourse(
+        @Param('id') courseId: string,
+        @Req() req,
+    ) {
+        return this.coursesService.unsaveCourse(req.user.userId, Number(courseId));
     }
 
     @ApiBearerAuth()

@@ -79,6 +79,7 @@ model courses {
   reviews         CourseReview[]
   inboxMessages   InboxMessage[]
   pageSubmissions PageSubmission[]
+  savedBy         SavedCourse[]
 
   @@index([author], map: "idx_courses_author")
 }
@@ -103,6 +104,7 @@ model users {
   receivedMessages InboxMessage[] @relation("MessageRecipient")
   pageSubmissions PageSubmission[]
   bookmarks       Bookmarks[] 
+  savedCourses    SavedCourse[]
 }
 
 model Draft {
@@ -297,4 +299,20 @@ model Bookmarks {
   @@index([pageId], map: "idx_bookmark_pageid")
   @@index([userId], map: "idx_bookmark_userid")
   @@unique([userId, pageId],name: "user_page_unique_bookmark")
+}
+
+enum SavedCourseType {
+  FAVORITE
+  WATCH_LATER
+}
+
+model SavedCourse {
+  id        Int             @id @default(autoincrement())
+  userId    Int
+  courseId  Int
+  type      SavedCourseType
+  savedAt   DateTime        @default(now())
+  user      users           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  course    courses         @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  @@unique([userId, courseId])
 }

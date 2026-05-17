@@ -859,4 +859,38 @@ export class CoursesService {
         });
         return bookmarks.map(b => ({ ...b, pageNumber: pageNumberMap.get(b.pageId) ?? null }));
     }
+
+    async saveCourse(userId: number, courseId: number, type: 'FAVORITE' | 'WATCH_LATER') {
+        const course = await this.prisma.courses.findUnique({ where: { id: courseId } });
+        if (!course) throw new NotFoundException('Course not found');
+        return this.prisma.savedCourse.upsert({
+            where: { userId_courseId: { userId, courseId } },
+            update: { type },
+            create: { userId, courseId, type },
+        });
+    }
+
+    async unsaveCourse(userId: number, courseId: number) {
+        await this.prisma.savedCourse.deleteMany({ where: { userId, courseId } });
+        return { success: true };
+    }
+
+    async getSavedCourses(userId: number) {
+        const saved = await this.prisma.savedCourse.findMany({
+            where: { userId },
+            include: {
+                course: {
+                    select: {
+                        id: true,
+                        name: true,
+                        shortDescription: true,
+                        access: true,
+                        percentage: true,
+                    },
+                },
+            },
+            orderBy: { savedAt: 'desc' },
+        });
+        return saved.map(s => ({ ...s.course, savedType: s.type, savedAt: s.savedAt }));
+    }
 }
