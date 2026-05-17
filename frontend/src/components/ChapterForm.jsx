@@ -4,10 +4,36 @@ import { TextArea } from "./atoms/TextArea"
 import { PrimaryButtonSubmit } from "./PrimaryButton"
 import { SecondaryButtonSubmit } from "./SecondaryButton"
 import { useDispatch, useSelector } from "react-redux"
-import { addSection, initPage, setEditedSectionId, setPageBullets, setPageLead, setPageNote, setPageTitle, setPageVideo, updateSection } from "../reducers/draftPage"
+import { addSection, initPage, setEditedSectionId, setPageBullets, setPageLead, setPageNote, setPageTitle, setPageVideo, setPageRequiresAttachment, updateSection } from "../reducers/draftPage"
 import { MaterialContent } from "./CourseMaterialPage"
 import { useNavigate } from "react-router-dom"
 import { SelectField } from "./atoms/SelectField"
+// Froala Editor
+import 'froala-editor/css/froala_style.min.css'
+import 'froala-editor/css/froala_editor.pkgd.min.css'
+import 'froala-editor/js/languages/pl'
+import 'froala-editor/js/plugins/video.min.js'
+import 'froala-editor/css/plugins/video.min.css'
+import 'froala-editor/js/third_party/embedly.min.js'
+import 'froala-editor/css/third_party/embedly.min.css'
+import 'froala-editor/js/plugins/align.min.js'
+import 'froala-editor/js/plugins/colors.min.js'
+import 'froala-editor/css/plugins/colors.min.css'
+import 'froala-editor/js/plugins/draggable.min.js'
+import 'froala-editor/css/plugins/draggable.min.css'
+import 'froala-editor/js/plugins/emoticons.min.js'
+import 'froala-editor/css/plugins/emoticons.min.css'
+import 'froala-editor/js/plugins/font_family.min.js'
+import 'froala-editor/js/plugins/font_size.min.js'
+import 'froala-editor/js/third_party/spell_checker.min.js'
+import 'froala-editor/css/third_party/spell_checker.min.css'
+import 'froala-editor/js/plugins/table.min.js'
+import 'froala-editor/css/plugins/table.min.css'
+import 'froala-editor/js/plugins/lists.min.js'
+import 'froala-editor/js/plugins/image.min.js'
+import 'froala-editor/css/plugins/image.min.css'
+import 'font-awesome/css/font-awesome.min.css'
+import FroalaEditorComponent from 'react-froala-wysiwyg'
 const EDITION = {
         GENERAL:1,
         SECTION:2,
@@ -31,16 +57,32 @@ const SectionForm = ({sectionState}) => {
     const currentSectionId = useSelector(state => state.draftPage.editedSectionId)
     const currentSection = sections[currentSectionId]
     const dispatch = useDispatch()
+    const apiUrl = import.meta.env.VITE_API_URL || 'http://localhost:3000'
     const newSection = () => {
         dispatch(addSection({heading:'',paragraphs:[]}))
         dispatch(setEditedSectionId(sections.length))
     }
+    if (!currentSection) return null
     return(
         <div className="flex h-full w-full flex-col gap-y-2">
-            <div className="text-gray-700">Nagłówek</div>
-            <InputField value={currentSection.heading} onChange={(e) => dispatch(updateSection({...currentSection,heading:e.target.value}))}/>
+            <div className="text-gray-700">Nagłówek sekcji</div>
+            <InputField
+                value={currentSection.heading || ''}
+                onChange={(e) => dispatch(updateSection({ ...currentSection, heading: e.target.value }))}
+            />
             <div className="text-gray-700">Treść sekcji</div>
-            <TextArea value={currentSection.paragraphs.join('\n')} onChange={(e) => dispatch(updateSection({...currentSection,paragraphs:[...e.target.value.split('\n')]}))}/>
+            <FroalaEditorComponent
+                tag='textarea'
+                config={{
+                    language: 'pl',
+                    imageUploadURL: `${apiUrl}/upload`,
+                    videoUploadURL: `${apiUrl}/upload`,
+                    imageUploadMethod: 'POST',
+                    imageAllowedTypes: ['jpeg', 'jpg', 'png', 'gif', 'webp'],
+                }}
+                model={currentSection.paragraphs.join('')}
+                onModelChange={(model) => dispatch(updateSection({ ...currentSection, paragraphs: [model] }))}
+            />
             <div className="flex w-full justify-end">
                 <PrimaryButtonSubmit clickHandler={() => newSection()}>Nowa sekcja</PrimaryButtonSubmit>
             </div>
@@ -58,6 +100,24 @@ const ExtrasForm = () => {
             <InputField placeholder='https://www.youtube.com/embed/0P3nKn0w' value={content.video} onChange={ e => dispatch(setPageVideo(e.target.value))}/>
             <div className="text-gray-700">Podsumowanie w punktach</div>
             <TextArea value={content.bullets?.join('\n')} onChange={e => dispatch(setPageBullets(e.target.value.split('\n')))}/>
+            <div className="mt-2 flex items-center gap-x-3">
+                <button
+                    type="button"
+                    onClick={() => dispatch(setPageRequiresAttachment(!content.requiresAttachment))}
+                    className={`rounded-md px-3 py-1.5 text-sm font-medium ${
+                        content.requiresAttachment
+                            ? 'bg-open-know-primary text-white'
+                            : 'bg-open-know-tertiary text-gray-700'
+                    }`}
+                >
+                    Załącznik od uczestnika
+                </button>
+                <span className="text-sm text-gray-500">
+                    {content.requiresAttachment
+                        ? 'Ta strona będzie wymagać przesłania pliku przez uczestnika'
+                        : 'Kliknij, aby oznaczyć stronę jako wymagającą załącznika'}
+                </span>
+            </div>
         </div>
     )
 }

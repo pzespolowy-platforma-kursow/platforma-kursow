@@ -77,6 +77,8 @@ model courses {
   relatedInvites  Invites_hidden[]
   ratings         CourseRating[]
   reviews         CourseReview[]
+  inboxMessages   InboxMessage[]
+  pageSubmissions PageSubmission[]
 
   @@index([author], map: "idx_courses_author")
 }
@@ -86,14 +88,20 @@ model users {
   email           String          @unique @db.VarChar(255)
   name            String          @db.VarChar(255)
   password        String          @db.VarChar(255)
+  avatar          String?         @db.VarChar(255)
   created_at      DateTime?       @default(now()) @db.Timestamp(6)
-  tokens          Int      @default(0)
-  courses         courses[]
+  tokens           Int               @default(0)
+  resetToken       String?           @db.VarChar(255)
+  resetTokenExpiry DateTime?
+  courses          courses[]
   partialInvites  Invites_partial[] @relation("PartialInviteApplicant")
   userscourses    userscourses[]
   invitesCreated  Invites_hidden[]
   ratings         CourseRating[]
   reviews         CourseReview[]
+  sentMessages    InboxMessage[]  @relation("MessageSender")
+  receivedMessages InboxMessage[] @relation("MessageRecipient")
+  pageSubmissions PageSubmission[]
 }
 
 model Draft {
@@ -133,6 +141,8 @@ model materialpages {
   title       String?   @db.VarChar(255)
   created_at  DateTime? @default(now()) @db.Timestamp(6)
   coursematerials coursematerials @relation(fields: [materialid], references: [uniqueid], onDelete: Cascade)
+  quiz        Quiz?
+  submissions PageSubmission[]
 
   @@index([materialid], map: "idx_materialpages_materialid")
   @@unique([materialid, page_number], map: "unique_material_page")
@@ -152,6 +162,43 @@ model usersmaterialprogress {
   @@index([userscoursesid], map: "idx_ump_userscoursesid")
 }
 
+model Quiz {
+  id                        Int         @id @default(autoincrement())
+  createdAt                 DateTime       @default(now())
+  updatedAt                 DateTime       @updatedAt
+  parentMaterialId          Int            @unique
+  parentMaterial            materialpages  @relation(fields: [parentMaterialId], references: [uniqueid])
+  
+  // Storing the logic for passing requirements
+  minimumPointsRequired     Float?
+  minimumPercentageRequired Float?         @default(100.0)
+  isPercentageMode          Boolean        @default(false)
+  
+  questions                 QuizQuestion[]
+}
+
+model QuizQuestion {
+  id                        Int         @id @default(autoincrement())
+  awardedPoints                        Float
+  isMultipleChoice                     Boolean      @default(false)
+  multipleChoiceAwardPartiallyCorrect  Boolean      @default(false)
+  
+  // Relations
+  quizId                               Int
+  quiz                                 Quiz         @relation(fields: [quizId], references: [id], onDelete: Cascade)
+  answers                              QuizAnswer[] 
+}
+
+model QuizAnswer {
+  id                        Int         @id @default(autoincrement())
+  text       String
+  isCorrect  Boolean      @default(false)
+  
+  // Relations
+  questionId Int
+  question   QuizQuestion @relation(fields: [questionId], references: [id], onDelete: Cascade)
+}
+
 enum accesslevel {
   public
   partial
@@ -161,6 +208,12 @@ enum accesslevel {
 enum partialapplicationstatus {
   accepted
   not_accepted
+}
+
+enum messagetype {
+  question
+  reply
+  system
 }
 
 model CourseRating {
@@ -189,4 +242,46 @@ model CourseReview {
   @@unique([userId, courseId], map: "unique_user_course_review")
   @@index([courseId], map: "idx_coursereview_courseid")
   @@map("coursereviews")
+}
+
+model InboxMessage {
+  uniqueid        Int           @id @default(autoincrement())
+  recipientId     Int
+  senderId        Int?
+  type            messagetype
+  subject         String        @db.VarChar(255)
+  body            String        @db.Text
+  isRead          Boolean       @default(false)
+  relatedCourseId Int?
+  parentMessageId Int?
+  createdAt       DateTime      @default(now()) @db.Timestamp(6)
+
+  recipient       users         @relation("MessageRecipient", fields: [recipientId], references: [id], onDelete: Cascade)
+  sender          users?        @relation("MessageSender", fields: [senderId], references: [id], onDelete: SetNull)
+  relatedCourse   courses?      @relation(fields: [relatedCourseId], references: [id], onDelete: SetNull)
+  parentMessage   InboxMessage? @relation("MessageThread", fields: [parentMessageId], references: [uniqueid], onDelete: SetNull)
+  childMessages   InboxMessage[] @relation("MessageThread")
+
+  @@index([recipientId], map: "idx_inboxmessage_recipient")
+  @@index([senderId], map: "idx_inboxmessage_sender")
+  @@map("inboxmessages")
+}
+
+model PageSubmission {
+  uniqueid    Int           @id @default(autoincrement())
+  pageId      Int
+  userId      Int
+  courseId    Int
+  materialId  Int
+  fileKey     String        @db.VarChar(500)
+  fileName    String        @db.VarChar(255)
+  submittedAt DateTime      @default(now()) @db.Timestamp(6)
+
+  page        materialpages @relation(fields: [pageId], references: [uniqueid], onDelete: Cascade)
+  user        users         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  course      courses       @relation(fields: [courseId], references: [id], onDelete: Cascade)
+
+  @@index([pageId], map: "idx_pagesubmission_pageid")
+  @@index([userId], map: "idx_pagesubmission_userid")
+  @@map("pagesubmissions")
 }

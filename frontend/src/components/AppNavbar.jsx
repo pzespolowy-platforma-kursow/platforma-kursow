@@ -1,8 +1,9 @@
 import { Disclosure, DisclosureButton, DisclosurePanel, Menu, MenuButton, MenuItem, MenuItems } from '@headlessui/react'
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useSelector } from 'react-redux'
 import { Link } from 'react-router-dom'
-//import { Bars3Icon, BellIcon, XMarkIcon } from '@heroicons/react/24/outline'
+import { BellIcon } from '@heroicons/react/24/outline'
+import inboxService from '../service/inbox'
 
 const navigation = [
   { name: 'Kursy', href: '/', current: false },
@@ -39,8 +40,9 @@ const ProfileMenu = (props) => {
                 <span className="sr-only">Open user menu</span>
                 <img
                   alt="profile avatar"
-                  src="/src/assets/Profile_avatar_placeholder_large.png"
-                  className="size-8 rounded-full bg-gray-800 outline outline-1 -outline-offset-1 outline-white/10"
+                  src={user?.user?.avatar || user?.avatar || "/src/assets/Profile_avatar_placeholder_large.png"}
+                  className="size-8 rounded-full bg-gray-800 outline outline-1 -outline-offset-1 outline-white/10 object-cover"
+                  onError={(e) => { e.target.src = "/src/assets/Profile_avatar_placeholder_large.png"; }}
                 />
               </MenuButton>
 
@@ -50,7 +52,7 @@ const ProfileMenu = (props) => {
               >
                 <MenuItem>
                   <Link
-                    to="#"
+                    to="/profile"
                     className="block px-4 py-2 text-sm text-gray-700 data-[focus]:bg-gray-100 data-[focus]:outline-none x"
                   >
                     Twój profil
@@ -80,6 +82,20 @@ const ProfileMenu = (props) => {
 const AppNavbar = (props) => {
   const user = useSelector(state=>state.user)
   const [selectedNavElem,setSelectedNavElem] = useState(null)
+  const [unreadCount, setUnreadCount] = useState(0)
+
+  useEffect(() => {
+    if (!user) { setUnreadCount(0); return }
+    async function fetchUnread() {
+      try {
+        const data = await inboxService.getUnreadCount()
+        setUnreadCount(data.count)
+      } catch { /* ignore */ }
+    }
+    fetchUnread()
+    const interval = setInterval(fetchUnread, 30000)
+    return () => clearInterval(interval)
+  }, [user])
   return (
 
     <Disclosure
@@ -138,14 +154,20 @@ const AppNavbar = (props) => {
             </div>
           </div>
           <div className="absolute inset-y-0 right-0 flex items-center pr-2 sm:static sm:inset-auto sm:ml-6 sm:pr-0">
-            <button
-              type="button"
-              className="relative rounded-full p-1 text-gray-400 focus:outline focus:outline-2 focus:outline-offset-2 focus:outline-indigo-500 dark:hover:text-white"
-            >
-              <span className="absolute -inset-1.5" />
-              <span className="sr-only">View notifications</span>
-
-            </button>
+            {user && (
+              <Link
+                to="/dashboard/inbox"
+                className="relative rounded-full p-1 text-gray-300 hover:text-white focus:outline focus:outline-2 focus:outline-offset-2 focus:outline-indigo-500"
+              >
+                <span className="sr-only">Skrzynka odbiorcza</span>
+                <BellIcon className="size-6" />
+                {unreadCount > 0 && (
+                  <span className="absolute -top-0.5 -right-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-red-500 text-[10px] font-bold text-white">
+                    {unreadCount > 9 ? '9+' : unreadCount}
+                  </span>
+                )}
+              </Link>
+            )}
             
             {/* Profile dropdown */}
             <ProfileMenu {...props}/>

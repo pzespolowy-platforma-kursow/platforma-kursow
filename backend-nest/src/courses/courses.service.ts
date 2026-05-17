@@ -4,10 +4,17 @@ import { CreateCourseDto } from './dto/create-course.dto';
 import { CreateMaterialDto } from './dto/create-material.dto';
 import { CreateMaterialPageDto } from './dto/create-material-page.dto';
 import { InvitesService } from 'src/invite/invite.service';
+import { InboxService } from '../inbox/inbox.service';
+import { UploadService } from '../upload/upload.service';
 
 @Injectable()
 export class CoursesService {
-    constructor(private prisma: PrismaService, private inviteService: InvitesService) { }
+    constructor(
+        private prisma: PrismaService,
+        private inviteService: InvitesService,
+        private inboxService: InboxService,
+        private uploadService: UploadService,
+    ) { }
 
     private computeRating(ratings: { rating: number }[]) {
         if (ratings.length === 0) return { avgRating: null, ratingCount: 0 };
@@ -128,6 +135,13 @@ export class CoursesService {
             },
         });
 
+        await this.inboxService.sendSystemMessage(
+            application.applicantId,
+            `Zgłoszenie do kursu "${application.courseName}" zaakceptowane`,
+            `Twoje zgłoszenie do kursu "${application.courseName}" zostało zaakceptowane. Możesz teraz rozpocząć naukę.`,
+            application.courseId,
+        );
+
         return { success: true, status: 'accepted' };
     }
 
@@ -148,6 +162,13 @@ export class CoursesService {
                 where: { uniqueid: existingEnrollment.uniqueid },
             });
         }
+
+        await this.inboxService.sendSystemMessage(
+            application.applicantId,
+            `Zgłoszenie do kursu "${application.courseName}" odrzucone`,
+            `Niestety Twoje zgłoszenie do kursu "${application.courseName}" zostało odrzucone.`,
+            application.courseId,
+        );
 
         return { success: true, status: 'not_accepted' };
     }
@@ -187,6 +208,10 @@ export class CoursesService {
         const ratings = await this.prisma.courseRating.findMany({ where: { courseId: courseId }, select: { rating: true } });
         const ratingInfo = this.computeRating(ratings);
         const reviewCount = await this.prisma.courseReview.count({ where: { courseId: courseId } });
+        const myRatingRow = userId ? await this.prisma.courseRating.findUnique({
+            where: { userId_courseId: { userId, courseId } },
+            select: { rating: true },
+        }) : null;
         const basePayload = {
             name: course.name,
             description: course.description,
@@ -196,13 +221,26 @@ export class CoursesService {
             materials: materials.map(m => ({ id: m.uniqueid, title: m.name })),
             ...ratingInfo,
             reviewCount,
+            myRating: myRatingRow?.rating ?? null,
         };
         // public: everyone can see
         if (course.access === 'public') return basePayload;
 
-        // hidden: only author
+        // hidden: author, enrolled user, or user with valid invite code
         if (course.access === 'hidden') {
-            if (course.author !== userId) throw new ForbiddenException();
+            const isAuthor = course.author === userId;
+            if (!isAuthor) {
+                const enrolled = userId ? await this.prisma.userscourses.findUnique({
+                    where: { userid_courseid: { userid: userId, courseid: courseId } }
+                }) : null;
+                if (!enrolled) {
+                    if (!inviteCode) throw new ForbiddenException();
+                    const inviteCourseId = await this.inviteService.getCourseIdFromInvite(inviteCode).catch(() => null);
+                    if (inviteCourseId !== courseId) throw new ForbiddenException();
+                    const valid = await this.inviteService.isValid(inviteCode);
+                    if (!valid) throw new ForbiddenException();
+                }
+            }
             return basePayload;
         }
 
@@ -336,7 +374,15 @@ export class CoursesService {
                 if(inviteCode) this.inviteService.ensureCanAcceptInvite(userId, inviteCode ?? "", courseId);
                 else throw noCode;
                 break;
-            case 'hidden': throw notAllowedToJoin;              // Should user be allowed to join hidden courses with an invite code?
+            case 'hidden':
+                if (!inviteCode) throw noCode;
+                {
+                    const inviteCourseId = await this.inviteService.getCourseIdFromInvite(inviteCode).catch(() => { throw noCode; });
+                    if (inviteCourseId !== courseId) throw noCode;
+                    const valid = await this.inviteService.isValid(inviteCode);
+                    if (!valid) throw new ForbiddenException('Invite code is invalid or expired');
+                }
+                break;
             default:
                 break;
         }
@@ -374,10 +420,14 @@ export class CoursesService {
             return this.getMaterialss(courseId);
         }
 
-        // 🔒 hidden → тільки автор
+        // 🔒 hidden → автор або записаний користувач
         if (course.access === 'hidden') {
             if (course.author !== userId) {
-                throw new ForbiddenException();
+                if (!userId) throw new UnauthorizedException();
+                const enrolled = await this.prisma.userscourses.findUnique({
+                    where: { userid_courseid: { userid: userId, courseid: courseId } }
+                });
+                if (!enrolled) throw new ForbiddenException();
             }
             return this.getMaterialss(courseId);
         }
@@ -436,7 +486,7 @@ export class CoursesService {
     }
 
     // courses.service.ts
-    async getMaterials(courseId: number, userId: number) {
+    async getMaterials(courseId: number, userId?: number) {
         const course = await this.prisma.courses.findUnique({
             where: { id: courseId },
         });
@@ -454,14 +504,16 @@ export class CoursesService {
         }
 
         // 🔒 PARTIAL → pokazujemy materiały tylko zapisanym użytkownikom
-        const userCourse = await this.prisma.userscourses.findUnique({
-            where: {
-                userid_courseid: {
-                    userid: userId,
-                    courseid: courseId,
-                },
-            },
-        });
+        const userCourse = userId
+            ? await this.prisma.userscourses.findUnique({
+                  where: {
+                      userid_courseid: {
+                          userid: userId,
+                          courseid: courseId,
+                      },
+                  },
+              })
+            : null;
 
         if (!userCourse) {
             throw new ForbiddenException('Not enrolled');
@@ -514,7 +566,12 @@ export class CoursesService {
         if (!course) throw new NotFoundException('Course not found');
 
         // access check (reuse logic z getCourseContent)
-        if (course.access === 'hidden' && course.author !== userId) throw new ForbiddenException();
+        if (course.access === 'hidden' && course.author !== userId) {
+            const enrolled = userId ? await this.prisma.userscourses.findUnique({
+                where: { userid_courseid: { userid: userId, courseid: courseId } }
+            }) : null;
+            if (!enrolled) throw new ForbiddenException();
+        }
         if (course.access === 'partial' && userId) {
             const enrolled = await this.prisma.userscourses.findUnique({
                 where: { userid_courseid: { userid: userId, courseid: courseId } },
@@ -612,8 +669,9 @@ export class CoursesService {
         const last = await this.prisma.materialpages.findFirst({ where: { materialid: materialId }, orderBy: { page_number: 'desc' } });
         const pageNumber = (last?.page_number ?? 0) + 1;
 
-        // Create page
-        const createdPage = await this.prisma.materialpages.create({ data: { materialid: materialId, page_number: pageNumber, content: dto.content } });
+        // Create page — extract title from content if present so the title column is populated
+        const pageTitle: string | null = (dto.content as any)?.title ?? null;
+        const createdPage = await this.prisma.materialpages.create({ data: { materialid: materialId, page_number: pageNumber, title: pageTitle, content: dto.content } });
 
         // increment pages_count on material (safe if column exists with default 0)
         try {
@@ -627,8 +685,8 @@ export class CoursesService {
     }
 
     // zwraca kursy, których autorem jest podany użytkownik
-    getAuthoredCourses(userId: number) {
-        return this.prisma.courses.findMany({
+    async getAuthoredCourses(userId: number) {
+        const courses = await this.prisma.courses.findMany({
             where: { author: userId },
             select: {
                 id: true,
@@ -639,9 +697,15 @@ export class CoursesService {
                 access: true,
                 created_at: true,
                 author: true,
+                _count: { select: { userscourses: true } },
             },
             orderBy: { created_at: 'desc' },
         });
+        return courses.map(c => ({
+            ...c,
+            membersCount: c._count.userscourses,
+            _count: undefined,
+        }));
     }
 
     // Update course description (only author)
@@ -706,6 +770,50 @@ export class CoursesService {
         });
 
         return review;
+    }
+
+    async submitAttachment(
+        courseId: number,
+        materialId: number,
+        pageNumber: number,
+        userId: number,
+        file: Express.Multer.File,
+    ) {
+        const course = await this.prisma.courses.findUnique({ where: { id: courseId } });
+        if (!course) throw new NotFoundException('Course not found');
+
+        const enrolled = await this.prisma.userscourses.findUnique({
+            where: { userid_courseid: { userid: userId, courseid: courseId } },
+        });
+        if (!enrolled) throw new ForbiddenException('Not enrolled in this course');
+
+        const pageRec = await this.prisma.materialpages.findFirst({
+            where: { materialid: materialId, page_number: pageNumber },
+        });
+        if (!pageRec) throw new NotFoundException('Page not found');
+
+        const fileUrl = await this.uploadService.uploadAny(file);
+
+        const submission = await this.prisma.pageSubmission.create({
+            data: {
+                pageId: pageRec.uniqueid,
+                userId,
+                courseId,
+                materialId,
+                fileKey: fileUrl,
+                fileName: file.originalname,
+            },
+        });
+
+        const submitter = await this.prisma.users.findUnique({ where: { id: userId }, select: { name: true } });
+        await this.inboxService.sendSystemMessage(
+            course.author,
+            `Nowy załącznik: ${course.name}`,
+            `Użytkownik ${submitter?.name ?? 'nieznany'} przesłał plik "${file.originalname}" do strony ${pageNumber} materiału kursu "${course.name}".\n\nLink do pliku: ${fileUrl}`,
+            courseId,
+        );
+
+        return { success: true, fileUrl, submissionId: submission.uniqueid };
     }
 
 }

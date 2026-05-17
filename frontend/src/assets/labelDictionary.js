@@ -10,6 +10,7 @@ export const difficultyLevels = [
 ]
 
 export const materialTypes = [
-        {name:'text',id:1},
-        {name: 'quiz',id:2}
+        {name:'text', label:'Tekst', id:1},
+        {name: 'quiz', label:'Quiz', id:2},
+        {name: 'text_attachment', label:'Tekst z załącznikiem', id:3}
 ]

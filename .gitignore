@@ -29,3 +29,6 @@ backend-nest/prisma/generated
 .nvimlog
 .pymon
 frontend/.vite
+data/mailpit.db
+data/mailpit.db-shm
+data/mailpit.db-wal

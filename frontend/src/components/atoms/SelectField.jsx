@@ -35,7 +35,7 @@ export const SelectField = ({options, selectedId, onSelect}) => {
                 onClick={()=>toggleDropped(state=>!state)}
             >
 
-               <div className="pr-3">{selected.name}</div>
+               <div className="pr-3">{selected.label ?? selected.name}</div>
                  <svg height="10" width="20" xmlns="http://www.w3.org/2000/svg">
                    {
                     !isDropped ? (
@@ -62,7 +62,7 @@ export const SelectField = ({options, selectedId, onSelect}) => {
                        <MenuItem 
                         onClick={()=> handleSelect(o)}
                         key={o.id}>
-                            {o.name}
+                            {o.label ?? o.name}
                         </MenuItem>))
                     }
                 </div>

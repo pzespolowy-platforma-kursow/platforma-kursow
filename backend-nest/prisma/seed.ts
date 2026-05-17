@@ -20,40 +20,47 @@ async function main() {
 
   // 1. Users
   const usersData = [
-    { name: 'Alice Lee', email: 'alice@example.com', password:(await bcrypt.hash('password1',saltRounds)) },
-    { name: 'Bob Martin', email: 'bob@example.com', password:(await bcrypt.hash('password1',saltRounds)) },
-    { name: 'Carol Nguyen', email: 'carol@example.com', password:(await bcrypt.hash('password1',saltRounds)) },
-    { name: 'Dave Kowalski', email: 'dave@example.com', password:(await bcrypt.hash('password1',saltRounds)) },
-    { name: 'Eve Nowak', email: 'eve@example.com', password:(await bcrypt.hash('password1',saltRounds)) },
-    { name: 'Frank Zielinski', email: 'frank@example.com', password:(await bcrypt.hash('password1',saltRounds)) },
-    { name: 'Grace Chen', email: 'grace@example.com', password:(await bcrypt.hash('password1',saltRounds)) },
-    { name: 'Hank Adams', email: 'hank@example.com', password:(await bcrypt.hash('password1',saltRounds)) },
-    { name: 'Ivy Kaczmarek', email: 'ivy@example.com', password:(await bcrypt.hash('password1',saltRounds)) },
-    { name: 'Jack Smith', email: 'jack@example.com', password:(await bcrypt.hash('password1',saltRounds)) },
-    { name: 'Laura Kowalska', email: 'laura@example.com', password:(await bcrypt.hash('password1',saltRounds)) },
-    { name: 'Michał Nowak', email: 'michal@example.com', password:(await bcrypt.hash('password1',saltRounds)) },
-    { name: 'Anna Wiśniewska', email: 'anna@example.com', password:(await bcrypt.hash('password1',saltRounds)) },
-    { name: 'Piotr Zieliński', email: 'piotr@example.com', password:(await bcrypt.hash('password1',saltRounds)) },
-    { name: 'Katarzyna Szymańska', email: 'katarzyna@example.com', password:(await bcrypt.hash('password1',saltRounds)) },
-    { name: 'Marcin Jabłoński', email: 'marcin@example.com', password:(await bcrypt.hash('password1',saltRounds)) },
-    { name: 'Olga Krawczyk', email: 'olga@example.com', password:(await bcrypt.hash('password1',saltRounds)) },
-    { name: 'Tomasz Lewandowski', email: 'tomasz@example.com', password:(await bcrypt.hash('password1',saltRounds)) },
-    { name: 'Natalia Dąbrowska', email: 'natalia@example.com', password:(await bcrypt.hash('password1',saltRounds)) },
-    { name: 'Jakub Kaczmarek', email: 'jakub@example.com', password:(await bcrypt.hash('password1',saltRounds)) },
-
+    { name: 'Alice Lee', email: 'alice@example.com', avatar: 'https://i.pravatar.cc/150?u=alice', password:(await bcrypt.hash('password1',saltRounds)) },
+    { name: 'Bob Martin', email: 'bob@example.com', avatar: 'https://i.pravatar.cc/150?u=bob', password:(await bcrypt.hash('password1',saltRounds)) },
+    { name: 'Carol Nguyen', email: 'carol@example.com', avatar: 'https://i.pravatar.cc/150?u=carol', password:(await bcrypt.hash('password1',saltRounds)) },
+    { name: 'Dave Kowalski', email: 'dave@example.com', avatar: null, password:(await bcrypt.hash('password1',saltRounds)) },
+    { name: 'Eve Nowak', email: 'eve@example.com', avatar: 'https://i.pravatar.cc/150?u=eve', password:(await bcrypt.hash('password1',saltRounds)) },
+    { name: 'Frank Zielinski', email: 'frank@example.com', avatar: null, password:(await bcrypt.hash('password1',saltRounds)) },
+    { name: 'Grace Chen', email: 'grace@example.com', avatar: 'https://i.pravatar.cc/150?u=grace', password:(await bcrypt.hash('password1',saltRounds)) },
+    { name: 'Hank Adams', email: 'hank@example.com', avatar: null, password:(await bcrypt.hash('password1',saltRounds)) },
+    { name: 'Ivy Kaczmarek', email: 'ivy@example.com', avatar: 'https://i.pravatar.cc/150?u=ivy', password:(await bcrypt.hash('password1',saltRounds)) },
+    { name: 'Jack Smith', email: 'jack@example.com', avatar: null, password:(await bcrypt.hash('password1',saltRounds)) },
+    { name: 'Laura Kowalska', email: 'laura@example.com', avatar: 'https://i.pravatar.cc/150?u=laura', password:(await bcrypt.hash('password1',saltRounds)) },
+    { name: 'Michał Nowak', email: 'michal@example.com', avatar: null, password:(await bcrypt.hash('password1',saltRounds)) },
+    { name: 'Anna Wiśniewska', email: 'anna@example.com', avatar: 'https://i.pravatar.cc/150?u=anna', password:(await bcrypt.hash('password1',saltRounds)) },
+    { name: 'Piotr Zieliński', email: 'piotr@example.com', avatar: null, password:(await bcrypt.hash('password1',saltRounds)) },
+    { name: 'Katarzyna Szymańska', email: 'katarzyna@example.com', avatar: 'https://i.pravatar.cc/150?u=katarzyna', password:(await bcrypt.hash('password1',saltRounds)) },
+    { name: 'Marcin Jabłoński', email: 'marcin@example.com', avatar: null, password:(await bcrypt.hash('password1',saltRounds)) },
+    { name: 'Olga Krawczyk', email: 'olga@example.com', avatar: 'https://i.pravatar.cc/150?u=olga', password:(await bcrypt.hash('password1',saltRounds)) },
+    { name: 'Tomasz Lewandowski', email: 'tomasz@example.com', avatar: null, password:(await bcrypt.hash('password1',saltRounds)) },
+    { name: 'Natalia Dąbrowska', email: 'natalia@example.com', avatar: 'https://i.pravatar.cc/150?u=natalia', password:(await bcrypt.hash('password1',saltRounds)) },
+    { name: 'Jakub Kaczmarek', email: 'jakub@example.com', avatar: null, password:(await bcrypt.hash('password1',saltRounds)) },
   ];
 
   const usersCreated: number[] = [];
   for (const u of usersData) {
-    const created = await prisma.users.upsert({
-      where: { email: u.email }, // unique by email
-      update: {},
-      create: {
-        name: u.name,
-        email: u.email,
-        password: u.password,
-      },
-    });
+    let created;
+    const existing = await prisma.users.findUnique({ where: { email: u.email } });
+    if (existing) {
+      created = await prisma.users.update({
+        where: { id: existing.id },
+        data: { avatar: u.avatar }, // Update avatar for existing users during seed
+      });
+    } else {
+      created = await prisma.users.create({
+        data: {
+          name: u.name,
+          email: u.email,
+          password: u.password,
+          avatar: u.avatar,
+        },
+      });
+    }
     usersCreated.push(created.id);
   }
 
@@ -947,7 +954,354 @@ const updatedMaterials = [
     {
       materialName: 'Type inference i narzędzia',
       pages: [ { page_number: 1, title: 'Inference basics', content: { type: 'article', lead: 'Jak TS wnioskuje typy i jak mu w tym pomagać.', sections: [{ heading: 'Inference', paragraphs: ['Wnioskowanie typów z wartości'] }] } } ],
-    }
+    },
+
+    // Course 17 materials (Accessibility Fundamentals)
+    {
+      materialName: 'Wprowadzenie do dostępności',
+      pages: [
+        { page_number: 1, title: 'Czym jest dostępność cyfrowa', content: { type: 'article', lead: 'Dostępność cyfrowa oznacza projektowanie produktów, które mogą być używane przez wszystkich.', sections: [{ heading: 'ARIA i role', paragraphs: ['Atrybuty ARIA pozwalają przekazać technologiom asystującym dodatkowy kontekst o elementach interfejsu.', 'Role takie jak button, navigation czy main pomagają czytnikom ekranu nawigować po stronie.'] }, { heading: 'Dlaczego to ważne', paragraphs: ['Dostępność poprawia doświadczenie wszystkich użytkowników, nie tylko tych z niepełnosprawnościami.'] }] } },
+        { page_number: 2, title: 'Standardy WCAG', content: { type: 'article', lead: 'WCAG (Web Content Accessibility Guidelines) to główne standardy dostępności.', sections: [{ heading: 'Poziomy zgodności', paragraphs: ['Poziom A to minimum, AA jest wymagane w wielu regulacjach prawnych, AAA to najwyższy standard.'] }] } },
+      ],
+    },
+    {
+      materialName: 'Semantyczny HTML',
+      pages: [ { page_number: 1, title: 'Znaczenie semantyki', content: { type: 'article', lead: 'Semantyczny HTML przekazuje znaczenie treści, nie tylko jej wygląd.', sections: [{ heading: 'Elementy semantyczne', paragraphs: ['Tagi takie jak <header>, <nav>, <main>, <article>, <footer> opisują strukturę dokumentu.', 'Dzięki nim czytniki ekranu mogą łatwiej poruszać się po stronie.'] }, { heading: 'Formularze', paragraphs: ['Label powiązany z polem formularza jest niezbędny dla dostępności.'] }] } } ],
+    },
+    {
+      materialName: 'Testy automatyczne a11y (wideo)',
+      pages: [ { page_number: 1, title: 'Narzędzia do testowania dostępności', content: { type: 'article', lead: 'Automatyczne testy dostępności mogą wykryć ok. 30% problemów.', sections: [{ heading: 'Axe i Lighthouse', paragraphs: ['Axe to popularna biblioteka do automatycznego testowania dostępności.', 'Lighthouse w Chrome DevTools oferuje audit dostępności jednym kliknięciem.'] }] } } ],
+    },
+    {
+      materialName: 'Quiz: Accessibility basics',
+      pages: [ { page_number: 1, title: 'Sprawdź swoją wiedzę', content: { type: 'article', lead: 'Quiz weryfikujący podstawowe pojęcia z zakresu dostępności.', sections: [{ heading: 'Pytania', paragraphs: ['1. Co oznacza skrót ARIA?', '2. Który poziom WCAG jest wymagany przez prawo UE?', '3. Wymień 3 elementy semantyczne HTML5.'] }] } } ],
+    },
+    {
+      materialName: 'Checklist a11y',
+      pages: [ { page_number: 1, title: 'Lista kontrolna dostępności', content: { type: 'article', lead: 'Podstawowa lista kontrolna przed wdrożeniem funkcjonalności.', sections: [{ heading: 'Do sprawdzenia', paragraphs: ['Czy wszystkie obrazy mają atrybut alt?', 'Czy kontrast kolorów spełnia minimum 4.5:1?', 'Czy interaktywne elementy są dostępne z klawiatury?'] }] } } ],
+    },
+
+    // Course 18 materials (Design Systems)
+    {
+      materialName: 'Wprowadzenie do design systems',
+      pages: [
+        { page_number: 1, title: 'Czym jest design system', content: { type: 'article', lead: 'Design system to zbiór standardów, komponentów i dokumentacji ułatwiający spójne projektowanie.', sections: [{ heading: 'Składniki design systemu', paragraphs: ['Design system składa się z biblioteki komponentów, tokenów projektowych i dokumentacji użycia.', 'Dobry design system redukuje duplikację pracy i zapewnia spójność wizualną.'] }] } },
+        { page_number: 2, title: 'Wdrożenie w organizacji', content: { type: 'article', lead: 'Skuteczne wdrożenie design systemu wymaga zaangażowania całego zespołu.', sections: [{ heading: 'Proces adopcji', paragraphs: ['Zacznij od audytu istniejących komponentów i zidentyfikowania powtarzających się wzorców.'] }] } },
+      ],
+    },
+    {
+      materialName: 'Tokeny i theming',
+      pages: [ { page_number: 1, title: 'Design tokens w praktyce', content: { type: 'article', lead: 'Tokeny projektowe to abstrakcje dla wartości takich jak kolory, spacing czy typografia.', sections: [{ heading: 'Przykłady tokenów', paragraphs: ['color-primary, spacing-sm, font-size-lg to przykłady tokenów.', 'Przechowywanie ich w jednym miejscu umożliwia zmianę całego wyglądu aplikacji przez edycję jednego pliku.'] }] } } ],
+    },
+    {
+      materialName: 'Biblioteka komponentów (wideo)',
+      pages: [ { page_number: 1, title: 'Budowanie biblioteki komponentów', content: { type: 'article', lead: 'Biblioteka komponentów to implementacja design systemu w kodzie.', sections: [{ heading: 'Storybook', paragraphs: ['Storybook to popularny framework do budowania i dokumentowania komponentów w izolacji.', 'Każda "historia" pokazuje komponent w określonym stanie.'] }] } } ],
+    },
+    {
+      materialName: 'Quiz: Design system concepts',
+      pages: [ { page_number: 1, title: 'Sprawdź swoją wiedzę', content: { type: 'article', lead: 'Quiz weryfikujący rozumienie design systemów.', sections: [{ heading: 'Pytania', paragraphs: ['1. Czym różni się design token od zmiennej CSS?', '2. Co to Storybook?', '3. Jakie są zalety komponentów atomic design?'] }] } } ],
+    },
+    {
+      materialName: 'Pattern library download',
+      pages: [ { page_number: 1, title: 'Biblioteka wzorców', content: { type: 'article', lead: 'Gotowe wzorce komponentów do pobrania i adaptacji.', sections: [{ heading: 'Zawartość', paragraphs: ['Plik zawiera komponenty Button, Input, Card, Modal, Navigation w wersji React + TypeScript.', 'Każdy komponent ma dokumentację i przykłady użycia.'] }] } } ],
+    },
+
+    // Course 19 materials (Refactoring Legacy Code)
+    {
+      materialName: 'Podejścia do refaktoryzacji',
+      pages: [
+        { page_number: 1, title: 'Strategie refaktoryzacji', content: { type: 'article', lead: 'Refaktoryzacja to zmiana struktury kodu bez zmiany jego zachowania.', sections: [{ heading: 'Kiedy refaktoryzować', paragraphs: ['Refaktoryzuj przy dodawaniu nowej funkcji, przy naprawianiu buga lub podczas code review.', 'Unikaj refaktoryzacji tylko dla samej refaktoryzacji — zawsze musi być cel.'] }, { heading: 'Techniki', paragraphs: ['Extract Method, Rename Variable, Replace Magic Number — to fundamentalne techniki Martina Fowlera.'] }] } },
+        { page_number: 2, title: 'Dług technologiczny', content: { type: 'article', lead: 'Dług technologiczny to koszt przyszłych zmian wynikający z dzisiejszych kompromisów.', sections: [{ heading: 'Rodzaje długu', paragraphs: ['Celowy (świadomy kompromis) vs niecelowy (wynik nieuwagi lub braku wiedzy).'] }] } },
+      ],
+    },
+    {
+      materialName: 'Test-driven refactor',
+      pages: [ { page_number: 1, title: 'TDD jako siatka bezpieczeństwa', content: { type: 'article', lead: 'Testy napisane przed refaktoryzacją gwarantują, że zachowanie systemu nie zmieni się.', sections: [{ heading: 'Cykl', paragraphs: ['Napisz test, który dokumentuje obecne zachowanie.', 'Uruchom testy (wszystkie powinny przejść).', 'Refaktoryzuj kod.', 'Uruchom testy ponownie.'] }] } } ],
+    },
+    {
+      materialName: 'Case study (wideo)',
+      pages: [ { page_number: 1, title: 'Przykład refaktoryzacji w praktyce', content: { type: 'article', lead: 'Analiza rzeczywistego przypadku refaktoryzacji modułu autoryzacji.', sections: [{ heading: 'Przed i po', paragraphs: ['Oryginalny kod miał 500 linii w jednym pliku, po refaktoryzacji podzielono go na 5 modułów.', 'Pokrycie testami wzrosło z 12% do 87%.'] }] } } ],
+    },
+    {
+      materialName: 'Quiz: Refactoring',
+      pages: [ { page_number: 1, title: 'Sprawdź swoją wiedzę', content: { type: 'article', lead: 'Quiz o technikach refaktoryzacji.', sections: [{ heading: 'Pytania', paragraphs: ['1. Co to "code smell"?', '2. Czym jest Extract Method?', '3. Dlaczego testy są ważne przed refaktoryzacją?'] }] } } ],
+    },
+    {
+      materialName: 'Przykłady refactor pull requests',
+      pages: [ { page_number: 1, title: 'Analiza przykładowych PR', content: { type: 'article', lead: 'Przykładowe pull requesty pokazujące dobrze przeprowadzoną refaktoryzację.', sections: [{ heading: 'Co oceniać', paragraphs: ['Czy PR jest atomowy (jedna zmiana)?', 'Czy opis wyjaśnia motywację?', 'Czy testy zostały zaktualizowane?'] }] } } ],
+    },
+
+    // Course 20 materials (Introduction to DevOps)
+    {
+      materialName: 'Wprowadzenie do DevOps',
+      pages: [
+        { page_number: 1, title: 'Kultura DevOps', content: { type: 'article', lead: 'DevOps łączy pracę zespołów deweloperskich i operacyjnych w jeden spójny przepływ.', sections: [{ heading: 'Filar CALMS', paragraphs: ['Culture, Automation, Lean, Measurement, Sharing — to filary kultury DevOps.', 'Najważniejszy jest element kulturowy: wspólna odpowiedzialność za produkt.'] }] } },
+        { page_number: 2, title: 'Narzędzia DevOps', content: { type: 'article', lead: 'Przegląd popularnych narzędzi używanych w praktykach DevOps.', sections: [{ heading: 'Kategorie narzędzi', paragraphs: ['SCM: Git. CI: GitHub Actions, Jenkins. CD: ArgoCD, Spinnaker. Monitoring: Prometheus, Grafana.'] }] } },
+      ],
+    },
+    {
+      materialName: 'Monitoring i alerty',
+      pages: [ { page_number: 1, title: 'Dobre praktyki monitorowania', content: { type: 'article', lead: 'Monitoring pozwala wykryć problemy zanim zgłoszą je użytkownicy.', sections: [{ heading: 'SLO i alerty', paragraphs: ['Definiuj Service Level Objectives (SLO) zanim skonfigurujesz alerty.', 'Alert powinien być akcjowalny — jeśli nie wiesz co zrobić po otrzymaniu alertu, to nie powinien istnieć.'] }] } } ],
+    },
+    {
+      materialName: 'CI/CD overview (wideo)',
+      pages: [ { page_number: 1, title: 'Ciągła integracja i dostawa', content: { type: 'article', lead: 'CI/CD automatyzuje budowanie, testowanie i wdrażanie aplikacji.', sections: [{ heading: 'Pipeline', paragraphs: ['Typowy pipeline: build → test → lint → security scan → deploy to staging → deploy to prod.'] }] } } ],
+    },
+    {
+      materialName: 'Quiz: DevOps basics',
+      pages: [ { page_number: 1, title: 'Sprawdź swoją wiedzę', content: { type: 'article', lead: 'Quiz o podstawach DevOps.', sections: [{ heading: 'Pytania', paragraphs: ['1. Co oznacza CI/CD?', '2. Co to SLO?', '3. Wymień 3 narzędzia DevOps.'] }] } } ],
+    },
+    {
+      materialName: 'DevOps checklist',
+      pages: [ { page_number: 1, title: 'Lista kontrolna DevOps', content: { type: 'article', lead: 'Checklista dla nowych projektów wdrażających praktyki DevOps.', sections: [{ heading: 'Minima', paragraphs: ['Czy projekt ma pipeline CI?', 'Czy wszystkie środowiska są zdefiniowane jako kod (IaC)?', 'Czy logi są zbierane centralnie?'] }] } } ],
+    },
+
+    // Course 21 materials (Data Structures in JS)
+    {
+      materialName: 'Tablice i listy',
+      pages: [
+        { page_number: 1, title: 'Tablice w JavaScript', content: { type: 'article', lead: 'Tablica to fundamentalna struktura danych — uporządkowana kolekcja elementów.', sections: [{ heading: 'Operacje', paragraphs: ['push/pop: O(1), shift/unshift: O(n), dostęp przez indeks: O(1), wyszukiwanie: O(n).', 'W JS tablice są dynamiczne i mogą zawierać elementy różnych typów.'] }] } },
+        { page_number: 2, title: 'Listy powiązane', content: { type: 'article', lead: 'Lista powiązana to struktura gdzie każdy węzeł wskazuje na następny.', sections: [{ heading: 'Zastosowania', paragraphs: ['Listy powiązane są dobre gdy często wstawiamy/usuwamy elementy na początku lub w środku.'] }] } },
+      ],
+    },
+    {
+      materialName: 'Stosy i kolejki',
+      pages: [ { page_number: 1, title: 'Stack i Queue', content: { type: 'article', lead: 'Stos (LIFO) i kolejka (FIFO) to podstawowe abstrakcje organizacji danych.', sections: [{ heading: 'Implementacje', paragraphs: ['Stos można zaimplementować tablicą używając push/pop.', 'Kolejkę można zaimplementować tablicą używając push/shift, lecz shift jest O(n). Lepiej użyć struktury deque.'] }] } } ],
+    },
+    {
+      materialName: 'Algorytmy sortowania (wideo)',
+      pages: [ { page_number: 1, title: 'Podstawowe algorytmy sortowania', content: { type: 'article', lead: 'Sortowanie to fundamentalny problem algorytmiczny.', sections: [{ heading: 'Złożoności', paragraphs: ['Bubble sort: O(n²) — prosty ale wolny.', 'Merge sort: O(n log n) — stabilny, dobry ogólnie.', 'Quick sort: O(n log n) średnio — najczęściej używany w praktyce.'] }] } } ],
+    },
+    {
+      materialName: 'Quiz: Data structures',
+      pages: [ { page_number: 1, title: 'Sprawdź swoją wiedzę', content: { type: 'article', lead: 'Quiz o strukturach danych.', sections: [{ heading: 'Pytania', paragraphs: ['1. Co to LIFO?', '2. Jaka jest złożoność dostępu do elementu tablicy?', '3. Kiedy użyć listy powiązanej zamiast tablicy?'] }] } } ],
+    },
+    {
+      materialName: 'Zestaw implementacji',
+      pages: [ { page_number: 1, title: 'Implementacje struktur danych', content: { type: 'article', lead: 'Gotowe implementacje podstawowych struktur danych w JavaScript.', sections: [{ heading: 'Zawartość', paragraphs: ['Stack, Queue, LinkedList, BinaryTree — każda z metodami i testami jednostkowymi.'] }] } } ],
+    },
+
+    // Course 22 materials
+    {
+      materialName: 'Wprowadzenie do uwierzytelniania',
+      pages: [ { page_number: 1, title: 'Sesje vs tokeny', content: { type: 'article', lead: 'Dwa główne podejścia do uwierzytelniania w aplikacjach webowych.', sections: [{ heading: 'Sesje', paragraphs: ['Sesje przechowują stan po stronie serwera. ID sesji wysyłane jest w cookie.'] }, { heading: 'Tokeny JWT', paragraphs: ['Token JWT zawiera claims i jest podpisany. Nie wymaga stanu po stronie serwera.'] }] } } ],
+    },
+    {
+      materialName: 'OAuth2 i OpenID Connect',
+      pages: [ { page_number: 1, title: 'OAuth2 w praktyce', content: { type: 'article', lead: 'OAuth2 to protokół autoryzacji, OIDC dodaje do niego warstwę uwierzytelniania.', sections: [{ heading: 'Grant types', paragraphs: ['Authorization Code Flow — dla aplikacji webowych.', 'Client Credentials — dla komunikacji serwer-serwer.'] }] } } ],
+    },
+    {
+      materialName: 'Bezpieczne session cookies (wideo)',
+      pages: [ { page_number: 1, title: 'Bezpieczeństwo cookies', content: { type: 'article', lead: 'Prawidłowa konfiguracja cookies jest kluczowa dla bezpieczeństwa.', sections: [{ heading: 'Atrybuty', paragraphs: ['HttpOnly: blokuje dostęp z JavaScript.', 'Secure: cookie tylko przez HTTPS.', 'SameSite: chroni przed CSRF.'] }] } } ],
+    },
+    {
+      materialName: 'Quiz: Authentication basics',
+      pages: [ { page_number: 1, title: 'Sprawdź swoją wiedzę', content: { type: 'article', lead: 'Quiz o uwierzytelnianiu.', sections: [{ heading: 'Pytania', paragraphs: ['1. Co to JWT?', '2. Czym różni się uwierzytelnianie od autoryzacji?', '3. Co robi atrybut HttpOnly w cookie?'] }] } } ],
+    },
+    {
+      materialName: 'Przykładowa konfiguracja OAuth',
+      pages: [ { page_number: 1, title: 'Konfiguracja OAuth2', content: { type: 'article', lead: 'Przykładowa konfiguracja OAuth2 z użyciem popularnych dostawców.', sections: [{ heading: 'Parametry', paragraphs: ['client_id, client_secret, redirect_uri, scope — podstawowe parametry każdej konfiguracji OAuth.'] }] } } ],
+    },
+
+    // Course 23 materials
+    {
+      materialName: 'Wprowadzenie do monitoringu',
+      pages: [
+        { page_number: 1, title: 'Trzy filary obserwowalności', content: { type: 'article', lead: 'Obserwowalność systemu opiera się na metrykach, logach i śledzeniu (tracing).', sections: [{ heading: 'Metryki', paragraphs: ['Liczby mierzące stan systemu w czasie, np. liczba żądań/s, użycie CPU.'] }, { heading: 'Logi', paragraphs: ['Zdarzenia tekstowe z timestampem. Strukturyzowane logi (JSON) są łatwiejsze do analizy.'] }] } },
+        { page_number: 2, title: 'Distributed tracing', content: { type: 'article', lead: 'Tracing śledzi żądanie przez wiele usług mikrousługowej architektury.', sections: [{ heading: 'OpenTelemetry', paragraphs: ['OpenTelemetry to otwarty standard dla instrumentacji aplikacji.'] }] } },
+      ],
+    },
+    {
+      materialName: 'Prometheus i Grafana',
+      pages: [ { page_number: 1, title: 'Stack Prometheus + Grafana', content: { type: 'article', lead: 'Prometheus zbiera metryki, Grafana je wizualizuje.', sections: [{ heading: 'PromQL', paragraphs: ['PromQL to język zapytań Prometheusa. Przykład: rate(http_requests_total[5m]) — oblicza ruch na sekundę.'] }] } } ],
+    },
+    {
+      materialName: 'Distributed tracing (wideo)',
+      pages: [ { page_number: 1, title: 'Śledzenie żądań', content: { type: 'article', lead: 'Jak śledzić żądanie przez wiele serwisów.', sections: [{ heading: 'Jaeger / Zipkin', paragraphs: ['Jaeger i Zipkin to popularne narzędzia do distributed tracingu.', 'Każde żądanie dostaje unikalny trace ID propagowany przez wszystkie serwisy.'] }] } } ],
+    },
+    {
+      materialName: 'Quiz: Monitoring concepts',
+      pages: [ { page_number: 1, title: 'Sprawdź swoją wiedzę', content: { type: 'article', lead: 'Quiz o monitorowaniu aplikacji.', sections: [{ heading: 'Pytania', paragraphs: ['1. Czym różni się log od metryki?', '2. Co to trace ID?', '3. Jakie są 3 filary obserwowalności?'] }] } } ],
+    },
+    {
+      materialName: 'Eksportery i konfiguracje',
+      pages: [ { page_number: 1, title: 'Konfiguracja eksporterów', content: { type: 'article', lead: 'Eksportery Prometheusa zbierają metryki z różnych systemów.', sections: [{ heading: 'Popularne eksportery', paragraphs: ['node_exporter: metryki systemu operacyjnego.', 'postgres_exporter: metryki PostgreSQL.'] }] } } ],
+    },
+
+    // Course 24 materials
+    {
+      materialName: 'Serverless: wprowadzenie',
+      pages: [
+        { page_number: 1, title: 'Architektura serverless', content: { type: 'article', lead: 'Serverless nie znaczy bez serwerów — oznacza, że zarządzanie infrastrukturą jest ukryte.', sections: [{ heading: 'FaaS', paragraphs: ['Function as a Service (FaaS) to główny model serverless.', 'Funkcja jest uruchamiana w odpowiedzi na zdarzenie i płacisz tylko za czas wykonania.'] }, { heading: 'Kiedy warto', paragraphs: ['Serverless sprawdza się przy nieregularnym obciążeniu i zadaniach asynchronicznych.'] }] } },
+        { page_number: 2, title: 'Dostawcy serverless', content: { type: 'article', lead: 'Przegląd głównych platform serverless.', sections: [{ heading: 'Porównanie', paragraphs: ['AWS Lambda, Google Cloud Functions, Azure Functions — różnią się limitem czasu, pamięcią i wspieranymi środowiskami uruchomieniowymi.'] }] } },
+      ],
+    },
+    {
+      materialName: 'Funkcje i cold starts',
+      pages: [ { page_number: 1, title: 'Problem cold start', content: { type: 'article', lead: 'Cold start to opóźnienie przy pierwszym wywołaniu funkcji po dłuższym czasie bezczynności.', sections: [{ heading: 'Minimalizacja', paragraphs: ['Zmniejsz rozmiar paczki (mniej zależności = szybszy start).', 'Użyj provisioned concurrency w AWS Lambda.', 'Unikaj zimnych startów przez periodyczne "ping" funkcji.'] }] } } ],
+    },
+    {
+      materialName: 'Architectures for serverless (wideo)',
+      pages: [ { page_number: 1, title: 'Wzorce architektoniczne', content: { type: 'article', lead: 'Typowe wzorce architektoniczne dla aplikacji serverless.', sections: [{ heading: 'Event-driven', paragraphs: ['Funkcje reagują na zdarzenia: HTTP request, kolejka SQS, zmiana w S3.', 'Choreografia zamiast orkiestracji — serwisy komunikują się przez eventy.'] }] } } ],
+    },
+    {
+      materialName: 'Quiz: Serverless basics',
+      pages: [ { page_number: 1, title: 'Sprawdź swoją wiedzę', content: { type: 'article', lead: 'Quiz o architekturze serverless.', sections: [{ heading: 'Pytania', paragraphs: ['1. Co to cold start?', '2. Za co płacisz w modelu FaaS?', '3. Jakie są wady serverless?'] }] } } ],
+    },
+    {
+      materialName: 'Przykładowe funkcje',
+      pages: [ { page_number: 1, title: 'Przykłady Lambda', content: { type: 'article', lead: 'Przykładowe funkcje AWS Lambda w Node.js.', sections: [{ heading: 'Zawartość', paragraphs: ['Autoryzacja JWT, przetwarzanie obrazów, wysyłanie emaili — gotowe funkcje do adaptacji.'] }] } } ],
+    },
+
+    // Course 25 materials
+    {
+      materialName: 'Wprowadzenie do NestJS',
+      pages: [
+        { page_number: 1, title: 'Architektura NestJS', content: { type: 'article', lead: 'NestJS to framework dla Node.js inspirowany Angularem, używający dekoratorów i TypeScript.', sections: [{ heading: 'Moduły', paragraphs: ['Moduł to jednostka organizacyjna — grupuje kontrolery, serwisy i providery.', 'AppModule to korzeń drzewa modułów.'] }, { heading: 'Dependency Injection', paragraphs: ['NestJS używa wbudowanego kontenera DI do wstrzykiwania zależności.'] }] } },
+        { page_number: 2, title: 'Kontrolery i serwisy', content: { type: 'article', lead: 'Kontrolery obsługują żądania HTTP, serwisy zawierają logikę biznesową.', sections: [{ heading: 'Dekoratory', paragraphs: ['@Controller(), @Get(), @Post() — dekoratory definiujące routing.', '@Injectable() — dekorator oznaczający klasę jako provider.'] }] } },
+      ],
+    },
+    {
+      materialName: 'Komunikacja między usługami',
+      pages: [ { page_number: 1, title: 'Wzorce komunikacji mikroserwisów', content: { type: 'article', lead: 'Mikroserwisy mogą komunikować się synchronicznie lub asynchronicznie.', sections: [{ heading: 'REST vs gRPC', paragraphs: ['REST jest łatwy w debugowaniu, gRPC jest wydajniejszy dla wewnętrznej komunikacji.'] }, { heading: 'Message broker', paragraphs: ['RabbitMQ, Kafka — pośredniczą w asynchronicznej komunikacji, zwiększają odporność systemu.'] }] } } ],
+    },
+    {
+      materialName: 'CQRS i Event Sourcing (wideo)',
+      pages: [ { page_number: 1, title: 'CQRS i Event Sourcing', content: { type: 'article', lead: 'CQRS rozdziela operacje odczytu i zapisu, Event Sourcing przechowuje historię jako zdarzenia.', sections: [{ heading: 'CQRS', paragraphs: ['Command Handler przetwarza operacje zmiany stanu, Query Handler obsługuje odczyty.'] }, { heading: 'Event Sourcing', paragraphs: ['Stan systemu to wynik odtworzenia sekwencji zdarzeń.'] }] } } ],
+    },
+    {
+      materialName: 'Quiz: Microservices patterns',
+      pages: [ { page_number: 1, title: 'Sprawdź swoją wiedzę', content: { type: 'article', lead: 'Quiz o wzorcach mikroserwisów.', sections: [{ heading: 'Pytania', paragraphs: ['1. Co to saga pattern?', '2. Czym różni się CQRS od MVC?', '3. Jakie są wady mikroserwisów?'] }] } } ],
+    },
+    {
+      materialName: 'Sample microservice repo',
+      pages: [ { page_number: 1, title: 'Przykładowe repozytorium', content: { type: 'article', lead: 'Repozytorium przykładowej aplikacji mikroserwisowej w NestJS.', sections: [{ heading: 'Struktura', paragraphs: ['auth-service, user-service, notification-service — każdy serwis jest niezależnym modułem NestJS.'] }] } } ],
+    },
+
+    // Course 26 materials
+    {
+      materialName: 'Zaawansowane typy w Postgres',
+      pages: [
+        { page_number: 1, title: 'JSONB i tablice', content: { type: 'article', lead: 'PostgreSQL oferuje bogate typy danych wykraczające poza standardowy SQL.', sections: [{ heading: 'JSONB', paragraphs: ['JSONB przechowuje dane JSON w formie binarnej, co umożliwia indeksowanie i wydajne zapytania.', 'Operator ->> wyodrębnia wartość jako text, -> jako JSON.'] }] } },
+        { page_number: 2, title: 'Typy geometryczne i inne', content: { type: 'article', lead: 'Postgres ma wbudowane typy dla danych geometrycznych, sieciowych i wielu innych.', sections: [{ heading: 'Przydatne typy', paragraphs: ['UUID, INET, CIDR, TSRANGE (zakresy czasowe) — rozszerzają możliwości modelowania danych.'] }] } },
+      ],
+    },
+    {
+      materialName: 'Funkcje i procedury',
+      pages: [ { page_number: 1, title: 'PL/pgSQL', content: { type: 'article', lead: 'PL/pgSQL to proceduralny język programowania wbudowany w PostgreSQL.', sections: [{ heading: 'Przykład funkcji', paragraphs: ['CREATE FUNCTION get_user_count() RETURNS integer AS $$ SELECT COUNT(*) FROM users; $$ LANGUAGE SQL;', 'Funkcje mogą przyjmować parametry i zwracać typy złożone.'] }] } } ],
+    },
+    {
+      materialName: 'Replikacja i HA (wideo)',
+      pages: [ { page_number: 1, title: 'Wysokodostępność PostgreSQL', content: { type: 'article', lead: 'Replikacja pozwala na wysoką dostępność i skalowanie odczytów.', sections: [{ heading: 'Streaming replication', paragraphs: ['Primary wysyła WAL do standby w czasie rzeczywistym.', 'Patroni to popularny narzędzie do zarządzania klastrem HA Postgres.'] }] } } ],
+    },
+    {
+      materialName: 'Quiz: Postgres internals',
+      pages: [ { page_number: 1, title: 'Sprawdź swoją wiedzę', content: { type: 'article', lead: 'Quiz o zaawansowanych funkcjach PostgreSQL.', sections: [{ heading: 'Pytania', paragraphs: ['1. Co to MVCC?', '2. Czym różni się JSONB od JSON?', '3. Co to WAL?'] }] } } ],
+    },
+    {
+      materialName: 'Zestaw skryptów DBA',
+      pages: [ { page_number: 1, title: 'Skrypty DBA', content: { type: 'article', lead: 'Zestaw przydatnych skryptów SQL dla administratorów baz danych.', sections: [{ heading: 'Zawartość', paragraphs: ['Monitoring wolnych zapytań, analiza użycia indeksów, sprawdzanie blokowań, zarządzanie prawami dostępu.'] }] } } ],
+    },
+
+    // Course 27 materials
+    {
+      materialName: 'Wprowadzenie do Redis',
+      pages: [
+        { page_number: 1, title: 'Redis jako cache', content: { type: 'article', lead: 'Redis to baza danych klucz-wartość działająca w pamięci, idealna do cachowania.', sections: [{ heading: 'Struktury danych', paragraphs: ['Redis oferuje string, list, set, sorted set, hash, stream i inne struktury.', 'Każda struktura ma swoje komendy: GET/SET dla stringów, LPUSH/RPOP dla list, SADD/SMEMBERS dla setów.'] }] } },
+        { page_number: 2, title: 'Wzorce cachowania', content: { type: 'article', lead: 'Popularne wzorce użycia Redis do cachowania.', sections: [{ heading: 'Cache-aside', paragraphs: ['Aplikacja sprawdza cache, jeśli miss — pobiera z bazy i zapisuje do cache.', 'Cache-through: wszystkie zapisy idą przez cache.'] }] } },
+      ],
+    },
+    {
+      materialName: 'Schematy wygaśnięć i TTL',
+      pages: [ { page_number: 1, title: 'Zarządzanie czasem życia kluczy', content: { type: 'article', lead: 'TTL (Time To Live) określa jak długo klucz istnieje w Redis.', sections: [{ heading: 'Komendy', paragraphs: ['EXPIRE key seconds — ustawia TTL na istniejącym kluczu.', 'EXPIREAT key timestamp — ustawia wygaśnięcie na konkretną datę.', 'TTL key — sprawdza pozostały czas życia klucza.'] }] } } ],
+    },
+    {
+      materialName: 'Redis jako broker wiadomości (wideo)',
+      pages: [ { page_number: 1, title: 'Redis Pub/Sub i Streams', content: { type: 'article', lead: 'Redis może służyć jako lekki broker wiadomości.', sections: [{ heading: 'Pub/Sub', paragraphs: ['PUBLISH channel message — wysyła wiadomość.', 'SUBSCRIBE channel — subskrybuje kanał.', 'Redis Streams (XADD, XREAD) oferują trwałość wiadomości.'] }] } } ],
+    },
+    {
+      materialName: 'Quiz: Redis basics',
+      pages: [ { page_number: 1, title: 'Sprawdź swoją wiedzę', content: { type: 'article', lead: 'Quiz o Redis.', sections: [{ heading: 'Pytania', paragraphs: ['1. Jak ustawić TTL na kluczu?', '2. Jakie struktury danych oferuje Redis?', '3. Co to cache-aside?'] }] } } ],
+    },
+    {
+      materialName: 'Skrypty i konfiguracje Redis',
+      pages: [ { page_number: 1, title: 'Konfiguracja Redis', content: { type: 'article', lead: 'Najważniejsze opcje konfiguracyjne Redis dla środowiska produkcyjnego.', sections: [{ heading: 'Kluczowe ustawienia', paragraphs: ['maxmemory i maxmemory-policy: kontrolują użycie pamięci.', 'appendonly: włącza trwałość AOF.', 'requirepass: hasło dostępu.'] }] } } ],
+    },
+
+    // Course 28 materials
+    {
+      materialName: 'Docker Compose: podstawy',
+      pages: [
+        { page_number: 1, title: 'Plik docker-compose.yml', content: { type: 'article', lead: 'Docker Compose pozwala definiować i uruchamiać wielokontenerowe aplikacje.', sections: [{ heading: 'Struktura pliku', paragraphs: ['services: lista serwisów (każdy = kontener).', 'networks: sieci łączące serwisy.', 'volumes: trwałe wolumeny danych.'] }, { heading: 'Komendy', paragraphs: ['docker compose up -d: uruchamia w tle.', 'docker compose down: zatrzymuje i usuwa kontenery.', 'docker compose logs: wyświetla logi.'] }] } },
+        { page_number: 2, title: 'Zmienne środowiskowe', content: { type: 'article', lead: 'Zarządzanie konfiguracją w docker-compose.', sections: [{ heading: 'env_file i environment', paragraphs: ['env_file: .env — ładuje zmienne z pliku .env.', 'Nie commituj pliku .env z sekretami do repozytorium.'] }] } },
+      ],
+    },
+    {
+      materialName: 'Zależności usług',
+      pages: [ { page_number: 1, title: 'Kolejność uruchamiania', content: { type: 'article', lead: 'Kontrolowanie kolejności startu serwisów w docker-compose.', sections: [{ heading: 'depends_on', paragraphs: ['depends_on: [db] — uruchamia db przed aplikacją.', 'Ale depends_on nie czeka aż db będzie GOTOWY — używaj healthcheck w połączeniu z condition: service_healthy.'] }] } } ],
+    },
+    {
+      materialName: 'Przykłady docker-compose (wideo)',
+      pages: [ { page_number: 1, title: 'Praktyczne przykłady', content: { type: 'article', lead: 'Przykładowe konfiguracje docker-compose dla popularnych stosów.', sections: [{ heading: 'Przykłady', paragraphs: ['Node.js + PostgreSQL + Redis.', 'NestJS + MongoDB + Nginx jako reverse proxy.', 'Każdy przykład z komentarzami i healthcheckami.'] }] } } ],
+    },
+    {
+      materialName: 'Quiz: Compose basics',
+      pages: [ { page_number: 1, title: 'Sprawdź swoją wiedzę', content: { type: 'article', lead: 'Quiz o Docker Compose.', sections: [{ heading: 'Pytania', paragraphs: ['1. Co robi docker compose up?', '2. Jak zdefiniować zależność między serwisami?', '3. Jak przekazać zmienne środowiskowe?'] }] } } ],
+    },
+    {
+      materialName: 'Repo z przykładami',
+      pages: [ { page_number: 1, title: 'Przykładowe pliki Compose', content: { type: 'article', lead: 'Gotowe pliki docker-compose dla różnych scenariuszy.', sections: [{ heading: 'Zawartość', paragraphs: ['Repozytorium zawiera 10 przykładowych konfiguracji z dokumentacją i skryptami pomocniczymi.'] }] } } ],
+    },
+
+    // Course 29 materials
+    {
+      materialName: 'Metody badawcze UX',
+      pages: [
+        { page_number: 1, title: 'Qualitative vs Quantitative', content: { type: 'article', lead: 'Badania UX dzielą się na jakościowe (dlaczego) i ilościowe (ile/jak często).', sections: [{ heading: 'Metody jakościowe', paragraphs: ['Wywiady pogłębione: pozwalają zrozumieć motywacje i potrzeby użytkowników.', 'Testy użyteczności: obserwacja jak użytkownicy wykonują zadania.', 'Card sorting: badanie mentalnego modelu kategoryzacji treści.'] }, { heading: 'Metody ilościowe', paragraphs: ['Ankiety, analityka, A/B testing, testy przesiewowe.'] }] } },
+        { page_number: 2, title: 'Planowanie badań', content: { type: 'article', lead: 'Jak zaplanować efektywne badanie UX.', sections: [{ heading: 'Kroki', paragraphs: ['1. Zdefiniuj pytania badawcze.', '2. Wybierz metodę.', '3. Zrekrutuj uczestników (5-8 dla testów użyteczności).', '4. Przeprowadź sesje.', '5. Przeanalizuj i zsyntezuj wyniki.'] }] } },
+      ],
+    },
+    {
+      materialName: 'Analiza wyników',
+      pages: [ { page_number: 1, title: 'Synteza wyników badań', content: { type: 'article', lead: 'Jak przekształcić surowe dane z badań w insighty.', sections: [{ heading: 'Affinity mapping', paragraphs: ['Affinity mapping to technika grupowania obserwacji w kategorie tematyczne.', 'Post-ity notes lub narzędzia jak Miro pomagają w organizacji danych.'] }, { heading: 'Persony', paragraphs: ['Persona to archetyp użytkownika oparty na danych z badań, nie na założeniach.'] }] } } ],
+    },
+    {
+      materialName: 'Moderowane testy użyteczności (wideo)',
+      pages: [ { page_number: 1, title: 'Prowadzenie testów użyteczności', content: { type: 'article', lead: 'Jak prowadzić efektywne moderowane testy użyteczności.', sections: [{ heading: 'Think-aloud', paragraphs: ['Poproś uczestnika by myślał na głos podczas wykonywania zadań.', 'Nie pomagaj — obserwuj trudności, nawet gdy jest to niekomfortowe.'] }] } } ],
+    },
+    {
+      materialName: 'Quiz: UX research',
+      pages: [ { page_number: 1, title: 'Sprawdź swoją wiedzę', content: { type: 'article', lead: 'Quiz o badaniach UX.', sections: [{ heading: 'Pytania', paragraphs: ['1. Co to persona?', '2. Ile uczestników potrzeba do testu użyteczności?', '3. Czym jest affinity mapping?'] }] } } ],
+    },
+    {
+      materialName: 'Szablony wywiadów',
+      pages: [ { page_number: 1, title: 'Szablony do wywiadów UX', content: { type: 'article', lead: 'Gotowe szablony pytań do wywiadów UX dla różnych scenariuszy.', sections: [{ heading: 'Zawartość', paragraphs: ['Szablon wywiadu o nawykach użytkownika, szablon wywiadu o bólu (pain points), szablon do onboarding research.'] }] } } ],
+    },
+
+    // Course 30 materials
+    {
+      materialName: 'Wprowadzenie do ML',
+      pages: [
+        { page_number: 1, title: 'Podstawy uczenia maszynowego', content: { type: 'article', lead: 'Uczenie maszynowe pozwala komputerom uczyć się z danych bez jawnego programowania.', sections: [{ heading: 'Rodzaje ML', paragraphs: ['Supervised learning: dane treningowe mają etykiety (np. klasyfikacja emaili jako spam/nie-spam).', 'Unsupervised learning: szukamy wzorców w danych bez etykiet (np. clustering).', 'Reinforcement learning: agent uczy się przez nagrody i kary.'] }] } },
+        { page_number: 2, title: 'Modele i ewaluacja', content: { type: 'article', lead: 'Jak oceniać jakość modelu ML.', sections: [{ heading: 'Metryki', paragraphs: ['Accuracy, Precision, Recall, F1-score — różne miary jakości klasyfikatora.', 'Confusion matrix pomaga zrozumieć błędy modelu.'] }] } },
+      ],
+    },
+    {
+      materialName: 'Ekstrakcja cech',
+      pages: [ { page_number: 1, title: 'Feature Engineering', content: { type: 'article', lead: 'Jakość cech (features) ma większy wpływ na wyniki niż wybór algorytmu.', sections: [{ heading: 'Techniki', paragraphs: ['Normalizacja: skalowanie do zakresu [0,1].', 'Standaryzacja: średnia=0, odch. std.=1.', 'One-hot encoding dla zmiennych kategorycznych.', 'Binning: grupowanie wartości ciągłych.'] }] } } ],
+    },
+    {
+      materialName: 'Trening modelu (wideo)',
+      pages: [ { page_number: 1, title: 'Proces trenowania modelu', content: { type: 'article', lead: 'Jak trenować i walidować model ML.', sections: [{ heading: 'Train/Validation/Test split', paragraphs: ['Dane dzielimy na: treningowe (70%), walidacyjne (15%), testowe (15%).', 'Cross-validation zmniejsza wariancję oceny modelu.'] }] } } ],
+    },
+    {
+      materialName: 'Quiz: ML basics',
+      pages: [ { page_number: 1, title: 'Sprawdź swoją wiedzę', content: { type: 'article', lead: 'Quiz o podstawach uczenia maszynowego.', sections: [{ heading: 'Pytania', paragraphs: ['1. Co to supervised learning?', '2. Czym jest overfitting?', '3. Co mierzy accuracy?'] }] } } ],
+    },
+    {
+      materialName: 'Zestaw danych przykładowych',
+      pages: [ { page_number: 1, title: 'Datasety do ćwiczeń', content: { type: 'article', lead: 'Przykładowe zestawy danych do ćwiczenia algorytmów ML.', sections: [{ heading: 'Zawartość', paragraphs: ['Iris dataset (klasyfikacja), Boston Housing (regresja), MNIST (rozpoznawanie cyfr) — klasyczne zestawy danych do nauki ML.'] }] } } ],
+    },
 ];
 
   const reactBasicsCourseId = coursesCreated[0];
@@ -1185,7 +1539,140 @@ const updatedMaterials = [
   }
 }
 
+async function seedInbox() {
+  const users = await prisma.users.findMany({ select: { id: true, name: true }, orderBy: { id: 'asc' }, take: 10 });
+  const courses = await prisma.courses.findMany({ select: { id: true, name: true, author: true }, orderBy: { id: 'asc' }, take: 10 });
+  if (users.length < 3 || courses.length < 2) return;
+
+  // existing system messages can be recreated on each seed — use createMany with skipDuplicates won't work
+  // for determinism, delete and recreate
+  await prisma.inboxMessage.deleteMany({});
+
+  const u = (i: number) => users[(i - 1) % users.length].id;
+  const c = (i: number) => courses[(i - 1) % courses.length];
+
+  // system messages: application accepted / rejected
+  await prisma.inboxMessage.create({
+    data: {
+      recipientId: u(4), senderId: null, type: 'system',
+      subject: `Zgłoszenie do kursu "${c(1).name}" zaakceptowane`,
+      body: `Twoje zgłoszenie do kursu "${c(1).name}" zostało zaakceptowane. Możesz teraz rozpocząć naukę.`,
+      relatedCourseId: c(1).id, isRead: true,
+    },
+  });
+
+  await prisma.inboxMessage.create({
+    data: {
+      recipientId: u(5), senderId: null, type: 'system',
+      subject: `Zgłoszenie do kursu "${c(2).name}" odrzucone`,
+      body: `Niestety Twoje zgłoszenie do kursu "${c(2).name}" zostało odrzucone.`,
+      relatedCourseId: c(2).id, isRead: false,
+    },
+  });
+
+  await prisma.inboxMessage.create({
+    data: {
+      recipientId: u(3), senderId: null, type: 'system',
+      subject: `Zgłoszenie do kursu "${c(3).name}" zaakceptowane`,
+      body: `Twoje zgłoszenie do kursu "${c(3).name}" zostało zaakceptowane. Możesz teraz rozpocząć naukę.`,
+      relatedCourseId: c(3).id, isRead: false,
+    },
+  });
+
+  // question from user to course author
+  const question1 = await prisma.inboxMessage.create({
+    data: {
+      recipientId: c(1).author,
+      senderId: u(6),
+      type: 'question',
+      subject: `Pytanie dotyczące kursu "${c(1).name}"`,
+      body: 'Cześć, mam pytanie na temat drugiego rozdziału. Czy materiały będą zaktualizowane o nowe przykłady z hooków?',
+      relatedCourseId: c(1).id, isRead: false,
+    },
+  });
+
+  const question2 = await prisma.inboxMessage.create({
+    data: {
+      recipientId: c(2).author,
+      senderId: u(7),
+      type: 'question',
+      subject: `Pytanie dotyczące kursu "${c(2).name}"`,
+      body: 'Witam, jak wygląda kwestia certyfikatu po ukończeniu kursu? Czy jest możliwość uzyskania potwierdzenia?',
+      relatedCourseId: c(2).id, isRead: true,
+    },
+  });
+
+  // reply from author back to user
+  await prisma.inboxMessage.create({
+    data: {
+      recipientId: question2.senderId!,
+      senderId: c(2).author,
+      type: 'reply',
+      subject: `Re: ${question2.subject}`,
+      body: 'Cześć! Tak, po ukończeniu kursu z wynikiem powyżej 80% możesz pobrać certyfikat ze strony swojego profilu. Powodzenia!',
+      relatedCourseId: c(2).id,
+      parentMessageId: question2.uniqueid, isRead: false,
+    },
+  });
+
+  // additional question without reply
+  await prisma.inboxMessage.create({
+    data: {
+      recipientId: c(3).author,
+      senderId: u(8),
+      type: 'question',
+      subject: `Pytanie dotyczące kursu "${c(3).name}"`,
+      body: 'Czy ten kurs jest odpowiedni dla kogoś bez żadnego doświadczenia programistycznego?',
+      relatedCourseId: c(3).id, isRead: false,
+    },
+  });
+
+  // system notification about review requirement
+  await prisma.inboxMessage.create({
+    data: {
+      recipientId: u(1), senderId: null, type: 'system',
+      subject: 'Zgłoszenie wymaga poprawy',
+      body: `Twój materiał do kursu "${c(1).name}" wymaga uzupełnienia — proszę dodać co najmniej jedno ćwiczenie praktyczne do każdego rozdziału.`,
+      relatedCourseId: c(1).id, isRead: false,
+    },
+  });
+}
+
+async function seedInvites() {
+  console.log('Seeding invite codes for hidden courses...');
+
+  const hiddenCourseInvites = [
+    { name: 'Fullstack Project Workshop', code: 'fullstack-invite-2026', friendlyName: 'Zaproszenie ogólne – Fullstack Workshop' },
+    { name: 'Web Security Basics', code: 'websecurity-invite-2026', friendlyName: 'Zaproszenie ogólne – Web Security' },
+    { name: 'Secure Authentication', code: 'secureauth-invite-2026', friendlyName: 'Zaproszenie ogólne – Secure Authentication' },
+  ];
+
+  for (const entry of hiddenCourseInvites) {
+    const course = await prisma.courses.findFirst({ where: { name: entry.name } });
+    if (!course) continue;
+
+    await prisma.invites_hidden.upsert({
+      where: { code: entry.code },
+      update: {},
+      create: {
+        friendlyName: entry.friendlyName,
+        code: entry.code,
+        courseId: course.id,
+        validFrom: new Date('2025-01-01'),
+        validTo: new Date('2030-12-31'),
+        maxUses: 100,
+        createdById: course.author,
+        createdAt: new Date(),
+      },
+    });
+  }
+
+  console.log('Invite codes seeded.');
+}
+
 main()
+  .then(() => seedInbox())
+  .then(() => seedInvites())
   .catch((e) => {
     console.error(e);
     process.exit(1);
