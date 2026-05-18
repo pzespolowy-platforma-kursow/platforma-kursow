@@ -15,6 +15,7 @@ import RegisterForm from "./components/RegisterForm";
 import { CourseView } from "./components/CourseView";
 import CourseMaterials from "./components/CourseMaterials";
 import CourseMaterialPage from "./components/CourseMaterialPage";
+import SolveQuizPage from "./components/Quiz/SolveQuizPage";
 import { ErrorModal } from "./components/ErrorModal";
 import InvitePage from "./components/InvitePage";
 import ProfilePage from "./components/ProfilePage";
@@ -93,6 +94,7 @@ const App = () =>{
           <Route path='/course/:id' element={<CourseView />}/>
           <Route path='/course/:id/materials' element={<CourseMaterials />}/>
           <Route path='/course/:id/materials/:materialId' element={<CourseMaterialPage />}/>
+          <Route path='/course/:id/materials/:materialId/quiz' element={<SolveQuizPage />}/>
           <Route path='/invite/:code' element={<InvitePage />}/>
           <Route path="*" element={<Navigate to='/' />} />
         </Routes>

@@ -124,6 +124,25 @@ const createMaterialPage = async (content, courseId,materialId) => {
     const result = (await axios.post(`${baseUrl}/courses/${courseId}/materials/${materialId}/pages`,{content},getAuthConfig(true)))
     return result
 }
+const getQuizForAdmin = async (materialId) => {
+    const result = (await axios.get(`${baseUrl}/quiz/material/${materialId}/admin`, getAuthConfig(true))).data
+    return result
+}
+
+const getQuizForUser = async (materialId) => {
+    const result = (await axios.get(`${baseUrl}/quiz/material/${materialId}`, getAuthConfig(true))).data
+    return result
+}
+
+const createQuiz = async (materialId, quizData) => {
+    const result = (await axios.post(`${baseUrl}/quiz/material/${materialId}`, quizData, getAuthConfig(true))).data
+    return result
+}
+
+const deleteQuiz = async (quizId) => {
+    await axios.delete(`${baseUrl}/quiz/${quizId}`, getAuthConfig(true))
+}
+
 const submitAttachment = async (courseId, materialId, page, file) => {
     const formData = new FormData()
     formData.append('file', file)
@@ -161,4 +180,8 @@ export default {
     getReviews,
     addReview,
     submitAttachment,
+    getQuizForAdmin,
+    getQuizForUser,
+    createQuiz,
+    deleteQuiz,
 }

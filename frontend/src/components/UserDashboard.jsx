@@ -6,6 +6,7 @@ import { PrimaryButtonSubmit } from "./PrimaryButton";
 import { Route,Navigate,Routes,Link,useLocation} from "react-router-dom";
 import { NewCourseDescriptionForm, NewCourseForm, NewMaterial } from "./NewCourseForm";
 import { CourseEditForm, EditDescription, EditGeneral, EditMaterial,NewMaterialChapterForm,NewMaterialForm} from "./CourseEditForm";
+import { EditQuizForm } from "./Quiz/EditQuizForm";
 import coursesService from '../service/courses'
 import Inbox from './Inbox'
 import { setNewUser, setUserCourses, setUserAuthoredCourses } from "../reducers/userReducer";
@@ -566,6 +567,7 @@ const UserDashboard = () =>{
                             <Route path="materials" >
                                 <Route path=":materialId" >
                                     <Route path=":pageId" element={<EditMaterial/> } />
+                                    <Route path="quiz" element={<EditQuizForm/>} />
                                     <Route path="new/:pageId" element={<NewMaterial/>} />
                                 </Route>
                                 <Route path="new" >

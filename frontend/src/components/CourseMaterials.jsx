@@ -58,12 +58,14 @@ function CourseMaterials() {
               className="rounded-xl bg-gray-100 transition-colors hover:bg-gray-200"
             >
               <Link
-                to={`/course/${id}/materials/${material.uniqueid}`}
+                to={material.type === 'quiz'
+                  ? `/course/${id}/materials/${material.uniqueid}/quiz`
+                  : `/course/${id}/materials/${material.uniqueid}`}
                 className="block px-5 py-4"
               >
                 <h2 className="font-medium text-black">{material.name}</h2>
                 <p className="mt-2 text-sm text-gray-600">
-                  Otwórz osobną stronę materiału
+                  {material.type === 'quiz' ? 'Przejdź do quizu' : 'Otwórz osobną stronę materiału'}
                 </p>
               </Link>
 

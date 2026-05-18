@@ -1,20 +1,9 @@
 import { Quiz, QuizQuestion, QuizAnswer } from "./Quiz"
 import { TrashIcon, PlusIcon } from "@heroicons/react/24/outline"
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { useParams, useNavigate } from "react-router-dom";
+import coursesService from "../../service/courses";
 
-// Initial data setup
-const initialQuestions = [
-    new QuizQuestion(1,
-        [new QuizAnswer("1", false), new QuizAnswer("2", false), new QuizAnswer("3", false), new QuizAnswer("4", true)],
-        false, "Ile to 2 + 2?", false
-    ),
-    new QuizQuestion(2,
-        [new QuizAnswer("1", false), new QuizAnswer("2", false), new QuizAnswer("3", true), new QuizAnswer("4", false)],
-        false, "Ile to 2 + 1?", false
-    ),
-];
-
-const initialQuiz = new Quiz(initialQuestions);
 
 const EditQuestionForm = ({
     question,
@@ -83,8 +72,8 @@ const EditQuestionForm = ({
                             onChange={(e) => {
                                 const target = e.currentTarget;
                                 const updatedQuestion = {...question} as QuizQuestion;
-                                updatedQuestion.answers[index].text = target.value
-                                setQuestion(question)
+                                updatedQuestion.answers[index].text = target.value;
+                                setQuestion(updatedQuestion);
                             }}
                         />
                         <button onClick={() =>deleteAnswerHandler(index)} className="p-2 hover:bg-red-50 rounded-full transition-colors">
@@ -120,12 +109,47 @@ const AddQuestionButton = ({ onClick }: { onClick: () => void }) => {
     )
 }
 
+const SaveQuizButton = ({ onClick, saving }: { onClick: () => void, saving: boolean }) => {
+    return (
+        <button
+            onClick={onClick}
+            disabled={saving}
+            className="mt-4 px-4 py-2 bg-green-600 text-white rounded hover:bg-green-700 transition disabled:opacity-50"
+        >
+            {saving ? "Zapisywanie..." : "Zapisz quiz"}
+        </button>
+    )
+}
+
 const EditQuizForm = () => {
-    const [quiz, setQuiz] = useState<Quiz>(initialQuiz);
+    const { materialId } = useParams<{ materialId: string }>();
+    const navigate = useNavigate();
+    const [quiz, setQuiz] = useState<Quiz>(new Quiz([]));
+    const [saving, setSaving] = useState(false);
+
+    useEffect(() => {
+        const loadQuiz = async () => {
+            try {
+                const data = await coursesService.getQuizForAdmin(materialId);
+                const questions = data.questions.map((q: any) =>
+                    new QuizQuestion(
+                        q.awardedPoints,
+                        q.answers.map((a: any) => new QuizAnswer(a.text, a.isCorrect)),
+                        q.isMultipleChoice,
+                        q.text ?? "",
+                        q.multipleChoiceAwardPartiallyCorrect
+                    )
+                );
+                setQuiz(new Quiz(questions, data.minimumPercentageRequired ?? 100));
+            } catch {
+                // Quiz nie istnieje jeszcze dla tego materiału
+            }
+        };
+        loadQuiz();
+    }, [materialId]);
 
     const questionDeleteHandler = (indexToRemove: number) => {
         const updatedQuestions = quiz.questions.filter((_, index) => index !== indexToRemove);
-        // Create a new Quiz instance or update the state with a new object
         setQuiz(new Quiz(updatedQuestions));
     };
 
@@ -140,6 +164,44 @@ const EditQuizForm = () => {
         setQuiz(new Quiz([...quiz.questions, newQ]));
     }
 
+    const handleSave = async () => {
+        setSaving(true);
+        try {
+            let existingQuizId: number | null = null;
+            try {
+                const existing = await coursesService.getQuizForAdmin(materialId);
+                existingQuizId = existing.id;
+            } catch {
+                // Quiz nie istnieje - zostanie utworzony
+            }
+
+            if (existingQuizId !== null) {
+                await coursesService.deleteQuiz(existingQuizId);
+            }
+
+            await coursesService.createQuiz(materialId, {
+                minimumPercentageRequired: quiz.minimumPercentageRequired,
+                isPercentageMode: false,
+                questions: quiz.questions.map(q => ({
+                    text: q.text,
+                    awardedPoints: q.awardedPoints,
+                    isMultipleChoice: q.isMultipleChoice,
+                    multipleChoiceAwardPartiallyCorrect: q.multipleChoiceAwardPartiallyCorrect,
+                    answers: q.answers.map(a => ({
+                        text: a.text,
+                        isCorrect: a.isCorrect,
+                    })),
+                })),
+            });
+
+            navigate("../../");
+        } catch (error) {
+            console.error("Błąd zapisu quizu:", error);
+        } finally {
+            setSaving(false);
+        }
+    };
+
     return (
         <div className="p-6">
             {quiz.questions.map((q, index) => (
@@ -150,8 +212,10 @@ const EditQuizForm = () => {
                     deleteQuestion={() => questionDeleteHandler(index)}
                 />
             ))}
-
-            <AddQuestionButton onClick={addNewQuestion} />
+            <div className="flex gap-4">
+                <AddQuestionButton onClick={addNewQuestion} />
+                <SaveQuizButton onClick={handleSave} saving={saving} />
+            </div>
         </div>
     )
 }

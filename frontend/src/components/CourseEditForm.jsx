@@ -159,7 +159,7 @@ export const CourseEditForm = () => {
                 <div className="flex flex-col overflow-auto h-full gap-y-2">
                 {materials && materials.map(
                     material =>(
-                    <MaterialEditElem key={material.uniqueid} clickHandler={() => handleEdit(material)} href={`materials/${material.uniqueid}/1`}>
+                    <MaterialEditElem key={material.uniqueid} clickHandler={() => handleEdit(material)} href={material.type === 'quiz' ? `materials/${material.uniqueid}/quiz` : `materials/${material.uniqueid}/1`}>
                         {material.name}
                     </MaterialEditElem>
                 ))
@@ -206,7 +206,9 @@ export const NewMaterialForm = () => {
             content:{}
             
         },courseId)
-        navigate(`../${createdMaterial.uniqueid}/new/1`)
+
+        const isQuiz = (materialTypes.find(m => m.id==materialType)).name === 'quiz'
+        navigate(isQuiz ? `../${createdMaterial.uniqueid}/quiz` : `../${createdMaterial.uniqueid}/new/1`)
     }
     return(
     <div className="flex min-h-full justify-center">
