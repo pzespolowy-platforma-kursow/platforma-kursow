@@ -98,7 +98,7 @@ const ActiveCourseBlock = (props) => {
     const handleDownloadCertificate = async () => {
         setDownloading(true)
         try {
-            const { pdfUrl } = await coursesService.getCertificate(props.course.id)
+            const pdfUrl = await coursesService.getCertificate(props.course.id)
             window.open(pdfUrl, '_blank')
         } catch (err) {
             console.error('Certificate generation failed', err)

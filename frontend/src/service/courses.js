@@ -3,6 +3,7 @@ import {courses} from "../data"
 const PORT='3000'
 const baseUrl=`http://localhost:${PORT}`
 
+
 const getToken = () => JSON.parse(window.localStorage.getItem('OpenKnowUser'))?.accessToken
 
 const getAuthConfig = (required = false) => {
@@ -125,7 +126,8 @@ const createMaterialPage = async (content, courseId,materialId) => {
     return result
 }
 const getCertificate = async (courseId) => {
-    const result = (await axios.get(`${baseUrl}/certificate/${courseId}`, getAuthConfig(true))).data
+    const result = (await axios.get(`${baseUrl}/certificate/course/${courseId}`, getAuthConfig(true))).data
+    return result;
 }
 const submitAttachment = async (courseId, materialId, page, file) => {
     const formData = new FormData()
