@@ -17,6 +17,9 @@ export class QuizQuestionResponseDto {
     id!: number;
 
     @ApiProperty()
+    text!: string;
+
+    @ApiProperty()
     awardedPoints!: number;
 
     @ApiProperty()

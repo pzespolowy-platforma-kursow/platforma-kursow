@@ -179,6 +179,7 @@ model Quiz {
 
 model QuizQuestion {
   id                        Int         @id @default(autoincrement())
+  text                                 String       @default("")
   awardedPoints                        Float
   isMultipleChoice                     Boolean      @default(false)
   multipleChoiceAwardPartiallyCorrect  Boolean      @default(false)

@@ -14,6 +14,11 @@ export class CreateQuizAnswerDto {
 
 export class CreateQuizQuestionDto {
     @ApiProperty()
+    @IsString()
+    @IsOptional()
+    text?: string;
+
+    @ApiProperty()
     @IsNumber()
     awardedPoints!: number;
 

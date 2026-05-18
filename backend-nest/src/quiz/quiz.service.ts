@@ -50,6 +50,7 @@ export class QuizService {
                 isPercentageMode: data.isPercentageMode || false,
                 questions: {
                     create: data.questions.map(q => ({
+                        text: q.text || '',
                         awardedPoints: q.awardedPoints,
                         isMultipleChoice: q.isMultipleChoice || false,
                         multipleChoiceAwardPartiallyCorrect: q.multipleChoiceAwardPartiallyCorrect || false,
@@ -137,6 +138,7 @@ export class QuizService {
             isPercentageMode: quiz.isPercentageMode,
             questions: quiz.questions.map(q => ({
                 id: q.id,
+                text: q.text,
                 awardedPoints: q.awardedPoints,
                 isMultipleChoice: q.isMultipleChoice,
                 multipleChoiceAwardPartiallyCorrect: q.multipleChoiceAwardPartiallyCorrect,
