@@ -126,7 +126,7 @@ const createMaterialPage = async (content, courseId,materialId) => {
 }
 const getCertificate = async (courseId) => {
     const result = (await axios.get(`${baseUrl}/certificate/${courseId}`, getAuthConfig(true))).data
-
+}
 const submitAttachment = async (courseId, materialId, page, file) => {
     const formData = new FormData()
     formData.append('file', file)
