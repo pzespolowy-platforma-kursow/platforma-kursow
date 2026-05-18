@@ -8,11 +8,14 @@ import { MaterialsService } from './materials/materials.service';
 import { MaterialsModule } from './materials/materials.module';
 import { InvitesModule } from './invite/invites.module';
 import { CertificateService } from './certificate/certificate.service';
-import { CertificateController } from './certificate/certificate.controller';
 import { UploadModule } from './upload/upload.module';
 import { InboxModule } from './inbox/inbox.module';
+import { CertificateModule } from './certificate/certificate.module';
+import { HttpModule } from '@nestjs/axios';
+import { ConfigModule } from '@nestjs/config';
 @Module({
-  imports: [PrismaModule, UsersModule, CoursesModule, AuthModule, MaterialsModule, InvitesModule, UploadModule, Inboxmodule],
-  controllers: [MaterialsController, CertificateController],
+  imports: [PrismaModule, UsersModule, CoursesModule, AuthModule, MaterialsModule, InvitesModule, UploadModule, InboxModule, CertificateModule, HttpModule, ConfigModule],
+  controllers: [MaterialsController ],
   providers: [MaterialsService, CertificateService],
+})
 export class AppModule {}
