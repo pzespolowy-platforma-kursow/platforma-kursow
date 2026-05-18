@@ -8,9 +8,7 @@ import { addSection, initPage, setEditedSectionId, setPageBullets, setPageLead, 
 import { MaterialContent } from "./CourseMaterialPage"
 import { useNavigate } from "react-router-dom"
 import { SelectField } from "./atoms/SelectField"
-// Froala Editor
-import 'froala-editor/css/froala_style.min.css'
-import 'froala-editor/css/froala_editor.pkgd.min.css'
+
 import 'froala-editor/js/languages/pl'
 import 'froala-editor/js/plugins/video.min.js'
 import 'froala-editor/css/plugins/video.min.css'
@@ -34,6 +32,8 @@ import 'froala-editor/js/plugins/image.min.js'
 import 'froala-editor/css/plugins/image.min.css'
 import 'font-awesome/css/font-awesome.min.css'
 import FroalaEditorComponent from 'react-froala-wysiwyg'
+import 'froala-editor/css/froala_style.min.css'
+import 'froala-editor/css/froala_editor.pkgd.min.css'
 const EDITION = {
         GENERAL:1,
         SECTION:2,

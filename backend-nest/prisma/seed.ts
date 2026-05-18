@@ -396,9 +396,31 @@ async function main() {
     { courseid: 30, name: 'Zestaw danych przykładowych', type: 'file', content: { type: 'file', filename: 'ml-sample-dataset.csv', url: 'https://files.example.com/ml-sample-dataset.csv' } },
   ];
 
+  for (let i = 1; i <= coursesData.length; i += 1) {
+    materials.push({
+      courseid: i,
+      name: 'Zadanie z zalacznikiem',
+      type: 'text',
+      content: {
+        type: 'text',
+        difficulty: 'beginner',
+        topics: ['zadanie', 'zalacznik'],
+        body: 'W tym materiale znajduje sie zadanie wymagajace przeslania zalacznika.',
+      },
+    });
+  }
+
+  const paidMaterialPricing: Record<string, number> = {
+    'Cheatsheet: Hooki podstawowe': 15,
+    'Przykładowy projekt API': 25,
+    'Zestaw zapytań przykładowych': 10,
+    'Checklist: bezpieczeństwo kontenerów': 20,
+    'Repo z przykładami': 12,
+  };
 
   for (const m of materials) {
     const mappedCourseId = coursesCreated[m.courseid - 1];
+    const materialTokens = paidMaterialPricing[m.name] ?? 0;
     const existingMaterial = await prisma.coursematerials.findFirst({
       where: { courseid: mappedCourseId, name: m.name },
     });
@@ -406,13 +428,13 @@ async function main() {
     if (existingMaterial) {
       await prisma.coursematerials.update({
         where: { uniqueid: existingMaterial.uniqueid },
-        data: { type: m.type, content: m.content, pages_count: existingMaterial.pages_count ?? 0 },
+        data: { type: m.type, content: m.content, pages_count: existingMaterial.pages_count ?? 0, tokens: materialTokens },
       });
       continue;
     }
 
     await prisma.coursematerials.create({
-      data: { courseid: mappedCourseId, name: m.name, type: m.type, content: m.content, pages_count: 0 },
+      data: { courseid: mappedCourseId, name: m.name, type: m.type, content: m.content, pages_count: 0, tokens: materialTokens },
     });
   }
 
@@ -1302,7 +1324,105 @@ const updatedMaterials = [
       materialName: 'Zestaw danych przykładowych',
       pages: [ { page_number: 1, title: 'Datasety do ćwiczeń', content: { type: 'article', lead: 'Przykładowe zestawy danych do ćwiczenia algorytmów ML.', sections: [{ heading: 'Zawartość', paragraphs: ['Iris dataset (klasyfikacja), Boston Housing (regresja), MNIST (rozpoznawanie cyfr) — klasyczne zestawy danych do nauki ML.'] }] } } ],
     },
+
+    // Missing materials — Course 1
+    {
+      materialName: 'Cheatsheet: Hooki podstawowe',
+      pages: [
+        { page_number: 1, title: 'Przegląd hooków', content: { type: 'article', lead: 'Szybka ściągawka z najważniejszych hooków React: useState, useEffect, useRef, useMemo, useCallback.', sections: [{ heading: 'useState', paragraphs: ['Przechowuje lokalny stan komponentu.', 'Zwraca parę [wartość, setter].'] }, { heading: 'useEffect', paragraphs: ['Uruchamia efekt uboczny po renderze.', 'Tablica zależności kontroluje kiedy efekt się odpala.'] }, { heading: 'useRef', paragraphs: ['Przechowuje mutowalną wartość bez powodowania ponownego renderowania.'] }, { heading: 'useMemo / useCallback', paragraphs: ['useMemo memoizuje wynik obliczenia, useCallback memoizuje funkcję.', 'Przydatne przy optymalizacji drogich operacji lub stabilnych referencji.'] }], note: 'Hooki można wywoływać tylko na najwyższym poziomie komponentu — nigdy wewnątrz pętli ani instrukcji warunkowych.' } },
+      ],
+    },
+
+    // Missing materials — Course 2
+    {
+      materialName: 'Routing i middleware',
+      pages: [
+        { page_number: 1, title: 'Routing w Express', content: { type: 'article', lead: 'Jak definiować ścieżki HTTP i grupować je w routerach.', sections: [{ heading: 'Router', paragraphs: ['express.Router() pozwala modularyzować trasy.', 'Przykład: const router = express.Router(); router.get(\'/users\', handler);'] }] } },
+        { page_number: 2, title: 'Middleware', content: { type: 'article', lead: 'Funkcje pośredniczące przetwarzające żądanie przed kontrolerem.', sections: [{ heading: 'Zasada działania', paragraphs: ['Middleware przyjmuje (req, res, next) i może modyfikować żądanie lub odpowiedź.', 'Wywołaj next() aby przekazać sterowanie dalej.'] }, { heading: 'Przykłady', paragraphs: ['Logowanie, parsowanie ciała, autoryzacja, obsługa błędów.'] }] } },
+      ],
+    },
+
+    // Missing materials — Course 3
+    {
+      materialName: 'Tworzenie tabel i typy danych',
+      pages: [
+        { page_number: 1, title: 'CREATE TABLE', content: { type: 'article', lead: 'Jak definiować tabele z odpowiednimi typami kolumn i ograniczeniami.', sections: [{ heading: 'Składnia', paragraphs: ['CREATE TABLE users (id SERIAL PRIMARY KEY, email VARCHAR(255) UNIQUE NOT NULL, created_at TIMESTAMPTZ DEFAULT NOW());'] }, { heading: 'Popularne typy', paragraphs: ['INTEGER / SERIAL (auto-increment)', 'VARCHAR(n) / TEXT', 'BOOLEAN', 'TIMESTAMPTZ / DATE', 'NUMERIC / DECIMAL'] }] } },
+        { page_number: 2, title: 'Ograniczenia', content: { type: 'article', lead: 'PRIMARY KEY, UNIQUE, NOT NULL, FOREIGN KEY, CHECK.', sections: [{ heading: 'Klucze obce', paragraphs: ['FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE'] }] } },
+      ],
+    },
+
+    // Missing materials — Course 4 (Docker & Containers mapped as courseid 4 in seed)
+    {
+      materialName: 'Praktyczne przykłady docker-compose',
+      pages: [
+        { page_number: 1, title: 'Przykłady docker-compose.yml', content: { type: 'article', lead: 'Gotowe wzorce pliku docker-compose dla typowych zestawów usług.', sections: [{ heading: 'Backend + DB', paragraphs: ['Serwis app: Node.js, serwis db: PostgreSQL, wspólna sieć, volumen dla danych.'] }, { heading: 'Reverse proxy', paragraphs: ['Nginx jako reverse proxy przed aplikacją: ports 80:80, depends_on app.'] }] } },
+      ],
+    },
+    {
+      materialName: 'Checklist: bezpieczeństwo kontenerów',
+      pages: [
+        { page_number: 1, title: 'Lista kontrolna', content: { type: 'article', lead: 'Podstawowe praktyki zwiększające bezpieczeństwo obrazów i kontenerów Docker.', sections: [{ heading: 'Obraz', paragraphs: ['Używaj oficjalnych, minimalnych obrazów bazowych (alpine).', 'Nie uruchamiaj procesów jako root — dodaj użytkownika w Dockerfile.', 'Skanuj obrazy pod kątem podatności (docker scout, trivy).'] }, { heading: 'Runtime', paragraphs: ['Ogranicz uprawnienia: --cap-drop ALL.', 'Ustaw readonly filesystem gdzie możliwe.', 'Nie przechowuj sekretów w zmiennych ENV — użyj Docker Secrets lub zewnętrznego vault.'] }] } },
+      ],
+    },
+
+    // Missing materials — Course 5 (Advanced React Patterns)
+    {
+      materialName: 'Quiz: Advanced React Patterns',
+      pages: [
+        { page_number: 1, title: 'Sprawdź wiedzę', content: { type: 'quiz-intro', description: 'Quiz sprawdzający zaawansowane wzorce React.', sampleQuestion: { question: 'Kiedy warto użyć custom hooka zamiast render props?', answers: ['Gdy chcemy współdzielić logikę bez narzucania struktury UI', 'Zawsze zamiast komponentu funkcyjnego', 'Tylko przy klasowych komponentach'], correctIndex: 0 } } },
+      ],
+    },
+    {
+      materialName: 'Przykładowy pakiet komponentów',
+      pages: [
+        { page_number: 1, title: 'Opis pakietu', content: { type: 'article', lead: 'Przykładowy zestaw komponentów React demonstrujący omówione wzorce.', sections: [{ heading: 'Zawartość', paragraphs: ['Komponent Accordion (Compound Components)', 'Hook useForm (Custom Hook)', 'Komponent DataList z render props'] }, { heading: 'Uruchomienie', paragraphs: ['Rozpakuj archiwum, uruchom npm install && npm start.'] }] } },
+      ],
+    },
+
+    // Missing materials — Course 6 (TypeScript for JS Developers)
+    {
+      materialName: 'Konfiguracja tsconfig',
+      pages: [
+        { page_number: 1, title: 'Opcje tsconfig.json', content: { type: 'article', lead: 'Najważniejsze opcje kompilacji TypeScript i ich wpływ na projekt.', sections: [{ heading: 'Kluczowe flagi', paragraphs: ['"strict": true — włącza wszystkie rygorystyczne sprawdzenia typów.', '"target" — określa wersję ECMAScript wyjściowego JS.', '"module" — format modułów: commonjs, esnext itp.', '"paths" — aliasy importów dla czytelniejszych ścieżek.'] }] } },
+      ],
+    },
+    {
+      materialName: 'Quiz: Typy i interfejsy',
+      pages: [
+        { page_number: 1, title: 'Sprawdź wiedzę', content: { type: 'quiz-intro', description: 'Quiz o typach i interfejsach w TypeScript.', sampleQuestion: { question: 'Do czego służy interface w TypeScript?', answers: ['Do opisania kształtu obiektu', 'Do tworzenia hooków', 'Do stylowania komponentów'], correctIndex: 0 } } },
+      ],
+    },
+    {
+      materialName: 'Przykładowy projekt TypeScript',
+      pages: [
+        { page_number: 1, title: 'Opis projektu', content: { type: 'article', lead: 'Przykładowy projekt TypeScript z konfiguracją, typami i przykładowym kodem.', sections: [{ heading: 'Zawartość', paragraphs: ['tsconfig.json z zalecanymi opcjami', 'Przykładowe interfejsy i typy generyczne', 'Funkcje z pełnymi sygnaturami typów'] }, { heading: 'Uruchomienie', paragraphs: ['npm install && npx ts-node src/index.ts'] }] } },
+      ],
+    },
 ];
+
+  updatedMaterials.push({
+    materialName: 'Zadanie z zalacznikiem',
+    pages: [
+      {
+        page_number: 1,
+        title: 'Zadanie do wykonania',
+        content: {
+          type: 'article',
+          lead: 'Przygotuj rozwiazanie i dolacz plik jako zalacznik.',
+          sections: [
+            {
+              heading: 'Instrukcja',
+              paragraphs: [
+                'Wykonaj zadanie opisane w kursie i przeslij wynik jako plik.',
+                'Zalacznik jest wymagany do zaliczenia materialu.',
+              ],
+            },
+          ],
+          requiresAttachment: true,
+        } as any,
+      },
+    ],
+  });
 
   const reactBasicsCourseId = coursesCreated[0];
 
@@ -1636,6 +1756,35 @@ async function seedInbox() {
       relatedCourseId: c(1).id, isRead: false,
     },
   });
+
+  const paidMaterials = await prisma.coursematerials.findMany({
+    where: { tokens: { gt: 0 } },
+    select: { uniqueid: true, name: true, tokens: true, courseid: true },
+    orderBy: { uniqueid: 'asc' },
+    take: 3,
+  });
+
+  for (let i = 0; i < paidMaterials.length; i += 1) {
+    const material = paidMaterials[i];
+    const course = await prisma.courses.findUnique({
+      where: { id: material.courseid },
+      select: { id: true, name: true },
+    });
+
+    if (!course) continue;
+
+    await prisma.inboxMessage.create({
+      data: {
+        recipientId: u(i + 1),
+        senderId: null,
+        type: 'system',
+        subject: `Dodatkowy materiał płatny w "${course.name}"`,
+        body: `W kursie "${course.name}" dostępny jest płatny materiał "${material.name}" za ${material.tokens} tokenów.`,
+        relatedCourseId: course.id,
+        isRead: false,
+      },
+    });
+  }
 }
 
 async function seedInvites() {

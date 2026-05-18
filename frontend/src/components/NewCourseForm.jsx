@@ -24,7 +24,8 @@ const NewCourseDescriptionForm = () => {
             name : newCourse.name,
             access : newCourse.access.name,
             description:newCourse.description,
-            tags: Array.isArray(newCourse.tags) ? newCourse.tags.filter(t => t.trim() !== '') : []
+            tags: Array.isArray(newCourse.tags) ? newCourse.tags.filter(t => t.trim() !== '') : [],
+            tokens: Number(newCourse.tokens ?? 0)
         })
         dispatch(addUserAuthoredCourse(createdCourse))
         navigate(`../../${createdCourse.id}/edit`)
