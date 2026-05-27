@@ -11,6 +11,7 @@ import Inbox from './Inbox'
 import { setNewUser, setUserCourses, setUserAuthoredCourses } from "../reducers/userReducer";
 import { initDraftCourse } from "../reducers/draftCourseReducer";
 import usersService from '../service/users'
+import { UserStatistics } from "./UserStatistics";
 const coursesTableHeaders = ['Nazwa kursu','Data utworzenia','Dostęp','Liczba uczestników']
 const MyCourses = () =>{
     const user = useSelector(state=>state.user)
@@ -245,37 +246,32 @@ const ActiveCourses = (props) => {
             )}
             <h1 className="text-xl font-medium">Miło Cię widzieć, {user.user.name}</h1>
             <div className="my-4 text-black ">
-                Mogą Cię zainteresować:
-            <div className="flex gap-x-2 p-4" >
-                
-                {
-                    
-                   (user.courses.map(course =>
-                        <div 
-                        key={course.id}
-                        className="rounded-full bg-open-know-primary text-white px-4 py-2"
-                        >
-                            {course.name}
+                Poświęć dziś chwilę na Twój rozwój!
+            </div>
+                { user.courses.length>0 ?
+                    (
+                        <div className="grid gap-4 grid-cols-3 items-stretch my-8 max-h-80 overflow-y-auto">
+                            {user.courses.map(course =><ActiveCourseBlock key={course.id} course={course} savedType={savedMap[course.id]} onSave={handleSaveCourse} onUnsave={handleUnsaveCourse} />)}
                         </div>
-
                     )
-                )
-                }
-            </div>
-            </div>
-            <div className="grid gap-4 grid-cols-3 items-stretch my-8 max-h-80 overflow-y-auto">
-                {
-                    user.courses.map(course =><ActiveCourseBlock key={course.id} course={course} savedType={savedMap[course.id]} onSave={handleSaveCourse} onUnsave={handleUnsaveCourse} />)
+                    :
+                    (
+                        <div className="flex w-full py-10 justify-center">
+                        <div className="flex flex-col justify-center gap-y-4 items-center w-max h-[100%] ">
+                            <div>Czas rozpocząć swoją przygodę!</div>
+                            <div><PrimaryButton href='/'>Odkrywaj nasze kursy</PrimaryButton></div>
+                        </div>
+                        </div>
+                    )
                 }
             </div>
            
-        </div>
     )
 }
 
 const Statistics = (props) =>{
     //To do
-    return null
+    return <UserStatistics />
 }
 
 const InviteManager = () => {
@@ -369,7 +365,7 @@ const InviteManager = () => {
                     </div>
                     <div className="grid grid-cols-2 gap-x-3">
                         <div>
-                            <div className="text-sm font-medium mb-1">Żażne do</div>
+                            <div className="text-sm font-medium mb-1">Ważne do</div>
                             <input
                                 type="date"
                                 required
@@ -409,7 +405,7 @@ const InviteManager = () => {
                                     <div className="font-semibold">{invite.friendlyName}</div>
                                     <div className="text-gray-400 text-xs">
                                         Kurs ID: {invite.courseId}
-                                        &nbsp;·&nbsp;Żażne do: {new Date(invite.validTo).toLocaleDateString()}
+                                        &nbsp;·&nbsp;Ważne do: {new Date(invite.validTo).toLocaleDateString()}
                                         &nbsp;·&nbsp;Użycia: {invite.usesCount}/{invite.maxUses}
                                     </div>
                                     <div className="flex items-center gap-x-2 mt-1 flex-wrap">
@@ -491,10 +487,10 @@ const Applications = () => {
 
     return (
         <div className="text-gray-700">
-            <h1 className="text-xl font-medium">Aplikacje do moich kursów</h1>
+            <h1 className="text-xl font-medium">Zgłoszenia na moje kursy</h1>
             {applications.length === 0 ? (
                 <div className="mt-6 rounded-md bg-open-know-tertiary px-4 py-3 text-black">
-                    Brak zgłoszeń do Twoich kursów.
+                    Brak zgłoszeń.
                 </div>
             ) : (
                 <div className="mt-6 space-y-4">
@@ -627,7 +623,7 @@ const menuItems=[
     ['Aktywne kursy',<AcademicCapIcon className="h-6 w-6 " />,'/dashboard/activecourses'],
     ['Ulubione',<HeartIcon className="h-6 w-6 " />,'/dashboard/favorites'],
     ['Moje kursy',<CircleStackIcon className="h-6 w-6 " />,'/dashboard/mycourses'],
-    ['Aplikacje do kursów',<ClipboardDocumentListIcon className="h-6 w-6 " />,'/dashboard/applications'],
+    ['Zgłoszenia na kursy',<ClipboardDocumentListIcon className="h-6 w-6 " />,'/dashboard/applications'],
     ['Skrzynka odbiorcza',<InboxIcon className="h-6 w-6 " />,'/dashboard/inbox'],
     ['Zaproszenia',<KeyIcon className="h-6 w-6 " />,'/dashboard/invites'],
     ['Statystyki',<ChartBarIcon className="h-6 w-6 " />,'/dashboard/statistics'] 
