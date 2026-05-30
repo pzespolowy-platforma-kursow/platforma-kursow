@@ -189,21 +189,18 @@ async function main() {
     { courseid: 1, name: 'Wstęp do React', type: 'text', content: { type: 'text', difficulty: 'beginner', topics: ['components','jsx'], body: 'Wprowadzenie do komponentów i JSX.' } },
     { courseid: 1, name: 'JSX w praktyce', type: 'article', content: { type: 'text', difficulty: 'beginner', topics: ['jsx','syntax'], body: 'Jak pisać czytelny JSX, wstawianie wyrażeń i najlepsze praktyki.' } },
     { courseid: 1, name: 'Renderowanie i Props (wideo)', type: 'video', content: { type: 'video', difficulty: 'beginner', duration: 780, url: 'https://videos.example.com/react-basics-render-props.mp4' } },
-    { courseid: 1, name: 'Quiz: Podstawy React', type: 'quiz', content: { type: 'quiz', difficulty: 'beginner', questions: [{ q: 'Co to JSX?', a: ['Rozszerzenie JavaScript do opisu UI','Serwer HTTP','Biblioteka stanów'], correct: 0 }, { q: 'Jak przekazywane są dane do komponentu?', a: ['Przez props','Przez SQL','Przez CSS'], correct: 0 }] } },
     { courseid: 1, name: 'Cheatsheet: Hooki podstawowe', type: 'file', content: { type: 'file', filename: 'react-hooks-cheatsheet.pdf', url: 'https://files.example.com/react-hooks-cheatsheet.pdf' } },
 
     // Course 2: Node.js API Development
     { courseid: 2, name: 'Utworzenie prostego API w Node.js', type: 'text', content: { type: 'text', difficulty: 'beginner', topics: ['express','routing','middleware'], body: 'Prowadzenie przez budowę prostego REST API z użyciem Express.' } },
     { courseid: 2, name: 'Routing i middleware', type: 'article', content: { type: 'text', difficulty: 'beginner', topics: ['routing','middleware'], body: 'Jak organizować routing i pisać middleware w Express.' } },
     { courseid: 2, name: 'Autoryzacja JWT (wideo)', type: 'video', content: { type: 'video', difficulty: 'intermediate', duration: 900, url: 'https://videos.example.com/node-jwt-auth.mp4' } },
-    { courseid: 2, name: 'Quiz: REST vs GraphQL', type: 'quiz', content: { type: 'quiz', difficulty: 'beginner', questions: [{ q: 'Które stwierdzenie opisuje GraphQL?', a: ['Klient precyzuje strukturę odpowiedzi','To typ bazy danych','To framework CSS'], correct: 0 }] } },
     { courseid: 2, name: 'Przykładowy projekt API', type: 'file', content: { type: 'file', filename: 'node-api-sample.zip', url: 'https://files.example.com/node-api-sample.zip' } },
 
     // Course 3: PostgreSQL Fundamentals
     { courseid: 3, name: 'SQL: JOINy w praktyce', type: 'text', content: { type: 'text', difficulty: 'beginner', topics: ['joins','select'], body: 'Omówienie INNER/LEFT/RIGHT JOIN z przykładami zapytań.' } },
     { courseid: 3, name: 'Tworzenie tabel i typy danych', type: 'article', content: { type: 'text', difficulty: 'beginner', topics: ['create table','types'], body: 'Definiowanie schematu, typów kolumn i ograniczeń.' } },
     { courseid: 3, name: 'Indeksy i wydajność', type: 'text', content: { type: 'text', difficulty: 'intermediate', topics: ['indexes','query plan'], body: 'Kiedy używać indeksów i jak czytać plan zapytania.' } },
-    { courseid: 3, name: 'Quiz: Normalizacja baz danych', type: 'quiz', content: { type: 'quiz', difficulty: 'beginner', questions: [{ q: 'Co opisuje 3NF?', a: ['Trzecią postać normalną','Rodzaj indeksu','Typ kolumny'], correct: 0 }] } },
     { courseid: 3, name: 'Zestaw zapytań przykładowych', type: 'file', content: { type: 'file', filename: 'sql-examples.sql', url: 'https://files.example.com/sql-examples.sql' } },
 
     // Course 4: Docker & Containers
@@ -217,184 +214,193 @@ async function main() {
     { courseid: 5, name: 'Kompozycja komponentów', type: 'text', content: { type: 'text', difficulty: 'intermediate', topics: ['composition','children','api design'], body: 'Jak projektować komponenty wielokrotnego użytku z wykorzystaniem composition i props.children.' } },
     { courseid: 5, name: 'Custom Hooks w praktyce (wideo)', type: 'video', content: { type: 'video', difficulty: 'intermediate', duration: 1120, url: 'https://videos.example.com/advanced-react-hooks.mp4' } },
     { courseid: 5, name: 'Render Props i Compound Components', type: 'text', content: { type: 'text', difficulty: 'intermediate', topics: ['render props','compound components','state sharing'], body: 'Porównanie dwóch popularnych wzorców organizacji złożonych interfejsów w React.' } },
-    { courseid: 5, name: 'Quiz: Advanced React Patterns', type: 'quiz', content: { type: 'quiz', difficulty: 'intermediate', questions: [{ q: 'Kiedy warto użyć custom hooka zamiast render props?', a: ['Gdy chcemy współdzielić logikę bez narzucania struktury UI','Zawsze zamiast komponentu funkcyjnego','Tylko przy klasowych komponentach'], correct: 0 }] } },
     { courseid: 5, name: 'Przykładowy pakiet komponentów', type: 'file', content: { type: 'file', filename: 'react-component-kit.zip', url: 'https://files.example.com/react-component-kit.zip' } },
 
     // Course 6: TypeScript for JS Developers
     { courseid: 6, name: 'Wprowadzenie do TypeScript', type: 'text', content: { type: 'text', difficulty: 'beginner', topics: ['types','interfaces'], body: 'Podstawowe typy, interfejsy i konfiguracja projektu TypeScript.' } },
     { courseid: 6, name: 'Konfiguracja tsconfig', type: 'article', content: { type: 'text', difficulty: 'beginner', topics: ['tsconfig'], body: 'Omówienie najważniejszych opcji tsconfig.json.' } },
     { courseid: 6, name: 'Generics i zaawansowane typy (wideo)', type: 'video', content: { type: 'video', difficulty: 'intermediate', duration: 850, url: 'https://videos.example.com/ts-generics.mp4' } },
-    { courseid: 6, name: 'Quiz: Typy i interfejsy', type: 'quiz', content: { type: 'quiz', difficulty: 'beginner', questions: [{ q: 'Do czego służy interface w TypeScript?', a: ['Do opisania kształtu obiektu','Do tworzenia hooków','Do stylowania komponentów'], correct: 0 }] } },
     { courseid: 6, name: 'Przykładowy projekt TypeScript', type: 'file', content: { type: 'file', filename: 'ts-sample.zip', url: 'https://files.example.com/ts-sample.zip' } },
 
     // Course 7: Docker & Containers (duplicate from earlier author mapping) - using courseid 7 for UI/UX earlier, but following list
     { courseid: 7, name: 'UI Patterns for Components', type: 'text', content: { type: 'text', difficulty: 'beginner', topics: ['ui','patterns'], body: 'Wzorce interfejsu: atomy, molekuły, organizmy.' } },
     { courseid: 7, name: 'Design Tokens', type: 'article', content: { type: 'text', difficulty: 'intermediate', topics: ['design tokens','theming'], body: 'Jak używać design tokens do spójnego stylowania.' } },
     { courseid: 7, name: 'A/B Testing podstawy (wideo)', type: 'video', content: { type: 'video', difficulty: 'beginner', duration: 600, url: 'https://videos.example.com/ab-testing-basics.mp4' } },
-    { courseid: 7, name: 'Quiz: UX heuristics', type: 'quiz', content: { type: 'quiz', difficulty: 'beginner', questions: [{ q: 'Co opisuje heurystyka Nielsena?', a: ['Zbiór zasad użyteczności','Typ bazy danych','Sposób renderowania'], correct: 0 }] } },
     { courseid: 7, name: 'UX Research checklist', type: 'file', content: { type: 'file', filename: 'ux-research-checklist.pdf', url: 'https://files.example.com/ux-research-checklist.pdf' } },
 
     // Course 8: Data Modeling with SQL
     { courseid: 8, name: 'Modelowanie danych: ERD', type: 'text', content: { type: 'text', difficulty: 'beginner', topics: ['erd','modeling'], body: 'Jak tworzyć diagramy ER i mapować encje na tabele.' } },
     { courseid: 8, name: 'Normalizacja przykład', type: 'article', content: { type: 'text', difficulty: 'intermediate', topics: ['normalization'], body: 'Przykłady normalizacji od 1NF do 3NF.' } },
     { courseid: 8, name: 'Query tuning (wideo)', type: 'video', content: { type: 'video', difficulty: 'intermediate', duration: 720, url: 'https://videos.example.com/query-tuning.mp4' } },
-    { courseid: 8, name: 'Quiz: Modelowanie ER', type: 'quiz', content: { type: 'quiz', difficulty: 'beginner', questions: [{ q: 'Co reprezentuje encja?', a: ['Obiekt domenowy','Typ indeksu','Kolor UI'], correct: 0 }] } },
     { courseid: 8, name: 'Przykładowe diagramy ER', type: 'file', content: { type: 'file', filename: 'erd-examples.pdf', url: 'https://files.example.com/erd-examples.pdf' } },
 
     // Course 9: UI/UX Essentials
     { courseid: 9, name: 'Zasady dostępności (A11Y)', type: 'slides', content: { type: 'slides', difficulty: 'beginner', url: 'https://slides.example.com/accessibility-a11y.pdf', notes: 'Najważniejsze wytyczne i checklisty.' } },
     { courseid: 9, name: 'Kontrast i kolor', type: 'article', content: { type: 'text', difficulty: 'beginner', topics: ['contrast','color'], body: 'Dlaczego kontrast jest ważny i jak go mierzyć.' } },
     { courseid: 9, name: 'Tworzenie prototypów', type: 'video', content: { type: 'video', difficulty: 'beginner', duration: 540, url: 'https://videos.example.com/prototyping.mp4' } },
-    { courseid: 9, name: 'Quiz: A11Y podstawy', type: 'quiz', content: { type: 'quiz', difficulty: 'beginner', questions: [{ q: 'Co oznacza A11Y?', a: ['Accessibility','Autonomy','Analytics'], correct: 0 }] } },
     { courseid: 9, name: 'Zasoby: pattern library', type: 'file', content: { type: 'file', filename: 'pattern-library.zip', url: 'https://files.example.com/pattern-library.zip' } },
 
     // Course 10: Web Security Basics
     { courseid: 10, name: 'Podstawowe ataki sieciowe', type: 'text', content: { type: 'text', difficulty: 'beginner', topics: ['xss','csrf','injection'], body: 'Przykłady XSS, CSRF i podstawowych środków zaradczych.' } },
     { courseid: 10, name: 'Bezpieczne przechowywanie haseł', type: 'article', content: { type: 'text', difficulty: 'intermediate', topics: ['bcrypt','salt'], body: 'Dobre praktyki hashowania haseł i zarządzania sekretami.' } },
     { courseid: 10, name: 'HTTPS i certyfikaty (wideo)', type: 'video', content: { type: 'video', difficulty: 'beginner', duration: 420, url: 'https://videos.example.com/https-basics.mp4' } },
-    { courseid: 10, name: 'Quiz: Podstawy bezpieczeństwa', type: 'quiz', content: { type: 'quiz', difficulty: 'beginner', questions: [{ q: 'Co to XSS?', a: ['Cross-Site Scripting','Typ bazy danych','Sposób testowania'], correct: 0 }] } },
     { courseid: 10, name: 'Lista kontrolna bezpieczeństwa', type: 'file', content: { type: 'file', filename: 'security-checklist.pdf', url: 'https://files.example.com/security-checklist.pdf' } },
 
     // Course 11: Frontend Performance Tuning
     { courseid: 11, name: 'Optymalizacja ładowania', type: 'text', content: { type: 'text', difficulty: 'intermediate', topics: ['lazy loading','code splitting'], body: 'Techniki optymalizacji ładowania zasobów frontendowych.' } },
     { courseid: 11, name: 'Analiza bundle', type: 'article', content: { type: 'text', difficulty: 'intermediate', topics: ['bundle','webpack'], body: 'Jak analizować i zmniejszać rozmiar paczki.' } },
     { courseid: 11, name: 'Krytyczne renderowanie (wideo)', type: 'video', content: { type: 'video', difficulty: 'intermediate', duration: 780, url: 'https://videos.example.com/critical-rendering.mp4' } },
-    { courseid: 11, name: 'Quiz: Performance basics', type: 'quiz', content: { type: 'quiz', difficulty: 'beginner', questions: [{ q: 'Co to lazy loading?', a: ['Ładowanie gdy potrzebne','Szybsze kompilowanie','Typ bazy danych'], correct: 0 }] } },
     { courseid: 11, name: 'Przykładowe narzędzia do profilowania', type: 'file', content: { type: 'file', filename: 'perf-tools.txt', url: 'https://files.example.com/perf-tools.txt' } },
 
     // Course 12: Testing with Jest
     { courseid: 12, name: 'Pisanie testów jednostkowych', type: 'video', content: { type: 'video', difficulty: 'beginner', duration: 640, url: 'https://videos.example.com/jest-getting-started.mp4' } },
     { courseid: 12, name: 'Mockowanie i asercje', type: 'text', content: { type: 'text', difficulty: 'intermediate', topics: ['mocks','spies'], body: 'Jak mockować zależności oraz pisać stabilne asercje.' } },
     { courseid: 12, name: 'Testy integracyjne', type: 'article', content: { type: 'text', difficulty: 'intermediate', topics: ['integration','e2e'], body: 'Różnice między testami jednostkowymi i integracyjnymi oraz przykłady.' } },
-    { courseid: 12, name: 'Quiz: Testowanie w JS', type: 'quiz', content: { type: 'quiz', difficulty: 'beginner', questions: [{ q: 'Co sprawdza test jednostkowy?', a: ['Pojedynczą jednostkę kodu','Integrację systemu','UI w przeglądarce'], correct: 0 }] } },
     { courseid: 12, name: 'Przykłady konfiguracji Jest', type: 'file', content: { type: 'file', filename: 'jest.config.js', url: 'https://files.example.com/jest.config.js' } },
 
     // Course 13: CI/CD with GitHub Actions
     { courseid: 13, name: 'CI/CD: przykładowy workflow', type: 'file', content: { type: 'file', filename: 'github-actions.yml', url: 'https://files.example.com/github-actions-sample.yml' } },
     { courseid: 13, name: 'Testy i deployment', type: 'article', content: { type: 'text', difficulty: 'intermediate', topics: ['ci','deploy'], body: 'Jak zintegrować testy z pipeline i automatyczny deployment.' } },
     { courseid: 13, name: 'Wersjonowanie i semver (wideo)', type: 'video', content: { type: 'video', difficulty: 'beginner', duration: 480, url: 'https://videos.example.com/semver-basics.mp4' } },
-    { courseid: 13, name: 'Quiz: CI/CD concepts', type: 'quiz', content: { type: 'quiz', difficulty: 'beginner', questions: [{ q: 'Co oznacza CI?', a: ['Continuous Integration','Code Inspection','Cloud Infrastructure'], correct: 0 }] } },
     { courseid: 13, name: 'Przykładowe skrypty deploy', type: 'file', content: { type: 'file', filename: 'deploy-scripts.zip', url: 'https://files.example.com/deploy-scripts.zip' } },
 
     // Course 14: Kubernetes Basics
     { courseid: 14, name: 'Kubernetes: zasoby podstawowe', type: 'text', content: { type: 'text', difficulty: 'intermediate', topics: ['pod','service','deployment'], body: 'Opis obiektów Kubernetes i ich zastosowań.' } },
     { courseid: 14, name: 'Deployments i skalowanie', type: 'article', content: { type: 'text', difficulty: 'intermediate', topics: ['scaling'], body: 'Jak definiować Deployment i skalować aplikacje.' } },
     { courseid: 14, name: 'Kubectl cheat sheet (wideo)', type: 'video', content: { type: 'video', difficulty: 'beginner', duration: 420, url: 'https://videos.example.com/kubectl-cheatsheet.mp4' } },
-    { courseid: 14, name: 'Quiz: Kubernetes basics', type: 'quiz', content: { type: 'quiz', difficulty: 'beginner', questions: [{ q: 'Co to jest Pod?', a: ['Najmniejsza jednostka w K8s','Typ bazy danych','Sposób logowania'], correct: 0 }] } },
     { courseid: 14, name: 'Przykładowe manifesty', type: 'file', content: { type: 'file', filename: 'k8s-manifests.zip', url: 'https://files.example.com/k8s-manifests.zip' } },
 
     // Course 15: GraphQL API Design
     { courseid: 15, name: 'GraphQL: podstawy schematu', type: 'text', content: { type: 'text', difficulty: 'beginner', topics: ['schema','queries','mutations'], body: 'Jak projektować schemat GraphQL i definicje typów.' } },
     { courseid: 15, name: 'Resolvers i DataLoader', type: 'article', content: { type: 'text', difficulty: 'intermediate', topics: ['resolvers','dataloader'], body: 'Optymalizacje resolverów i zapobieganie N+1.' } },
     { courseid: 15, name: 'Security w GraphQL (wideo)', type: 'video', content: { type: 'video', difficulty: 'intermediate', duration: 600, url: 'https://videos.example.com/graphql-security.mp4' } },
-    { courseid: 15, name: 'Quiz: GraphQL concepts', type: 'quiz', content: { type: 'quiz', difficulty: 'beginner', questions: [{ q: 'Czym jest resolver?', a: ['Funkcja odpowiadająca za zwrócenie danych','Typ bazy danych','Sposób testowania'], correct: 0 }] } },
     { courseid: 15, name: 'Przykładowy serwer GraphQL', type: 'file', content: { type: 'file', filename: 'graphql-server-sample.zip', url: 'https://files.example.com/graphql-server-sample.zip' } },
 
     // Course 16: Advanced TypeScript
     { courseid: 16, name: 'Zaawansowane typy', type: 'text', content: { type: 'text', difficulty: 'advanced', topics: ['conditional types','mapped types'], body: 'Conditional i mapped types wraz z przykładami.' } },
     { courseid: 16, name: 'Type inference i narzędzia', type: 'article', content: { type: 'text', difficulty: 'advanced', topics: ['inference','tools'], body: 'Jak czytać i poprawiać inferencję typów.' } },
     { courseid: 16, name: 'Praktyczne generics (wideo)', type: 'video', content: { type: 'video', difficulty: 'advanced', duration: 900, url: 'https://videos.example.com/ts-advanced-generics.mp4' } },
-    { courseid: 16, name: 'Quiz: Advanced TS', type: 'quiz', content: { type: 'quiz', difficulty: 'advanced', questions: [{ q: 'Co to są conditional types?', a: ['Typy zależne od warunku','Framework CSS','Sposób bundlingu'], correct: 0 }] } },
     { courseid: 16, name: 'Repozytorium przykładów TS', type: 'file', content: { type: 'file', filename: 'ts-advanced-examples.zip', url: 'https://files.example.com/ts-advanced-examples.zip' } },
 
     // Course 17: Accessibility Fundamentals
     { courseid: 17, name: 'Wprowadzenie do dostępności', type: 'text', content: { type: 'text', difficulty: 'beginner', topics: ['a11y','aria'], body: 'Podstawowe role ARIA i znaczniki poprawiające dostępność.' } },
     { courseid: 17, name: 'Semantyczny HTML', type: 'article', content: { type: 'text', difficulty: 'beginner', topics: ['html','semantics'], body: 'Jak pisać semantyczny HTML dla lepszej dostępności.' } },
     { courseid: 17, name: 'Testy automatyczne a11y (wideo)', type: 'video', content: { type: 'video', difficulty: 'beginner', duration: 480, url: 'https://videos.example.com/a11y-testing.mp4' } },
-    { courseid: 17, name: 'Quiz: Accessibility basics', type: 'quiz', content: { type: 'quiz', difficulty: 'beginner', questions: [{ q: 'Co to ARIA?', a: ['Accessible Rich Internet Applications','Typ bazy danych','Sposób formatowania'], correct: 0 }] } },
     { courseid: 17, name: 'Checklist a11y', type: 'file', content: { type: 'file', filename: 'a11y-checklist.pdf', url: 'https://files.example.com/a11y-checklist.pdf' } },
 
     // Course 18: Design Systems
     { courseid: 18, name: 'Wprowadzenie do design systems', type: 'text', content: { type: 'text', difficulty: 'beginner', topics: ['design system','components'], body: 'Co to jest design system i dlaczego warto go mieć.' } },
     { courseid: 18, name: 'Tokeny i theming', type: 'article', content: { type: 'text', difficulty: 'intermediate', topics: ['tokens','theming'], body: 'Zarządzanie kolorami i spacingiem przez tokeny.' } },
     { courseid: 18, name: 'Biblioteka komponentów (wideo)', type: 'video', content: { type: 'video', difficulty: 'intermediate', duration: 700, url: 'https://videos.example.com/design-system-library.mp4' } },
-    { courseid: 18, name: 'Quiz: Design system concepts', type: 'quiz', content: { type: 'quiz', difficulty: 'beginner', questions: [{ q: 'Co to design token?', a: ['Abstrakcja wartości projektowych','Typ testu','Sposób komunikacji'], correct: 0 }] } },
     { courseid: 18, name: 'Pattern library download', type: 'file', content: { type: 'file', filename: 'pattern-library.zip', url: 'https://files.example.com/pattern-library-v2.zip' } },
 
     // Course 19: Refactoring Legacy Code
     { courseid: 19, name: 'Podejścia do refaktoryzacji', type: 'text', content: { type: 'text', difficulty: 'intermediate', topics: ['refactor','tech debt'], body: 'Strategie bezpiecznej refaktoryzacji kodu.' } },
     { courseid: 19, name: 'Test-driven refactor', type: 'article', content: { type: 'text', difficulty: 'intermediate', topics: ['tdd','refactor'], body: 'Jak pisać testy przed refaktoryzacją i dlaczego to pomaga.' } },
     { courseid: 19, name: 'Case study (wideo)', type: 'video', content: { type: 'video', difficulty: 'intermediate', duration: 820, url: 'https://videos.example.com/refactor-case-study.mp4' } },
-    { courseid: 19, name: 'Quiz: Refactoring', type: 'quiz', content: { type: 'quiz', difficulty: 'intermediate', questions: [{ q: 'Jaki jest pierwszy krok refaktoryzacji?', a: ['Dodać testy','Usunąć kod','Zmienić API'], correct: 0 }] } },
     { courseid: 19, name: 'Przykłady refactor pull requests', type: 'file', content: { type: 'file', filename: 'refactor-prs.zip', url: 'https://files.example.com/refactor-prs.zip' } },
 
     // Course 20: Introduction to DevOps
     { courseid: 20, name: 'Wprowadzenie do DevOps', type: 'text', content: { type: 'text', difficulty: 'beginner', topics: ['devops','culture'], body: 'Podstawowe koncepcje DevOps i współpraca zespołów.' } },
     { courseid: 20, name: 'Monitoring i alerty', type: 'article', content: { type: 'text', difficulty: 'intermediate', topics: ['monitoring','alerts'], body: 'Najlepsze praktyki monitorowania aplikacji i konfiguracji alertów.' } },
     { courseid: 20, name: 'CI/CD overview (wideo)', type: 'video', content: { type: 'video', difficulty: 'beginner', duration: 560, url: 'https://videos.example.com/devops-ci-cd.mp4' } },
-    { courseid: 20, name: 'Quiz: DevOps basics', type: 'quiz', content: { type: 'quiz', difficulty: 'beginner', questions: [{ q: 'Co oznacza CI?', a: ['Continuous Integration','Code Inspection','Cloud Initiative'], correct: 0 }] } },
     { courseid: 20, name: 'DevOps checklist', type: 'file', content: { type: 'file', filename: 'devops-checklist.pdf', url: 'https://files.example.com/devops-checklist.pdf' } },
 
     // Course 21: Data Structures in JS
     { courseid: 21, name: 'Tablice i listy', type: 'text', content: { type: 'text', difficulty: 'beginner', topics: ['arrays','lists'], body: 'Przegląd podstawowych struktur danych w JS.' } },
     { courseid: 21, name: 'Stosy i kolejki', type: 'article', content: { type: 'text', difficulty: 'beginner', topics: ['stack','queue'], body: 'Implementacje stosu i kolejki w JS.' } },
     { courseid: 21, name: 'Algorytmy sortowania (wideo)', type: 'video', content: { type: 'video', difficulty: 'intermediate', duration: 900, url: 'https://videos.example.com/sorting-algorithms.mp4' } },
-    { courseid: 21, name: 'Quiz: Data structures', type: 'quiz', content: { type: 'quiz', difficulty: 'beginner', questions: [{ q: 'Co to LIFO?', a: ['Last In First Out','Longest In First Out','Lightweight Input Format'], correct: 0 }] } },
     { courseid: 21, name: 'Zestaw implementacji', type: 'file', content: { type: 'file', filename: 'data-structures-js.zip', url: 'https://files.example.com/data-structures-js.zip' } },
 
     // Course 22: Secure Authentication
     { courseid: 22, name: 'Wprowadzenie do uwierzytelniania', type: 'text', content: { type: 'text', difficulty: 'beginner', topics: ['auth','sessions'], body: 'Różnice między sesjami a tokenami.' } },
     { courseid: 22, name: 'OAuth2 i OpenID Connect', type: 'article', content: { type: 'text', difficulty: 'intermediate', topics: ['oauth2','oidc'], body: 'Jak działa OAuth2 i kiedy używać OIDC.' } },
     { courseid: 22, name: 'Bezpieczne session cookies (wideo)', type: 'video', content: { type: 'video', difficulty: 'intermediate', duration: 540, url: 'https://videos.example.com/sessions-security.mp4' } },
-    { courseid: 22, name: 'Quiz: Authentication basics', type: 'quiz', content: { type: 'quiz', difficulty: 'beginner', questions: [{ q: 'Co to JWT?', a: ['JSON Web Token','Java Web Tool','Joint Web Transaction'], correct: 0 }] } },
     { courseid: 22, name: 'Przykładowa konfiguracja OAuth', type: 'file', content: { type: 'file', filename: 'oauth-config-example.json', url: 'https://files.example.com/oauth-config-example.json' } },
 
     // Course 23: Performance Monitoring
     { courseid: 23, name: 'Wprowadzenie do monitoringu', type: 'text', content: { type: 'text', difficulty: 'beginner', topics: ['monitoring','metrics'], body: 'Podstawy METRICS, logs i tracing.' } },
     { courseid: 23, name: 'Prometheus i Grafana', type: 'article', content: { type: 'text', difficulty: 'intermediate', topics: ['prometheus','grafana'], body: 'Jak zbierać metryki i tworzyć dashboardy.' } },
     { courseid: 23, name: 'Distributed tracing (wideo)', type: 'video', content: { type: 'video', difficulty: 'advanced', duration: 780, url: 'https://videos.example.com/distributed-tracing.mp4' } },
-    { courseid: 23, name: 'Quiz: Monitoring concepts', type: 'quiz', content: { type: 'quiz', difficulty: 'beginner', questions: [{ q: 'Co to tracing?', a: ['Śledzenie żądań przez system','Typ bazy danych','Framework testowy'], correct: 0 }] } },
     { courseid: 23, name: 'Eksportery i konfiguracje', type: 'file', content: { type: 'file', filename: 'monitoring-config.zip', url: 'https://files.example.com/monitoring-config.zip' } },
 
     // Course 24: Serverless Patterns
     { courseid: 24, name: 'Serverless: wprowadzenie', type: 'text', content: { type: 'text', difficulty: 'beginner', topics: ['serverless','functions'], body: 'Kiedy używać serverless i jakie są kompromisy.' } },
     { courseid: 24, name: 'Funkcje i cold starts', type: 'article', content: { type: 'text', difficulty: 'intermediate', topics: ['cold start','performance'], body: 'Jak minimalizować wpływ cold starts na aplikację.' } },
     { courseid: 24, name: 'Architectures for serverless (wideo)', type: 'video', content: { type: 'video', difficulty: 'intermediate', duration: 660, url: 'https://videos.example.com/serverless-arch.mp4' } },
-    { courseid: 24, name: 'Quiz: Serverless basics', type: 'quiz', content: { type: 'quiz', difficulty: 'beginner', questions: [{ q: 'Co to cold start?', a: ['Opóźnienie przy pierwszym uruchomieniu funkcji','Typ testu','Sposób deploy'], correct: 0 }] } },
     { courseid: 24, name: 'Przykładowe funkcje', type: 'file', content: { type: 'file', filename: 'serverless-examples.zip', url: 'https://files.example.com/serverless-examples.zip' } },
 
     // Course 25: Microservices with NestJS
     { courseid: 25, name: 'Wprowadzenie do NestJS', type: 'text', content: { type: 'text', difficulty: 'beginner', topics: ['nestjs','architecture'], body: 'Podstawy architektury NestJS i modułów.' } },
     { courseid: 25, name: 'Komunikacja między usługami', type: 'article', content: { type: 'text', difficulty: 'intermediate', topics: ['rpc','messaging'], body: 'Wzorce komunikacji: REST, gRPC, message broker.' } },
     { courseid: 25, name: 'CQRS i Event Sourcing (wideo)', type: 'video', content: { type: 'video', difficulty: 'advanced', duration: 900, url: 'https://videos.example.com/cqrs-event-sourcing.mp4' } },
-    { courseid: 25, name: 'Quiz: Microservices patterns', type: 'quiz', content: { type: 'quiz', difficulty: 'intermediate', questions: [{ q: 'Co to jest saga pattern?', a: ['Koordynacja transakcji rozproszonych','Typ indeksu','Sposób deploy'], correct: 0 }] } },
     { courseid: 25, name: 'Sample microservice repo', type: 'file', content: { type: 'file', filename: 'nestjs-microservice-sample.zip', url: 'https://files.example.com/nestjs-microservice-sample.zip' } },
 
     // Course 26: Postgres Advanced
     { courseid: 26, name: 'Zaawansowane typy w Postgres', type: 'text', content: { type: 'text', difficulty: 'advanced', topics: ['jsonb','arrays'], body: 'Wykorzystanie JSONB, tablic i typów niestandardowych.' } },
     { courseid: 26, name: 'Funkcje i procedury', type: 'article', content: { type: 'text', difficulty: 'advanced', topics: ['functions','procedures'], body: 'Tworzenie funkcji PL/pgSQL i ich zastosowania.' } },
     { courseid: 26, name: 'Replikacja i HA (wideo)', type: 'video', content: { type: 'video', difficulty: 'advanced', duration: 960, url: 'https://videos.example.com/postgres-replication.mp4' } },
-    { courseid: 26, name: 'Quiz: Postgres internals', type: 'quiz', content: { type: 'quiz', difficulty: 'advanced', questions: [{ q: 'Co to MVCC?', a: ['Multi-Version Concurrency Control','Model Version Control','Metric Versioning'], correct: 0 }] } },
     { courseid: 26, name: 'Zestaw skryptów DBA', type: 'file', content: { type: 'file', filename: 'postgres-dba-scripts.zip', url: 'https://files.example.com/postgres-dba-scripts.zip' } },
 
     // Course 27: Redis for Caching
     { courseid: 27, name: 'Wprowadzenie do Redis', type: 'text', content: { type: 'text', difficulty: 'beginner', topics: ['redis','cache'], body: 'Podstawy modelu klucz-wartość i użycia jako cache.' } },
     { courseid: 27, name: 'Schematy wygaśnięć i TTL', type: 'article', content: { type: 'text', difficulty: 'intermediate', topics: ['ttl','eviction'], body: 'Zarządzanie czasem życia kluczy i polityki eviction.' } },
     { courseid: 27, name: 'Redis jako broker wiadomości (wideo)', type: 'video', content: { type: 'video', difficulty: 'intermediate', duration: 600, url: 'https://videos.example.com/redis-broker.mp4' } },
-    { courseid: 27, name: 'Quiz: Redis basics', type: 'quiz', content: { type: 'quiz', difficulty: 'beginner', questions: [{ q: 'Czy Redis jest bazą danych?', a: ['Tak, klucz-wartość','Nie, to narzędzie CI','Nie, to framework frontendowy'], correct: 0 }] } },
     { courseid: 27, name: 'Skrypty i konfiguracje Redis', type: 'file', content: { type: 'file', filename: 'redis-scripts.zip', url: 'https://files.example.com/redis-scripts.zip' } },
 
     // Course 28: Docker Compose in Practice
     { courseid: 28, name: 'Docker Compose: podstawy', type: 'text', content: { type: 'text', difficulty: 'beginner', topics: ['compose','services'], body: 'Jak definiować usługi w docker-compose i powiązania sieciowe.' } },
     { courseid: 28, name: 'Zależności usług', type: 'article', content: { type: 'text', difficulty: 'intermediate', topics: ['depends_on','healthcheck'], body: 'Jak zarządzać kolejnością uruchomienia i healthchecks.' } },
     { courseid: 28, name: 'Przykłady docker-compose (wideo)', type: 'video', content: { type: 'video', difficulty: 'beginner', duration: 540, url: 'https://videos.example.com/docker-compose-examples.mp4' } },
-    { courseid: 28, name: 'Quiz: Compose basics', type: 'quiz', content: { type: 'quiz', difficulty: 'beginner', questions: [{ q: 'Co robi docker-compose up?', a: ['Uruchamia zdefiniowane usługi','Resetuje system','Instaluje zależności'], correct: 0 }] } },
     { courseid: 28, name: 'Repo z przykładami', type: 'file', content: { type: 'file', filename: 'compose-examples.zip', url: 'https://files.example.com/compose-examples.zip' } },
 
     // Course 29: UX Research Basics
     { courseid: 29, name: 'Metody badawcze UX', type: 'text', content: { type: 'text', difficulty: 'beginner', topics: ['interviews','surveys'], body: 'Przegląd metod jakościowych i ilościowych w badaniach UX.' } },
     { courseid: 29, name: 'Analiza wyników', type: 'article', content: { type: 'text', difficulty: 'intermediate', topics: ['analysis','synthesis'], body: 'Jak analizować dane i tworzyć insighty użytkowników.' } },
     { courseid: 29, name: 'Moderowane testy użyteczności (wideo)', type: 'video', content: { type: 'video', difficulty: 'beginner', duration: 480, url: 'https://videos.example.com/moderated-usability.mp4' } },
-    { courseid: 29, name: 'Quiz: UX research', type: 'quiz', content: { type: 'quiz', difficulty: 'beginner', questions: [{ q: 'Co to persona?', a: ['Archetyp użytkownika','Typ pliku','Sposób deploy'], correct: 0 }] } },
     { courseid: 29, name: 'Szablony wywiadów', type: 'file', content: { type: 'file', filename: 'interview-templates.docx', url: 'https://files.example.com/interview-templates.docx' } },
 
     // Course 30: Intro to Machine Learning
     { courseid: 30, name: 'Wprowadzenie do ML', type: 'text', content: { type: 'text', difficulty: 'beginner', topics: ['ml','supervised'], body: 'Podstawowe pojęcia: modele nadzorowane i nienadzorowane.' } },
     { courseid: 30, name: 'Ekstrakcja cech', type: 'article', content: { type: 'text', difficulty: 'intermediate', topics: ['feature engineering'], body: 'Techniki przygotowania cech dla modeli ML.' } },
     { courseid: 30, name: 'Trening modelu (wideo)', type: 'video', content: { type: 'video', difficulty: 'intermediate', duration: 920, url: 'https://videos.example.com/ml-training.mp4' } },
-    { courseid: 30, name: 'Quiz: ML basics', type: 'quiz', content: { type: 'quiz', difficulty: 'beginner', questions: [{ q: 'Co to supervised learning?', a: ['Uczenie z etykietami','Uczenie bez etykiet','Rodzaj bazy danych'], correct: 0 }] } },
     { courseid: 30, name: 'Zestaw danych przykładowych', type: 'file', content: { type: 'file', filename: 'ml-sample-dataset.csv', url: 'https://files.example.com/ml-sample-dataset.csv' } },
   ];
+
+  const quizzes = [
+	
+    { courseid: 1, name: 'Quiz: Podstawy React', type: 'quiz', content: { type: 'quiz', difficulty: 'beginner', questions: [{ q: 'Co to JSX?', a: ['Rozszerzenie JavaScript do opisu UI','Serwer HTTP','Biblioteka stanów'], correct: 0 }, { q: 'Jak przekazywane są dane do komponentu?', a: ['Przez props','Przez SQL','Przez CSS'], correct: 0 }] } },
+    { courseid: 2, name: 'Quiz: REST vs GraphQL', type: 'quiz', content: { type: 'quiz', difficulty: 'beginner', questions: [{ q: 'Które stwierdzenie opisuje GraphQL?', a: ['Klient precyzuje strukturę odpowiedzi','To typ bazy danych','To framework CSS'], correct: 0 }] } },
+    { courseid: 3, name: 'Quiz: Normalizacja baz danych', type: 'quiz', content: { type: 'quiz', difficulty: 'beginner', questions: [{ q: 'Co opisuje 3NF?', a: ['Trzecią postać normalną','Rodzaj indeksu','Typ kolumny'], correct: 0 }] } },
+    { courseid: 5, name: 'Quiz: Advanced React Patterns', type: 'quiz', content: { type: 'quiz', difficulty: 'intermediate', questions: [{ q: 'Kiedy warto użyć custom hooka zamiast render props?', a: ['Gdy chcemy współdzielić logikę bez narzucania struktury UI','Zawsze zamiast komponentu funkcyjnego','Tylko przy klasowych komponentach'], correct: 0 }] } },
+    { courseid: 6, name: 'Quiz: Typy i interfejsy', type: 'quiz', content: { type: 'quiz', difficulty: 'beginner', questions: [{ q: 'Do czego służy interface w TypeScript?', a: ['Do opisania kształtu obiektu','Do tworzenia hooków','Do stylowania komponentów'], correct: 0 }] } },
+    { courseid: 7, name: 'Quiz: UX heuristics', type: 'quiz', content: { type: 'quiz', difficulty: 'beginner', questions: [{ q: 'Co opisuje heurystyka Nielsena?', a: ['Zbiór zasad użyteczności','Typ bazy danych','Sposób renderowania'], correct: 0 }] } },
+    { courseid: 8, name: 'Quiz: Modelowanie ER', type: 'quiz', content: { type: 'quiz', difficulty: 'beginner', questions: [{ q: 'Co reprezentuje encja?', a: ['Obiekt domenowy','Typ indeksu','Kolor UI'], correct: 0 }] } },
+    { courseid: 9, name: 'Quiz: A11Y podstawy', type: 'quiz', content: { type: 'quiz', difficulty: 'beginner', questions: [{ q: 'Co oznacza A11Y?', a: ['Accessibility','Autonomy','Analytics'], correct: 0 }] } },
+    { courseid: 10, name: 'Quiz: Podstawy bezpieczeństwa', type: 'quiz', content: { type: 'quiz', difficulty: 'beginner', questions: [{ q: 'Co to XSS?', a: ['Cross-Site Scripting','Typ bazy danych','Sposób testowania'], correct: 0 }] } },
+    { courseid: 11, name: 'Quiz: Performance basics', type: 'quiz', content: { type: 'quiz', difficulty: 'beginner', questions: [{ q: 'Co to lazy loading?', a: ['Ładowanie gdy potrzebne','Szybsze kompilowanie','Typ bazy danych'], correct: 0 }] } },
+    { courseid: 12, name: 'Quiz: Testowanie w JS', type: 'quiz', content: { type: 'quiz', difficulty: 'beginner', questions: [{ q: 'Co sprawdza test jednostkowy?', a: ['Pojedynczą jednostkę kodu','Integrację systemu','UI w przeglądarce'], correct: 0 }] } },
+    { courseid: 13, name: 'Quiz: CI/CD concepts', type: 'quiz', content: { type: 'quiz', difficulty: 'beginner', questions: [{ q: 'Co oznacza CI?', a: ['Continuous Integration','Code Inspection','Cloud Infrastructure'], correct: 0 }] } },
+    { courseid: 14, name: 'Quiz: Kubernetes basics', type: 'quiz', content: { type: 'quiz', difficulty: 'beginner', questions: [{ q: 'Co to jest Pod?', a: ['Najmniejsza jednostka w K8s','Typ bazy danych','Sposób logowania'], correct: 0 }] } },
+    { courseid: 15, name: 'Quiz: GraphQL concepts', type: 'quiz', content: { type: 'quiz', difficulty: 'beginner', questions: [{ q: 'Czym jest resolver?', a: ['Funkcja odpowiadająca za zwrócenie danych','Typ bazy danych','Sposób testowania'], correct: 0 }] } },
+    { courseid: 16, name: 'Quiz: Advanced TS', type: 'quiz', content: { type: 'quiz', difficulty: 'advanced', questions: [{ q: 'Co to są conditional types?', a: ['Typy zależne od warunku','Framework CSS','Sposób bundlingu'], correct: 0 }] } },
+    { courseid: 17, name: 'Quiz: Accessibility basics', type: 'quiz', content: { type: 'quiz', difficulty: 'beginner', questions: [{ q: 'Co to ARIA?', a: ['Accessible Rich Internet Applications','Typ bazy danych','Sposób formatowania'], correct: 0 }] } },
+    { courseid: 18, name: 'Quiz: Design system concepts', type: 'quiz', content: { type: 'quiz', difficulty: 'beginner', questions: [{ q: 'Co to design token?', a: ['Abstrakcja wartości projektowych','Typ testu','Sposób komunikacji'], correct: 0 }] } },
+    { courseid: 19, name: 'Quiz: Refactoring', type: 'quiz', content: { type: 'quiz', difficulty: 'intermediate', questions: [{ q: 'Jaki jest pierwszy krok refaktoryzacji?', a: ['Dodać testy','Usunąć kod','Zmienić API'], correct: 0 }] } },
+    { courseid: 20, name: 'Quiz: DevOps basics', type: 'quiz', content: { type: 'quiz', difficulty: 'beginner', questions: [{ q: 'Co oznacza CI?', a: ['Continuous Integration','Code Inspection','Cloud Initiative'], correct: 0 }] } },
+    { courseid: 21, name: 'Quiz: Data structures', type: 'quiz', content: { type: 'quiz', difficulty: 'beginner', questions: [{ q: 'Co to LIFO?', a: ['Last In First Out','Longest In First Out','Lightweight Input Format'], correct: 0 }] } },
+    { courseid: 22, name: 'Quiz: Authentication basics', type: 'quiz', content: { type: 'quiz', difficulty: 'beginner', questions: [{ q: 'Co to JWT?', a: ['JSON Web Token','Java Web Tool','Joint Web Transaction'], correct: 0 }] } },
+    { courseid: 23, name: 'Quiz: Monitoring concepts', type: 'quiz', content: { type: 'quiz', difficulty: 'beginner', questions: [{ q: 'Co to tracing?', a: ['Śledzenie żądań przez system','Typ bazy danych','Framework testowy'], correct: 0 }] } },
+    { courseid: 24, name: 'Quiz: Serverless basics', type: 'quiz', content: { type: 'quiz', difficulty: 'beginner', questions: [{ q: 'Co to cold start?', a: ['Opóźnienie przy pierwszym uruchomieniu funkcji','Typ testu','Sposób deploy'], correct: 0 }] } },
+    { courseid: 25, name: 'Quiz: Microservices patterns', type: 'quiz', content: { type: 'quiz', difficulty: 'intermediate', questions: [{ q: 'Co to jest saga pattern?', a: ['Koordynacja transakcji rozproszonych','Typ indeksu','Sposób deploy'], correct: 0 }] } },
+    { courseid: 26, name: 'Quiz: Postgres internals', type: 'quiz', content: { type: 'quiz', difficulty: 'advanced', questions: [{ q: 'Co to MVCC?', a: ['Multi-Version Concurrency Control','Model Version Control','Metric Versioning'], correct: 0 }] } },
+    { courseid: 27, name: 'Quiz: Redis basics', type: 'quiz', content: { type: 'quiz', difficulty: 'beginner', questions: [{ q: 'Czy Redis jest bazą danych?', a: ['Tak, klucz-wartość','Nie, to narzędzie CI','Nie, to framework frontendowy'], correct: 0 }] } },
+    { courseid: 28, name: 'Quiz: Compose basics', type: 'quiz', content: { type: 'quiz', difficulty: 'beginner', questions: [{ q: 'Co robi docker-compose up?', a: ['Uruchamia zdefiniowane usługi','Resetuje system','Instaluje zależności'], correct: 0 }] } },
+    { courseid: 29, name: 'Quiz: UX research', type: 'quiz', content: { type: 'quiz', difficulty: 'beginner', questions: [{ q: 'Co to persona?', a: ['Archetyp użytkownika','Typ pliku','Sposób deploy'], correct: 0 }] } },
+    { courseid: 30, name: 'Quiz: ML basics', type: 'quiz', content: { type: 'quiz', difficulty: 'beginner', questions: [{ q: 'Co to supervised learning?', a: ['Uczenie z etykietami','Uczenie bez etykiet','Rodzaj bazy danych'], correct: 0 }] } },
+  ]
+
+
 
 
   for (const m of materials) {
@@ -1354,7 +1360,50 @@ const updatedMaterials = [
     }
   }
 
-  
+  for (const q of quizzes) {
+    const mappedCourseId = coursesCreated[q.courseid - 1];
+    let quizMaterial = await prisma.coursematerials.findFirst({
+      where: { courseid: mappedCourseId, name: q.name },
+    });
+    if (!quizMaterial) {
+      quizMaterial = await prisma.coursematerials.create({
+        data: { courseid: mappedCourseId, name: q.name, type: 'quiz', content: { type: 'quiz' }, pages_count: 0 },
+      });
+    }
+
+    let page = await prisma.materialpages.findFirst({ where: { materialid: quizMaterial.uniqueid } });
+    if (!page) {
+      page = await prisma.materialpages.create({
+        data: { materialid: quizMaterial.uniqueid, page_number: 1, content: {} },
+      });
+    }
+
+    const existingQuiz = await prisma.quiz.findUnique({ where: { parentMaterialId: page.uniqueid } });
+    if (existingQuiz) continue;
+
+    await prisma.quiz.create({
+      data: {
+        parentMaterialId: page.uniqueid,
+        minimumPercentageRequired: 50,
+        isPercentageMode: true,
+        questions: {
+          create: (q.content as any).questions.map((question: any) => ({
+            text: question.q,
+            awardedPoints: 1,
+            isMultipleChoice: false,
+            multipleChoiceAwardPartiallyCorrect: false,
+            answers: {
+              create: question.a.map((answerText: string, index: number) => ({
+                text: answerText,
+                isCorrect: index === question.correct,
+              })),
+            },
+          })),
+        },
+      },
+    });
+  }
+
   // Create invites (explicit list — no loops)
   const courses = await prisma.courses.findMany();
   const invitesData: Array<any> = [
