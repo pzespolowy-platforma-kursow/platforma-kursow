@@ -567,6 +567,7 @@ const UserDashboard = () =>{
                             <Route path="materials" >
                                 <Route path=":materialId" >
                                     <Route path=":pageId" element={<EditMaterial/> } />
+                                    <Route path="quiz/:pageId" element={<EditQuizForm/>} />
                                     <Route path="quiz" element={<EditQuizForm/>} />
                                     <Route path="new/:pageId" element={<NewMaterial/>} />
                                 </Route>

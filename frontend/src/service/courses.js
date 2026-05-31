@@ -124,23 +124,28 @@ const createMaterialPage = async (content, courseId,materialId) => {
     const result = (await axios.post(`${baseUrl}/courses/${courseId}/materials/${materialId}/pages`,{content},getAuthConfig(true)))
     return result
 }
-const getQuizForAdmin = async (materialId) => {
-    const result = (await axios.get(`${baseUrl}/quiz/material/${materialId}/admin`, getAuthConfig(true))).data
+const getQuizForAdmin = async (materialId, pageNumber = 1) => {
+    const result = (await axios.get(`${baseUrl}/quiz/${materialId}/${pageNumber}/admin`, getAuthConfig(true))).data
     return result
 }
 
-const getQuizForUser = async (materialId) => {
-    const result = (await axios.get(`${baseUrl}/quiz/material/${materialId}`, getAuthConfig(true))).data
+const getQuizForUser = async (materialId, pageNumber = 1) => {
+    const result = (await axios.get(`${baseUrl}/quiz/${materialId}/${pageNumber}`, getAuthConfig(true))).data
     return result
 }
 
-const createQuiz = async (materialId, quizData) => {
-    const result = (await axios.post(`${baseUrl}/quiz/material/${materialId}`, quizData, getAuthConfig(true))).data
+const createQuiz = async (materialId, pageNumber = 1, quizData) => {
+    const result = (await axios.post(`${baseUrl}/quiz/${materialId}`, quizData, getAuthConfig(true))).data
     return result
 }
 
-const deleteQuiz = async (quizId) => {
-    await axios.delete(`${baseUrl}/quiz/${quizId}`, getAuthConfig(true))
+const updateQuiz = async (materialId, pageNumber = 1, quizData) => {
+    const result = (await axios.patch(`${baseUrl}/quiz/${materialId}/${pageNumber}`, quizData, getAuthConfig(true))).data
+    return result
+}
+
+const deleteQuiz = async (materialId, pageNumber = 1) => {
+    await axios.delete(`${baseUrl}/quiz/${materialId}/${pageNumber}`, getAuthConfig(true))
 }
 
 const submitAttachment = async (courseId, materialId, page, file) => {
@@ -183,5 +188,6 @@ export default {
     getQuizForAdmin,
     getQuizForUser,
     createQuiz,
+    updateQuiz,
     deleteQuiz,
 }
