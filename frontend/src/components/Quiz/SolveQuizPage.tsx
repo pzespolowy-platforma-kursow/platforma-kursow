@@ -26,13 +26,20 @@ function mapToQuiz(data: any): Quiz {
   );
 }
 
-function shuffleAnswers(quiz: Quiz | null, setQuiz : any) {
+function shuffleAnswers(quiz: Quiz | null, setQuiz: any) {
   if (!quiz) return;
   const quizCopy = quiz.shallowCopy();
   const questions = [];
   for (const q of quizCopy.questions) {
     const answers = q.randomizeAnswers();
-    const question = new QuizQuestion(q.awardedPoints, answers, q.isMultipleChoice, q.text, q.multipleChoiceAwardPartiallyCorrect, q.id);
+    const question = new QuizQuestion(
+      q.awardedPoints,
+      answers,
+      q.isMultipleChoice,
+      q.text,
+      q.multipleChoiceAwardPartiallyCorrect,
+      q.id,
+    );
     questions.push(question);
   }
   quizCopy.questions = questions;
@@ -51,7 +58,9 @@ function SolveQuizPage() {
   );
   const [courseName, setCourseName] = useState("Kurs");
   const [materialName, setMaterialName] = useState("Quiz");
-  const [pointsFromQuestion, setPointsfromQuestion] = useState<Map<number, number>>(new Map());
+  const [pointsFromQuestion, setPointsfromQuestion] = useState<
+    Map<number, number>
+  >(new Map());
 
   useEffect(() => {
     async function load() {
@@ -74,7 +83,6 @@ function SolveQuizPage() {
       }
     }
     load();
-
   }, [id, materialId]);
 
   function toggleAnswer(
@@ -95,6 +103,16 @@ function SolveQuizPage() {
     });
   }
 
+  function hasPassed(percentage: number, points: number): boolean {
+    if (!quiz) return false;
+    let passed = false;
+    if (quiz.isPercentageMode) {
+      passed = percentage >= quiz.minimumPercentageRequired;
+    } else {
+      passed = points >= quiz.minimumPointsRequired;
+    }
+    return passed;
+  }
 
   function handleSubmit() {
     if (!quiz) return;
@@ -103,35 +121,40 @@ function SolveQuizPage() {
     for (const q of quiz.questions) {
       total += q.awardedPoints;
       let earnedThisQuestion = 0.0;
-      
+
       const selected = selections[q.id!] ?? new Set<number>();
       let howManyCorrectlySelected = 0;
       let correctAnswers = 0;
       let incorrectAnswers = 0;
       let totalAnswers = 0;
-      for(const a of q.answers){
+      for (const a of q.answers) {
         const isOk = a.isCorrect == selected.has(a.id!);
         howManyCorrectlySelected += isOk ? 1 : 0;
-        if(a.isCorrect) correctAnswers++;
+        if (a.isCorrect) correctAnswers++;
         else incorrectAnswers++;
         totalAnswers++;
       }
       // W przypadku pyytań jednokrotnego wyboru, wystaczy sprawdzić, czy poprawnie zaznaczono więcej niż jest możliwych błędnych odpowiedzi
-      if(!q.isMultipleChoice){
-        if(howManyCorrectlySelected > incorrectAnswers) earnedThisQuestion = q.awardedPoints;
+      if (!q.isMultipleChoice) {
+        if (howManyCorrectlySelected > incorrectAnswers)
+          earnedThisQuestion = q.awardedPoints;
+      } else {
+        earnedThisQuestion = q.multipleChoiceAwardPartiallyCorrect
+          ? (q.awardedPoints * 1.0 * howManyCorrectlySelected) / totalAnswers
+          : q.awardedPoints *
+            (howManyCorrectlySelected == totalAnswers ? 1 : 0);
       }
-      else{ 
-        earnedThisQuestion = q.multipleChoiceAwardPartiallyCorrect 
-          ? q.awardedPoints * 1.0 * howManyCorrectlySelected / totalAnswers
-          : q.awardedPoints * (howManyCorrectlySelected == totalAnswers ? 1 : 0);
-      }
-      setPointsfromQuestion(prev => prev.set(q.id!, earnedThisQuestion));
+      setPointsfromQuestion((prev) => prev.set(q.id!, earnedThisQuestion));
       earned += earnedThisQuestion;
     }
     setScore({ earned: Math.round(earned * 100) / 100, total });
     setSubmitted(true);
-  }
 
+    const percentage = total > 0 ? (earned / total) * 100 : 0;
+    const points = earned;
+    if (hasPassed(percentage, total))
+      coursesService.viewMaterialPage(id, materialId, 1);
+  }
 
   if (loading) return <div className="px-6 py-6">Ładowanie quizu...</div>;
   if (error || !quiz)
@@ -141,24 +164,43 @@ function SolveQuizPage() {
       </div>
     );
 
-
   //const passed = percentage !== null ? percentage >= quiz.minimumPercentageRequired : false;
-  let passed = false;
-  const percentage = score && score.total > 0 ? (score.earned / score.total) * 100 : score ? 100 : 0;
+  const percentage =
+    score && score.total > 0
+      ? (score.earned / score.total) * 100
+      : score
+        ? 100
+        : 0;
   const points = score ? score.earned : 0;
-  
-  if(quiz.isPercentageMode){
-    passed = percentage >= quiz.minimumPercentageRequired;
-  }
-  else {
-    passed = points >= quiz.minimumPointsRequired;
-  }
+  let passed = hasPassed(percentage, points);
+  const ContinueButton = () => {
+    return (
+      <button
+        onClick={() => {
+          window.location.href = `/course/${id}/materials`;
+        }}
+        className="mt-8 w-full rounded-xl bg-green-200 px-6 py-3 font-semibold text-green-800 hover:bg-green-300 transition"
+      >
+        Przejdź dalej
+      </button>
+    );
+  };
 
-  const successButton = () => {
-  }
-
-  const tryAgainButton = () => {
-  }
+  const TryAgainButton = () => {
+    return (
+      <button
+        onClick={() => {
+          setSubmitted(false);
+          setSelections({});
+          shuffleAnswers(quiz, setQuiz);
+          setScore(null);
+        }}
+        className="mt-8 w-full rounded-xl bg-gray-200 px-6 py-3 font-semibold text-gray-800 hover:bg-gray-300 transition"
+      >
+        Spróbuj ponownie
+      </button>
+    );
+  };
   return (
     <div className="mx-auto max-w-4xl px-6 py-6">
       <div className="mb-6">
@@ -212,7 +254,8 @@ function SolveQuizPage() {
                   {qIdx + 1}. {q.text || "Pytanie"}
                 </h2>
                 <span className="shrink-0 rounded-full bg-gray-100 px-3 py-1 text-sm text-gray-600">
-                {submitted ? `${pointsFromQuestion.get(q.id!) ?? 0} / ` : ""}{q.awardedPoints} pkt
+                  {submitted ? `${pointsFromQuestion.get(q.id!) ?? 0} / ` : ""}
+                  {q.awardedPoints} pkt
                 </span>
               </div>
               {q.isMultipleChoice && (
@@ -268,18 +311,10 @@ function SolveQuizPage() {
         >
           Sprawdź odpowiedzi
         </button>
+      ) : passed ? (
+        <ContinueButton />
       ) : (
-        <button
-          onClick={() => {
-            setSubmitted(false);
-            setSelections({});
-            shuffleAnswers(quiz, setQuiz);
-            setScore(null);
-          }}
-          className="mt-8 w-full rounded-xl bg-gray-200 px-6 py-3 font-semibold text-gray-800 hover:bg-gray-300 transition"
-        >
-          Spróbuj ponownie
-        </button>
+        <TryAgainButton />
       )}
     </div>
   );
