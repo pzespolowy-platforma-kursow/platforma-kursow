@@ -33,7 +33,6 @@ export class QuizQuestionResponseDto {
 }
 
 export class GetQuizDto {
-
     @ApiProperty()
     id!: number;
 

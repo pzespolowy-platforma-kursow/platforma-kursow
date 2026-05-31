@@ -34,41 +34,49 @@ export class QuizController {
 
     @Get(':materialId/:pageNumber/admin')
     getQuizByMaterialIdForAdmin(
-	    @Param('materialId') materialId: number, 
-	    @Param('pageNumber') pageNumber: number,
-	    @Req() req: any
+        @Param('materialId') materialId: number,
+        @Param('pageNumber') pageNumber: number,
+        @Req() req: any,
     ) {
-        return this.quizService.getQuizByParentMaterialIdForAdmin(materialId, pageNumber, req.user.userId);
+        return this.quizService.getQuizByParentMaterialIdForAdmin(
+            materialId,
+            pageNumber,
+            req.user.userId,
+        );
     }
 
     @Get(':materialId/:pageNumber')
     getQuizByMaterialId(
-	    @Param('materialId') materialId: number,
-	    @Param('pageNumber') pageNumber : number,
-	    @Req() req: any
+        @Param('materialId') materialId: number,
+        @Param('pageNumber') pageNumber: number,
+        @Req() req: any,
     ) {
-        return this.quizService.getQuizByParentMaterialIdForUser(materialId, pageNumber, req.user.userId);
+        return this.quizService.getQuizByParentMaterialIdForUser(
+            materialId,
+            pageNumber,
+            req.user.userId,
+        );
     }
-
 
     @Patch(':materialId/:pageNumber')
     updateQuiz(
-	@Param('materialId') materialId : number,
-	@Param('pageNumber') pageNumber : number,
+        @Param('materialId') materialId: number,
+        @Param('pageNumber') pageNumber: number,
         @Body() dto: UpdateQuizDto,
         @Req() req: any,
     ) {
-	let userId = req.user.userId;
+        let userId = req.user.userId;
         return this.quizService.updateQuiz(materialId, pageNumber, dto, userId);
     }
 
     @Delete(':materialId/:pageNumber')
     @HttpCode(204)
     deleteQuiz(
-	    @Param('materialId') materialId : number, 
-	    @Param('pageNumber') pageNumber : number,
-	    @Req() req: any) {
-	let userId = req.user.userId;
-    	this.quizService.deleteQuiz(materialId, pageNumber, userId);
+        @Param('materialId') materialId: number,
+        @Param('pageNumber') pageNumber: number,
+        @Req() req: any,
+    ) {
+        let userId = req.user.userId;
+        this.quizService.deleteQuiz(materialId, pageNumber, userId);
     }
 }

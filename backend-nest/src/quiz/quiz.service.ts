@@ -127,12 +127,7 @@ export class QuizService {
         };
     }
 
-    async createQuiz(
-        materialId: number,
-        data: CreateQuizDto,
-        userId: number,
-    ) {
-
+    async createQuiz(materialId: number, data: CreateQuizDto, userId: number) {
         const page = await this.createPage(materialId, userId);
         const existing = await this.prisma.quiz.findUnique({
             where: { parentMaterialId: page.uniqueid },
@@ -193,7 +188,10 @@ export class QuizService {
         const exists = await this.prisma.quizQuestion.findFirst({
             where: { quizId: quizId, id: questionId },
         });
-        if(exists == undefined) throw new ForbiddenException('Question with does not belong to the course');
+        if (exists == undefined)
+            throw new ForbiddenException(
+                'Question with does not belong to the course',
+            );
     }
 
     async verifyAnswerPartOfQuestion(answerId: number, questionId: number) {
@@ -203,7 +201,10 @@ export class QuizService {
             where: { id: answerId, questionId: questionId },
         });
 
-        if(exists != undefined) throw new ForbiddenException('Answer does not belong to the Question');
+        if (exists != undefined)
+            throw new ForbiddenException(
+                'Answer does not belong to the Question',
+            );
     }
 
     async updateQuiz(
@@ -285,7 +286,11 @@ export class QuizService {
         await this.verifyCanEditMaterial(materialId, pageNumber, userId);
         const quiz = await this.findQuizByMaterialId(materialId, pageNumber);
         await this.prisma.quiz.delete({ where: { id: quiz.id } });
-	await this.prisma.coursematerials.delete({where: {uniqueid: materialId}})
-	await this.prisma.materialpages.deleteMany({where: {materialid: materialId, page_number: pageNumber}});
+        await this.prisma.coursematerials.delete({
+            where: { uniqueid: materialId },
+        });
+        await this.prisma.materialpages.deleteMany({
+            where: { materialid: materialId, page_number: pageNumber },
+        });
     }
 }
