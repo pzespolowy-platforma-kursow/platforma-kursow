@@ -23,14 +23,13 @@ import { QuizService } from './quiz.service';
 export class QuizController {
     constructor(private readonly quizService: QuizService) {}
 
-    @Post(':materialId/:pageNumber')
+    @Post(':materialId')
     createQuiz(
         @Param('materialId') materialId: number,
-	@Param('pageNumber') pageNumber: number,
         @Body() dto: CreateQuizDto,
         @Req() req: any,
     ) {
-        return this.quizService.createQuiz(materialId, pageNumber, dto, req.user.userId);
+        return this.quizService.createQuiz(materialId, dto, req.user.userId);
     }
 
     @Get(':materialId/:pageNumber/admin')

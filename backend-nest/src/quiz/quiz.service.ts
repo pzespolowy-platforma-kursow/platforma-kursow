@@ -7,10 +7,14 @@ import { PrismaService } from 'src/prisma/prisma.service';
 import { UpdateQuizDto } from './dto/update-quiz.dto';
 import { CreateQuizDto } from './dto/create-quiz.dto';
 import { GetQuizDto } from './dto/get-quiz.dto';
+import { CoursesService } from '../courses/courses.service';
 
 @Injectable()
 export class QuizService {
-    constructor(private prisma: PrismaService) {}
+    constructor(
+        private prisma: PrismaService,
+        private coursesService: CoursesService,
+    ) {}
 
     // materialId is always coursematerials.uniqueid
     private async verifyCanEditMaterial(
@@ -40,18 +44,16 @@ export class QuizService {
     }
 
     // Ensures a materialpages row exists for this coursematerial (needed for the Quiz FK)
-    private async getOrCreatePage(materialId: number, pageNumber: number) {
-        const existing = await this.prisma.materialpages.findFirst({
-            where: { materialid: materialId, page_number: pageNumber },
+    private async createPage(materialId: number, userId: number) {
+        const material = await this.prisma.coursematerials.findUniqueOrThrow({
+            where: { uniqueid: materialId },
         });
-        if (existing) return existing;
-        return this.prisma.materialpages.create({
-            data: {
-                materialid: materialId,
-                page_number: pageNumber,
-                content: {},
-            },
-        });
+        return this.coursesService.createMaterialPage(
+            material.courseid,
+            materialId,
+            { content: {} },
+            userId,
+        );
     }
 
     // Finds quiz via materialpages.materialid = coursematerials.uniqueid
@@ -127,14 +129,11 @@ export class QuizService {
 
     async createQuiz(
         materialId: number,
-        page_number: number,
         data: CreateQuizDto,
         userId: number,
     ) {
-        await this.verifyCanEditMaterial(materialId, page_number, userId);
 
-        const page = await this.getOrCreatePage(materialId, page_number);
-
+        const page = await this.createPage(materialId, userId);
         const existing = await this.prisma.quiz.findUnique({
             where: { parentMaterialId: page.uniqueid },
         });
@@ -229,13 +228,15 @@ export class QuizService {
             const updatedQuestion = await this.prisma.quizQuestion.upsert({
                 where: { id: question.id },
                 create: {
-                    awardedPoints: question.awardedPoints? -1 : -1,
+                    text: question.text ?? '',
+                    awardedPoints: question.awardedPoints ?? 1,
                     isMultipleChoice: question.isMultipleChoice,
                     multipleChoiceAwardPartiallyCorrect:
                         question.multipleChoiceAwardPartiallyCorrect,
                     quizId: quiz.id,
                 },
                 update: {
+                    text: question.text,
                     awardedPoints: question.awardedPoints,
                     isMultipleChoice: question.isMultipleChoice,
                     multipleChoiceAwardPartiallyCorrect:
@@ -284,5 +285,7 @@ export class QuizService {
         await this.verifyCanEditMaterial(materialId, pageNumber, userId);
         const quiz = await this.findQuizByMaterialId(materialId, pageNumber);
         await this.prisma.quiz.delete({ where: { id: quiz.id } });
+	await this.prisma.coursematerials.delete({where: {uniqueid: materialId}})
+	await this.prisma.materialpages.deleteMany({where: {materialid: materialId, page_number: pageNumber}});
     }
 }
