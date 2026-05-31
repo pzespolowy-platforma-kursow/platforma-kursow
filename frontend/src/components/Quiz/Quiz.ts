@@ -50,7 +50,7 @@ class QuizQuestion {
    * @returns Tablica pytań o losowej kolejności.
    */
 
-  randomizeQuestions(): QuizAnswer[] {
+  randomizeAnswers(): QuizAnswer[] {
     const shuffled = [...this.answers];
     for (let i = 0; i < shuffled.length; i++) {
       const j = Math.floor(Math.random() * (i + 1));

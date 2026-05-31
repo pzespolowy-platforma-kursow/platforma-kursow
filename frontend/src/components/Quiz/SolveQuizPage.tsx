@@ -1,25 +1,47 @@
 import { useState, useEffect } from "react";
 import { useParams, Link } from "react-router-dom";
 import coursesService from "../../service/courses";
+import { Quiz, QuizQuestion, QuizAnswer } from "./Quiz";
 
-type Answer = { id: number; text: string; isCorrect: boolean };
-type Question = {
-  id: number;
-  text: string;
-  awardedPoints: number;
-  isMultipleChoice: boolean;
-  multipleChoiceAwardPartiallyCorrect: boolean;
-  answers: Answer[];
-};
-type QuizData = {
-  id: number;
-  minimumPercentageRequired: number | null;
-  questions: Question[];
-};
+function mapToQuiz(data: any): Quiz {
+  const questions: QuizQuestion[] = data.questions.map(
+    (q: any) =>
+      new QuizQuestion(
+        q.awardedPoints,
+        q.answers.map((a: any) => new QuizAnswer(a.text, a.isCorrect, a.id)),
+        q.isMultipleChoice,
+        q.text,
+        q.multipleChoiceAwardPartiallyCorrect,
+        q.id,
+      ),
+  );
+  if (data.isPercentageMode) {
+    return new Quiz(questions, false, data.minimumPercentageRequired ?? 100);
+  }
+  return new Quiz(
+    questions,
+    false,
+    100,
+    data.minimumPointsRequired ?? undefined,
+  );
+}
+
+function shuffleAnswers(quiz: Quiz | null, setQuiz : any) {
+  if (!quiz) return;
+  const quizCopy = quiz.shallowCopy();
+  const questions = [];
+  for (const q of quizCopy.questions) {
+    const answers = q.randomizeAnswers();
+    const question = new QuizQuestion(q.awardedPoints, answers, q.isMultipleChoice, q.text, q.multipleChoiceAwardPartiallyCorrect, q.id);
+    questions.push(question);
+  }
+  quizCopy.questions = questions;
+  setQuiz(quizCopy);
+}
 
 function SolveQuizPage() {
   const { id, materialId } = useParams<{ id: string; materialId: string }>();
-  const [quiz, setQuiz] = useState<QuizData | null>(null);
+  const [quiz, setQuiz] = useState<Quiz | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [selections, setSelections] = useState<Record<number, Set<number>>>({});
@@ -29,6 +51,7 @@ function SolveQuizPage() {
   );
   const [courseName, setCourseName] = useState("Kurs");
   const [materialName, setMaterialName] = useState("Quiz");
+  const [pointsFromQuestion, setPointsfromQuestion] = useState<Map<number, number>>(new Map());
 
   useEffect(() => {
     async function load() {
@@ -38,7 +61,7 @@ function SolveQuizPage() {
           coursesService.getCourseDescription(id),
           coursesService.getMaterials(id),
         ]);
-        setQuiz(quizData);
+        shuffleAnswers(mapToQuiz(quizData), setQuiz);
         setCourseName(courseData?.name || "Kurs");
         const mat = materials.find(
           (m: any) => String(m.uniqueid) === String(materialId),
@@ -51,6 +74,7 @@ function SolveQuizPage() {
       }
     }
     load();
+
   }, [id, materialId]);
 
   function toggleAnswer(
@@ -71,36 +95,43 @@ function SolveQuizPage() {
     });
   }
 
+
   function handleSubmit() {
     if (!quiz) return;
     let earned = 0;
     let total = 0;
     for (const q of quiz.questions) {
       total += q.awardedPoints;
-      const selected = selections[q.id] ?? new Set<number>();
-      if (!q.isMultipleChoice) {
-        const correctId = q.answers.find((a) => a.isCorrect)?.id;
-        if (correctId !== undefined && selected.has(correctId)) {
-          earned += q.awardedPoints;
-        }
-      } else {
-        const correct = q.answers.filter((a) => a.isCorrect);
-        const wrong = q.answers.filter((a) => !a.isCorrect);
-        const correctSelected = correct.filter((a) =>
-          selected.has(a.id),
-        ).length;
-        const wrongSelected = wrong.filter((a) => selected.has(a.id)).length;
-        if (q.multipleChoiceAwardPartiallyCorrect && correct.length > 0) {
-          const ratio = (correctSelected - wrongSelected) / correct.length;
-          earned += q.awardedPoints * Math.max(0, ratio);
-        } else if (correctSelected === correct.length && wrongSelected === 0) {
-          earned += q.awardedPoints;
-        }
+      let earnedThisQuestion = 0.0;
+      
+      const selected = selections[q.id!] ?? new Set<number>();
+      let howManyCorrectlySelected = 0;
+      let correctAnswers = 0;
+      let incorrectAnswers = 0;
+      let totalAnswers = 0;
+      for(const a of q.answers){
+        const isOk = a.isCorrect == selected.has(a.id!);
+        howManyCorrectlySelected += isOk ? 1 : 0;
+        if(a.isCorrect) correctAnswers++;
+        else incorrectAnswers++;
+        totalAnswers++;
       }
+      // W przypadku pyytań jednokrotnego wyboru, wystaczy sprawdzić, czy poprawnie zaznaczono więcej niż jest możliwych błędnych odpowiedzi
+      if(!q.isMultipleChoice){
+        if(howManyCorrectlySelected > incorrectAnswers) earnedThisQuestion = q.awardedPoints;
+      }
+      else{ 
+        earnedThisQuestion = q.multipleChoiceAwardPartiallyCorrect 
+          ? q.awardedPoints * 1.0 * howManyCorrectlySelected / totalAnswers
+          : q.awardedPoints * (howManyCorrectlySelected == totalAnswers ? 1 : 0);
+      }
+      setPointsfromQuestion(prev => prev.set(q.id!, earnedThisQuestion));
+      earned += earnedThisQuestion;
     }
     setScore({ earned: Math.round(earned * 100) / 100, total });
     setSubmitted(true);
   }
+
 
   if (loading) return <div className="px-6 py-6">Ładowanie quizu...</div>;
   if (error || !quiz)
@@ -110,17 +141,24 @@ function SolveQuizPage() {
       </div>
     );
 
-  const percentage =
-    score && score.total > 0
-      ? (score.earned / score.total) * 100
-      : score
-        ? 100
-        : null;
-  const passed =
-    percentage !== null
-      ? percentage >= (quiz.minimumPercentageRequired ?? 100)
-      : false;
 
+  //const passed = percentage !== null ? percentage >= quiz.minimumPercentageRequired : false;
+  let passed = false;
+  const percentage = score && score.total > 0 ? (score.earned / score.total) * 100 : score ? 100 : 0;
+  const points = score ? score.earned : 0;
+  
+  if(quiz.isPercentageMode){
+    passed = percentage >= quiz.minimumPercentageRequired;
+  }
+  else {
+    passed = points >= quiz.minimumPointsRequired;
+  }
+
+  const successButton = () => {
+  }
+
+  const tryAgainButton = () => {
+  }
   return (
     <div className="mx-auto max-w-4xl px-6 py-6">
       <div className="mb-6">
@@ -149,9 +187,13 @@ function SolveQuizPage() {
             Wynik: {score.earned} / {score.total} pkt ({percentage?.toFixed(1)}
             %)
           </p>
-          {quiz.minimumPercentageRequired !== null && (
+          {quiz.isPercentageMode ? (
             <p className="mt-1 text-sm text-gray-500">
               Wymagane minimum: {quiz.minimumPercentageRequired}%
+            </p>
+          ) : (
+            <p className="mt-1 text-sm text-gray-500">
+              Wymagane minimum: {quiz.minimumPointsRequired} pkt
             </p>
           )}
         </div>
@@ -159,7 +201,7 @@ function SolveQuizPage() {
 
       <div className="space-y-6">
         {quiz.questions.map((q, qIdx) => {
-          const selected = selections[q.id] ?? new Set<number>();
+          const selected = selections[q.id!] ?? new Set<number>();
           return (
             <div
               key={q.id}
@@ -170,7 +212,7 @@ function SolveQuizPage() {
                   {qIdx + 1}. {q.text || "Pytanie"}
                 </h2>
                 <span className="shrink-0 rounded-full bg-gray-100 px-3 py-1 text-sm text-gray-600">
-                  {q.awardedPoints} pkt
+                {submitted ? `${pointsFromQuestion.get(q.id!) ?? 0} / ` : ""}{q.awardedPoints} pkt
                 </span>
               </div>
               {q.isMultipleChoice && (
@@ -180,7 +222,7 @@ function SolveQuizPage() {
               )}
               <div className="space-y-2">
                 {q.answers.map((a) => {
-                  const isSelected = selected.has(a.id);
+                  const isSelected = selected.has(a.id!);
                   let cls =
                     "flex items-center gap-3 rounded-lg px-4 py-3 border cursor-pointer transition-colors ";
                   if (submitted) {
@@ -200,7 +242,7 @@ function SolveQuizPage() {
                         checked={isSelected}
                         disabled={submitted}
                         onChange={() =>
-                          toggleAnswer(q.id, a.id, q.isMultipleChoice)
+                          toggleAnswer(q.id!, a.id!, q.isMultipleChoice)
                         }
                         className="shrink-0 accent-open-know-primary"
                       />
@@ -231,6 +273,7 @@ function SolveQuizPage() {
           onClick={() => {
             setSubmitted(false);
             setSelections({});
+            shuffleAnswers(quiz, setQuiz);
             setScore(null);
           }}
           className="mt-8 w-full rounded-xl bg-gray-200 px-6 py-3 font-semibold text-gray-800 hover:bg-gray-300 transition"
