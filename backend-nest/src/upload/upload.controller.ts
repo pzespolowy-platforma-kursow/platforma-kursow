@@ -11,7 +11,7 @@ export class UploadController {
   @Post()
   @UseInterceptors(FileInterceptor('file'))
   async upload(@UploadedFile() file: Express.Multer.File) {
-    const link = await this.uploadService.uploadAny(file);
+    const link = await this.uploadService.upload(file);
     return { link };
   }
 }

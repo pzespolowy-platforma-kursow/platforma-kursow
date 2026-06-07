@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { ForbiddenException, Injectable, InternalServerErrorException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { CoursesService } from '../courses/courses.service'
 import { HttpService } from '@nestjs/axios';
@@ -113,16 +113,16 @@ export class CertificateService {
 			);
 			const { status, download_url } = response.data.document;
 			if (status === 'success' && download_url) return download_url;
-			if (status === 'failure') throw new Error('Certificate generation failed');
+			if (status === 'failure') throw new InternalServerErrorException('Certificate generation failed');
 		}
-		throw new Error('Certificate generation timed out');
+		throw new InternalServerErrorException('Certificate generation timed out');
 	}
 
 	async getCertificate(userId: number, courseId: number) {
 		const existing = await this.getIssuedCertificate(userId, courseId);
 
 		if (!existing && !await this.canCertify(userId, courseId)) {
-			throw new Error('User has not completed all course materials');
+			throw new ForbiddenException('User has not completed all course materials');
 		}
 
 		const minioUrl = existing ?? await this.issueCertificate(userId, courseId);

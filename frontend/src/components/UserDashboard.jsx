@@ -91,21 +91,22 @@ const MyCourses = () =>{
     )
 }
 
-const ActiveCourseBlock = (props) => {
+const ActiveCourseBlock = ({ course, savedType, onSave, onUnsave }) => {
     const [downloading, setDownloading] = useState(false)
     const [busy, setBusy] = useState(false)
-    const completed = props.course.percentage === 100
+    const completed = course.percentage === 100
 
     const handleDownloadCertificate = async () => {
         setDownloading(true)
         try {
-            const pdfUrl = await coursesService.getCertificate(props.course.id)
+            const pdfUrl = await coursesService.getCertificate(course.id)
             window.open(pdfUrl, '_blank')
         } catch (err) {
             console.error('Certificate generation failed', err)
         } finally {
             setDownloading(false)
-    
+        }
+    }
 
     const handleSave = async (type) => {
         if (busy) return
