@@ -10,5 +10,6 @@ import { UploadModule } from '../upload/upload.module';
   imports: [PrismaModule, InboxModule, UploadModule],
   providers: [CoursesService, InvitesService],
   controllers: [CoursesController],
+  exports: [CoursesService],
 })
 export class CoursesModule {}

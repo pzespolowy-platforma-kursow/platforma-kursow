@@ -132,6 +132,7 @@ model userscourses {
   users       users         @relation(fields: [userid], references: [id], onDelete: Cascade, onUpdate: NoAction)
   inviteUsedId Int?
   inviteUsed  Invites_hidden?      @relation(fields: [inviteUsedId], references: [uniqueId])
+  certificateURL String?
 
   @@unique([userid, courseid], map: "unique_userid_courseid")
   @@index([courseid], map: "idx_userscourses_courseid")
