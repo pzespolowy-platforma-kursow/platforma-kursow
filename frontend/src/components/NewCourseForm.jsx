@@ -63,15 +63,19 @@ export const NewMaterial = () =>{
     const dispatch = useDispatch()
     if(!draftPage)
         return <Navigate to="../" />
-    const handleSave = async () => {
+    const handleSave = async (callback) => {
         try{
             const createdPage = await coursesService.createMaterialPage(draftPage.content,courseId,materialId);
             dispatch(initPage())
+            if(callback){
+                callback()
+            }
+                
         }
         catch(error) {
             alert("Nie można zapisać strony")
         }
-
+        
     }
     return (
            // <NewMaterialChapterForm handleSave={()=>handleSave()}/>

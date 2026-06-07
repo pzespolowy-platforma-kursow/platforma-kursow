@@ -127,6 +127,7 @@ function CourseMaterials() {
                   </p>
                   {user && (
                     <button
+                      type="button"
                       onClick={() => handlePurchase(material.uniqueid)}
                       className="mt-2 rounded-md bg-blue-500 px-4 py-2 text-white"
                     >

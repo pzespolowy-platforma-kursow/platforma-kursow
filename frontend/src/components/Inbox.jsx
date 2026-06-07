@@ -62,7 +62,7 @@ const MessageDetail = ({ message, onBack, onReply }) => {
 
             {canReply && (
                 <form onSubmit={handleReply} className="flex flex-col gap-y-2">
-                    <div className="text-sm font-medium text-gray-700">Odpiedz:</div>
+                    <div className="text-sm font-medium text-gray-700">Odpowiedz:</div>
                     <textarea
                         className="w-full border border-gray-300 rounded-md p-2 text-sm resize-none focus:outline-none focus:border-open-know-secondary"
                         rows={4}
