@@ -5,7 +5,6 @@ import materialsService from "../service/materials";
 import usersService from "../service/users";
 import { useDispatch, useSelector } from "react-redux";
 import { setNewUser } from "../reducers/userReducer";
-import { SecondaryButtonSubmit } from "./SecondaryButton";
 
 const getStoredToken = () => {
   try {
@@ -127,12 +126,13 @@ function CourseMaterials() {
                     Ten materiał jest płatny. Koszt: {material.tokens} tokenów.
                   </p>
                   {user && (
-                    <SecondaryButtonSubmit
-                      clickHandler={() => handlePurchase(material.uniqueid)}
+                    <button
+                      type="button"
+                      onClick={() => handlePurchase(material.uniqueid)}
                       className="mt-2 rounded-md bg-blue-500 px-4 py-2 text-white"
                     >
                       Kup dostęp
-                    </SecondaryButtonSubmit>
+                    </button>
                   )}
                 </div>
               )}

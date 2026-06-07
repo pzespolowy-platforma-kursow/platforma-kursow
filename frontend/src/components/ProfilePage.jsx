@@ -168,11 +168,13 @@ const ProfilePage = () => {
             </div>
 
             <div className="mt-8 flex justify-center">
-              <PrimaryButtonSubmit
-                clickHandler={handleEditClick}
+              <button
+                type="button"
+                onClick={handleEditClick}
+                className="bg-open-know-primary text-white rounded-md px-3 py-2 text-sm font-medium"
               >
                 Edytuj profil
-              </PrimaryButtonSubmit>
+              </button>
             </div>
           </div>
         ) : (
