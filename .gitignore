@@ -28,6 +28,10 @@ __pycache__
 backend-nest/prisma/generated
 .nvimlog
 .pymon
+frontend/.vite
+backend-nest/.env
 data/mailpit.db
 data/mailpit.db-shm
 data/mailpit.db-wal
+diagrams.puml
+diagramy_narzedz.puml

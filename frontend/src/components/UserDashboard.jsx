@@ -93,7 +93,21 @@ const MyCourses = () =>{
 }
 
 const ActiveCourseBlock = ({ course, savedType, onSave, onUnsave }) => {
+    const [downloading, setDownloading] = useState(false)
     const [busy, setBusy] = useState(false)
+    const completed = course.percentage === 100
+
+    const handleDownloadCertificate = async () => {
+        setDownloading(true)
+        try {
+            const pdfUrl = await coursesService.getCertificate(course.id)
+            window.open(pdfUrl, '_blank')
+        } catch (err) {
+            console.error('Certificate generation failed', err)
+        } finally {
+            setDownloading(false)
+        }
+    }
 
     const handleSave = async (type) => {
         if (busy) return
@@ -140,6 +154,18 @@ const ActiveCourseBlock = ({ course, savedType, onSave, onUnsave }) => {
                     <div className="my-2.5 text-center">Ukończono: {course.percentage} %</div>
                     <div className="my-2.5 text-center">Liczba punktów: 15</div>
                     <div className="flex justify-center"><PrimaryButton href={`/course/${course.id}/materials`}>Kontynuuj naukę</PrimaryButton></div>
+                    {completed && (
+                        <div className="flex justify-center mt-3">
+                            <button
+                                type="button"
+                                onClick={handleDownloadCertificate}
+                                disabled={downloading}
+                                className="rounded-md bg-white text-open-know-secondary px-4 py-2 text-sm font-semibold disabled:opacity-60"
+                            >
+                                {downloading ? 'Generowanie...' : 'Pobierz certyfikat'}
+                            </button>
+                        </div>
+                    )}
                 </div>
             </div>
         </div>
