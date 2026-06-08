@@ -8,6 +8,8 @@ function CourseMaterials() {
   const [materials, setMaterials] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [certLoading, setCertLoading] = useState(false);
+  const [certError, setCertError] = useState(null);
 
   useEffect(() => {
     async function fetchMaterials() {
@@ -31,6 +33,23 @@ function CourseMaterials() {
 
     fetchMaterials();
   }, [id]);
+
+  const handleDownloadCertificate = async () => {
+    setCertLoading(true);
+    setCertError(null);
+    try {
+      const url = await coursesService.getCertificate(id);
+      window.open(url, '_blank');
+    } catch (err) {
+      if (err.response?.status === 403) {
+        setCertError('Aby pobrać certyfikat, musisz ukończyć wszystkie materiały kursu.');
+      } else {
+        setCertError('Nie udało się pobrać certyfikatu. Spróbuj ponownie.');
+      }
+    } finally {
+      setCertLoading(false);
+    }
+  };
 
   if (loading) {
     return <div className="px-6 py-6">Ładowanie materiałów...</div>;
@@ -73,6 +92,20 @@ function CourseMaterials() {
           ))}
         </ul>
       )}
+
+      <div className="mt-8 flex flex-col items-center gap-2">
+        <button
+          type="button"
+          onClick={handleDownloadCertificate}
+          disabled={certLoading}
+          className="rounded-lg bg-open-know-secondary px-6 py-2 text-white transition-colors hover:bg-open-know-primary disabled:opacity-50"
+        >
+          {certLoading ? 'Generowanie certyfikatu...' : 'Pobierz certyfikat'}
+        </button>
+        {certError && (
+          <p className="text-sm text-red-600">{certError}</p>
+        )}
+      </div>
     </div>
   );
 }

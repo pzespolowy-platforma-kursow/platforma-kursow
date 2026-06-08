@@ -5,6 +5,7 @@ import {
     Get,
     HttpCode,
     Param,
+    ParseIntPipe,
     Patch,
     Post,
     Req,
@@ -25,7 +26,7 @@ export class QuizController {
 
     @Post(':materialId')
     createQuiz(
-        @Param('materialId') materialId: number,
+        @Param('materialId', ParseIntPipe) materialId: number,
         @Body() dto: CreateQuizDto,
         @Req() req: any,
     ) {
@@ -34,8 +35,8 @@ export class QuizController {
 
     @Get(':materialId/:pageNumber/admin')
     getQuizByMaterialIdForAdmin(
-        @Param('materialId') materialId: number,
-        @Param('pageNumber') pageNumber: number,
+        @Param('materialId', ParseIntPipe) materialId: number,
+        @Param('pageNumber', ParseIntPipe) pageNumber: number,
         @Req() req: any,
     ) {
         return this.quizService.getQuizByParentMaterialIdForAdmin(
@@ -47,8 +48,8 @@ export class QuizController {
 
     @Get(':materialId/:pageNumber')
     getQuizByMaterialId(
-        @Param('materialId') materialId: number,
-        @Param('pageNumber') pageNumber: number,
+        @Param('materialId', ParseIntPipe) materialId: number,
+        @Param('pageNumber', ParseIntPipe) pageNumber: number,
         @Req() req: any,
     ) {
         return this.quizService.getQuizByParentMaterialIdForUser(
@@ -60,23 +61,23 @@ export class QuizController {
 
     @Patch(':materialId/:pageNumber')
     updateQuiz(
-        @Param('materialId') materialId: number,
-        @Param('pageNumber') pageNumber: number,
+        @Param('materialId', ParseIntPipe) materialId: number,
+        @Param('pageNumber', ParseIntPipe) pageNumber: number,
         @Body() dto: UpdateQuizDto,
         @Req() req: any,
     ) {
-        let userId = req.user.userId;
+        const userId = req.user.userId;
         return this.quizService.updateQuiz(materialId, pageNumber, dto, userId);
     }
 
     @Delete(':materialId/:pageNumber')
     @HttpCode(204)
-    deleteQuiz(
-        @Param('materialId') materialId: number,
-        @Param('pageNumber') pageNumber: number,
+    async deleteQuiz(
+        @Param('materialId', ParseIntPipe) materialId: number,
+        @Param('pageNumber', ParseIntPipe) pageNumber: number,
         @Req() req: any,
     ) {
-        let userId = req.user.userId;
-        this.quizService.deleteQuiz(materialId, pageNumber, userId);
+        const userId = req.user.userId;
+        await this.quizService.deleteQuiz(materialId, pageNumber, userId);
     }
 }

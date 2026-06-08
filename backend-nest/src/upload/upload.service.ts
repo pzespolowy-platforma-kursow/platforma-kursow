@@ -63,6 +63,29 @@ export class UploadService implements OnModuleInit {
     return this._put('submissions', file);
   }
 
+  /** Upload certyfikatu PDF */
+  async uploadCert(buffer: Buffer, filename: string): Promise<string> {
+    if (!buffer || buffer.length === 0) {
+      throw new BadRequestException('Brak danych pliku.');
+    }
+    const maxSize = 100 * 1024 * 1024;
+    if (buffer.length > maxSize) {
+      throw new BadRequestException('Plik jest za duży. Maksymalny rozmiar to 100 MB.');
+    }
+    const bucket = 'certificates';
+    const exists = await this.client.bucketExists(bucket);
+    if (!exists) {
+      await this.client.makeBucket(bucket);
+    }
+    const safeName = filename.replace(/[^a-zA-Z0-9.\-_]/g, '_');
+    const key = `${Date.now()}-${safeName}`;
+    await this.client.putObject(bucket, key, buffer, buffer.length, {
+      'Content-Type': 'application/pdf',
+    });
+    const publicUrl = process.env.MINIO_PUBLIC_URL || 'http://localhost:9000';
+    return `${publicUrl}/${bucket}/${key}`;
+  }
+
   private async _put(bucket: string, file: Express.Multer.File): Promise<string> {
     const exists = await this.client.bucketExists(bucket);
     if (!exists) {

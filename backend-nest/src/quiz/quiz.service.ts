@@ -201,7 +201,7 @@ export class QuizService {
             where: { id: answerId, questionId: questionId },
         });
 
-        if (exists != undefined)
+        if (exists == undefined)
             throw new ForbiddenException(
                 'Answer does not belong to the Question',
             );
@@ -217,7 +217,7 @@ export class QuizService {
         const quiz = await this.findQuizByMaterialId(materialId, pageNumber);
 
         for (const question of quizData.questions) {
-            this.verifyQuestionPartOfQuiz(quiz.id, question.id);
+            await this.verifyQuestionPartOfQuiz(quiz.id, question.id);
 
             // Obsługa usunięć za pomocą flagi destroy
             if (question.destroy) {
@@ -246,7 +246,7 @@ export class QuizService {
             });
 
             for (const answer of question.answers) {
-                this.verifyAnswerPartOfQuestion(updatedQuestion.id, answer.id);
+                await this.verifyAnswerPartOfQuestion(updatedQuestion.id, answer.id);
                 // Obsługa usunięć odpowiedzi za pomocą flagi destroy
                 if (answer.destroy) {
                     await this.prisma.quizAnswer.delete({
@@ -286,11 +286,5 @@ export class QuizService {
         await this.verifyCanEditMaterial(materialId, pageNumber, userId);
         const quiz = await this.findQuizByMaterialId(materialId, pageNumber);
         await this.prisma.quiz.delete({ where: { id: quiz.id } });
-        await this.prisma.coursematerials.delete({
-            where: { uniqueid: materialId },
-        });
-        await this.prisma.materialpages.deleteMany({
-            where: { materialid: materialId, page_number: pageNumber },
-        });
     }
 }

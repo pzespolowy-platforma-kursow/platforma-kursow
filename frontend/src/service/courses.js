@@ -148,6 +148,11 @@ const deleteQuiz = async (materialId, pageNumber = 1) => {
     await axios.delete(`${baseUrl}/quiz/${materialId}/${pageNumber}`, getAuthConfig(true))
 }
 
+const getCertificate = async (courseId) => {
+    const result = (await axios.get(`${baseUrl}/certificate/course/${courseId}`, getAuthConfig(true))).data
+    return result
+}
+
 const submitAttachment = async (courseId, materialId, page, file) => {
     const formData = new FormData()
     formData.append('file', file)
@@ -190,4 +195,5 @@ export default {
     createQuiz,
     updateQuiz,
     deleteQuiz,
+    getCertificate,
 }

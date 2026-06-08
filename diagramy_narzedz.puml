@@ -1,0 +1,142 @@
+' ============================================================
+' 1. Backend
+' ============================================================
+@startuml Backend
+
+skinparam componentStyle rectangle
+skinparam defaultTextAlignment center
+left to right direction
+
+rectangle "Backend — NestJS" {
+
+  component "NestJS\n—\nGłówny framework backendowy,\narchat. modułowa, dekoratory,\nwstrzykiwanie zależności" as C1
+  component "TypeScript\n—\nStatyczne typowanie,\nwykrywanie błędów\nw trakcie kompilacji" as C2
+  component "Prisma ORM\n—\nMigracje, seeding,\ntype-safe zapytania\ndo PostgreSQL" as C3
+  component "Passport + JWT\n—\nAutentykacja użytkowników,\ntokeny JWT,\nguardy endpointów" as C4
+  component "bcrypt\n—\nBezpieczne\nhashowanie haseł" as C5
+  component "class-validator\nclass-transformer\n—\nWalidacja DTO\n(danych wejściowych)" as C6
+  component "Multer\n—\nObsługa uploadu\nplików" as C7
+  component "MinIO\n—\nObiektowy storage plików\n(S3-compatible)" as C8
+  component "Nodemailer\n+ Handlebars\n+ @nestjs-modules/mailer\n—\nWysyłanie e-maili\nz szablonami HTML" as C9
+  component "DOMPurify\n—\nSanityzacja HTML,\nochrona przed XSS" as C10
+  component "Froala Editor\n—\nRich-text editor,\ntreści kursów\njako HTML" as C11
+  component "dotenv\n—\nWczytywanie zmiennych\nśrodowiskowych z .env" as C12
+  component "RxJS\n—\nReaktywne strumienie,\nwymagane przez NestJS" as C13
+  component "Jest + ts-jest\n—\nTesty jednostkowe\ni integracyjne backendu" as C14
+  component "@nestjs/swagger\n—\nAutomatyczna dokumentacja\nAPI (Swagger/OpenAPI)" as C15
+
+}
+
+C1 --> C13 : wymaga
+C1 --> C2  : kompilowany przez
+C1 --> C12 : wczytuje konfigurację
+C1 --> C4  : używa
+C1 --> C6  : waliduje żądania przez
+C1 --> C15 : dokumentuje API przez
+C11 --> C10 : HTML sanityzowany przez
+C7  --> C8  : przesyła pliki do
+C9  --> C1  : moduł mailerowy w
+
+@enduml
+
+' ============================================================
+' 2. Frontend
+' ============================================================
+@startuml Frontend
+
+skinparam componentStyle rectangle
+skinparam defaultTextAlignment center
+left to right direction
+
+rectangle "Frontend — React" {
+
+  component "React 19\n—\nGłówny framework UI,\nkomponenty, hooki, SPA" as F1
+  component "Vite\n—\nSzybki bundler\ni serwer deweloperski" as F2
+  component "React Router DOM v7\n—\nRouting w SPA,\nnawigacja między stronami" as F3
+  component "Redux Toolkit\n+ React-Redux\n—\nGlobalne zarządzanie\nstanem aplikacji" as F4
+  component "Axios\n—\nHTTP client,\nkomunikacja z REST API" as F5
+  component "Tailwind CSS v4\n—\nUtility-first CSS,\nszybkie stylowanie" as F6
+  component "@headlessui/react\n—\nDostępne komponenty UI\n(modale, dropdown)" as F7
+  component "@heroicons/react\n+ lucide-react\n—\nIkony SVG" as F8
+  component "motion\n—\nAnimacje interfejsu" as F9
+  component "Froala Editor\n+ react-froala-wysiwyg\n—\nRich-text editor\ndo tworzenia materiałów" as F10
+  component "DOMPurify\n—\nSanityzacja HTML\npo stronie klienta (XSS)" as F11
+  component "ajv\n—\nWalidacja\nschematów JSON" as F12
+  component "clsx\n—\nWarunkowe\nłączenie klas CSS" as F13
+  component "Cypress\n—\nTesty end-to-end (E2E)\ninterfejsu użytkownika" as F14
+
+}
+
+F2  --> F1  : bundluje
+F3  --> F1  : routing w
+F4  --> F1  : zarządza stanem
+F10 --> F11 : HTML sanityzowany przez
+F13 --> F6  : wspomaga
+F14 --> F1  : testuje
+
+@enduml
+
+' ============================================================
+' 3. Infrastruktura
+' ============================================================
+@startuml Infrastruktura
+
+skinparam componentStyle rectangle
+skinparam defaultTextAlignment center
+left to right direction
+
+rectangle "Infrastruktura — Docker" {
+
+  component "Docker\n+ Docker Compose\n—\nKonteneryzacja środowiska,\njednolite uruchomienie\nna każdej maszynie" as I1
+  component "PostgreSQL 16\n—\nRelacyjna baza danych,\nprzechowywanie\nwszystkich danych" as I2
+  component "Adminer\n—\nWebowy interfejs\ndo zarządzania bazą\n(port 9001)" as I3
+  component "MinIO\n—\nSelf-hosted storage plików,\nkompatybilny z AWS S3" as I4
+  component "Mailpit\n—\nLokalny serwer SMTP,\nprzechwytywanie e-maili\nw środowisku dev" as I5
+  component "Node 20 Alpine\n—\nLekki obraz bazowy\ndla backendu i frontendu" as I6
+
+}
+
+I1 --> I2  : orchestruje
+I1 --> I4  : orchestruje
+I1 --> I5  : orchestruje
+I1 --> I6  : używa jako obraz bazowy
+I3 --> I2  : zarządza
+
+@enduml
+
+' ============================================================
+' 4. Testy
+' ============================================================
+@startuml Testy
+
+skinparam componentStyle rectangle
+skinparam defaultTextAlignment center
+left to right direction
+
+rectangle "Testy" {
+
+  component "Selenium + pytest\n(Python)\n—\nTesty E2E przez przeglądarkę\npisane w Pythonie" as T1
+  component "Cucumber\n(Gherkin .feature)\n—\nBDD, scenariusze testowe\nw języku naturalnym" as T2
+  component "pytest-html\n+ pytest-monitor\n—\nRaporty z testów\ni monitorowanie wydajności" as T3
+
+}
+
+@enduml
+
+' ============================================================
+' 5. CI/DevOps
+' ============================================================
+@startuml CI_DevOps
+
+skinparam componentStyle rectangle
+skinparam defaultTextAlignment center
+left to right direction
+
+rectangle "CI/DevOps" {
+
+  component "GitHub Actions\n—\nCI/CD, automatyczne\ntesty i buildy\nprzy pushach" as D1
+  component "Dependabot\n—\nAutomatyczne aktualizacje\nzależności npm\ni docker-compose co tydzień" as D2
+
+}
+
+@enduml

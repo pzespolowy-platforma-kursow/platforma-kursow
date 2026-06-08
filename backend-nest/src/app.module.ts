@@ -10,9 +10,10 @@ import { InvitesModule } from './invite/invites.module';
 import { UploadModule } from './upload/upload.module';
 import { InboxModule } from './inbox/inbox.module';
 import { QuizModule } from './quiz/quiz.module';
+import { CertificateModule } from './certificate/certificate.module';
 
 @Module({
-  imports: [PrismaModule, UsersModule, CoursesModule, AuthModule, MaterialsModule, InvitesModule, UploadModule, InboxModule, QuizModule],
+  imports: [PrismaModule, UsersModule, CoursesModule, AuthModule, MaterialsModule, InvitesModule, UploadModule, InboxModule, QuizModule, CertificateModule],
   controllers: [MaterialsController],
   providers: [MaterialsService],
 })

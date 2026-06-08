@@ -1,0 +1,309 @@
+' ============================================================
+' 1. Konto użytkownika
+' ============================================================
+@startuml Konto_uzytkownika
+
+left to right direction
+
+actor "Gość" as Guest
+actor "Użytkownik" as User
+
+User --|> Guest
+
+rectangle "Konto użytkownika" {
+
+  usecase "Rejestracja\nkonta" as UC1
+  usecase "Logowanie" as UC2
+  usecase "Odzyskanie\nhasła" as UC3
+  usecase "Reset hasła" as UC4
+  usecase "Podgląd\nprofilu" as UC5
+  usecase "Edycja\nprofilu" as UC6
+  usecase "Doładowanie\ntokenów" as UC7
+
+  UC3 ..> UC4 : <<include>>
+
+}
+
+Guest --> UC1
+Guest --> UC2
+Guest --> UC3
+
+User --> UC5
+User --> UC6
+User --> UC7
+
+@enduml
+
+' ============================================================
+' 2. Tworzenie i zarządzanie kursem
+' ============================================================
+@startuml Tworzenie_kursu
+
+left to right direction
+
+actor "Autor" as Author
+
+rectangle "Tworzenie i zarządzanie kursem" {
+
+  usecase "Utworzenie kursu\n(nazwa, dostęp, cena)" as UC8
+  usecase "Aktualizacja\nopisu kursu" as UC9
+  usecase "Dodanie materiału\ndo kursu" as UC10
+  usecase "Dodanie strony\ndo materiału" as UC11
+  usecase "Podgląd własnych\nstworzonych kursów" as UC12
+
+  UC8 ..> UC9 : <<extend>>
+  UC10 ..> UC11 : <<include>>
+
+}
+
+Author --> UC8
+Author --> UC9
+Author --> UC10
+Author --> UC11
+Author --> UC12
+
+@enduml
+
+' ============================================================
+' 3. Poziomy dostępu i zaproszenia
+' ============================================================
+@startuml Poziomy_dostepu
+
+left to right direction
+
+actor "Użytkownik" as User
+actor "Autor" as Author
+
+Author --|> User
+
+rectangle "Poziomy dostępu i zaproszenia" {
+
+  usecase "Zapisanie się\nna kurs publiczny" as UC13
+  usecase "Wysłanie wniosku\no dostęp" as UC14
+  usecase "Akceptacja\nwniosku" as UC15
+  usecase "Odrzucenie\nwniosku" as UC16
+  usecase "Podgląd listy\nwniosków" as UC17
+  usecase "Generowanie kodu\nzaproszenia" as UC18
+  usecase "Edycja\nzaproszenia" as UC19
+  usecase "Usunięcie\nzaproszenia" as UC20
+  usecase "Zapisanie się przez\nkod zaproszenia" as UC21
+  usecase "Podgląd zaproszeń\ndla kursu" as UC22
+  usecase "Podgląd własnych\nzaproszeń" as UC23
+
+}
+
+User --> UC13
+User --> UC14
+User --> UC21
+
+Author --> UC15
+Author --> UC16
+Author --> UC17
+Author --> UC18
+Author --> UC19
+Author --> UC20
+Author --> UC22
+Author --> UC23
+
+@enduml
+
+' ============================================================
+' 4. Przeglądanie kursów i materiałów
+' ============================================================
+@startuml Przegladanie_kursow
+
+left to right direction
+
+actor "Gość" as Guest
+actor "Użytkownik" as User
+
+User --|> Guest
+
+rectangle "Przeglądanie kursów i materiałów" {
+
+  usecase "Przeglądanie listy\npublicznych kursów" as UC24
+  usecase "Podgląd opisu\nkursu" as UC25
+  usecase "Podgląd listy\nzapisanych kursów" as UC26
+  usecase "Podgląd listy\nmateriałów kursu" as UC27
+  usecase "Wypisanie się\nz kursu" as UC28
+  usecase "Odczyt strony\nmateriału" as UC29
+  usecase "Nawigacja\ndo następnej strony" as UC30
+  usecase "Nawigacja\ndo poprzedniej strony" as UC31
+}
+
+Guest --> UC24
+Guest --> UC25
+
+User --> UC26
+User --> UC27
+User --> UC28
+User --> UC29
+User --> UC30
+User --> UC31
+
+@enduml
+
+' ============================================================
+' 5. Płatne materiały (tokeny)
+' ============================================================
+@startuml Platne_materialy
+
+left to right direction
+
+actor "Użytkownik" as User
+
+rectangle "Płatne materiały" {
+
+  usecase "Sprawdzenie dostępu\ndo materiału" as UC34
+  usecase "Zakup dostępu\ndo materiału (tokeny)" as UC35
+
+}
+
+User --> UC34
+User --> UC35
+
+@enduml
+
+' ============================================================
+' 6. Quizy
+' ============================================================
+@startuml Quizy
+
+left to right direction
+
+actor "Użytkownik" as User
+actor "Autor" as Author
+
+Author --|> User
+
+rectangle "Quizy" {
+
+  usecase "Tworzenie quizu\n(pytania, punktacja)" as UC36
+  usecase "Rozwiązanie\nquizu" as UC37
+  usecase "Podgląd quizu\nz odpowiedziami (admin)" as UC38
+  usecase "Usunięcie\nquizu" as UC39
+
+}
+
+User --> UC37
+
+Author --> UC36
+Author --> UC38
+Author --> UC39
+
+@enduml
+
+' ============================================================
+' 7. Załączniki do sprawdzenia
+' ============================================================
+@startuml Zalaczniki
+
+left to right direction
+
+actor "Użytkownik" as User
+actor "Autor" as Author
+
+Author --|> User
+
+rectangle "Załączniki do sprawdzenia" {
+
+  usecase "Wysłanie pliku\ndo strony materiału" as UC40
+  usecase "Upload pliku\nna serwer (MinIO)" as UC41
+  usecase "Odczyt pliku\nz serwera (MinIO)" as UC32
+
+}
+
+User --> UC40
+Author --> UC32
+
+UC40 ..> UC41 : <<include>>
+
+@enduml
+
+' ============================================================
+' 8. Oceny i recenzje
+' ============================================================
+@startuml Oceny_i_recenzje
+
+left to right direction
+
+actor "Gość" as Guest
+actor "Użytkownik" as User
+
+User --|> Guest
+
+rectangle "Oceny i recenzje" {
+
+  usecase "Wystawienie oceny\ngwiazdkowej kursowi" as UC42
+  usecase "Dodanie tekstowej\nrecenzji kursu" as UC43
+  usecase "Przeglądanie\nrecenzji kursu" as UC44
+
+}
+
+Guest --> UC44
+User --> UC42
+User --> UC43
+
+@enduml
+
+' ============================================================
+' 9. Zakładki i zapisywanie kursów
+' ============================================================
+@startuml Zakladki_i_zapisywanie
+
+left to right direction
+
+actor "Użytkownik" as User
+
+rectangle "Zakładki i zapisywanie kursów" {
+
+  usecase "Zapisanie kursu\ndo ulubionych" as UC45
+  usecase "Zapisanie kursu do\n\"Obejrzyj później\"" as UC46
+  usecase "Usunięcie kursu\nz zapisanych" as UC47
+  usecase "Podgląd\nzapisanych kursów" as UC48
+  usecase "Dodanie zakładki\ndo strony materiału" as UC49
+  usecase "Usunięcie\nzakładki" as UC50
+  usecase "Podgląd zakładek\ndla materiału" as UC51
+
+}
+
+User --> UC45
+User --> UC46
+User --> UC47
+User --> UC48
+User --> UC49
+User --> UC50
+User --> UC51
+
+@enduml
+
+' ============================================================
+' 10. Skrzynka wiadomości
+' ============================================================
+@startuml Skrzynka_wiadomosci
+
+left to right direction
+
+actor "Użytkownik" as User
+
+
+rectangle "Skrzynka wiadomości" {
+
+  usecase "Wysłanie pytania\ndo autora kursu" as UC52
+  usecase "Odpowiedź\nna wiadomość" as UC53
+  usecase "Przeglądanie\nskrzynki odbiorczej" as UC54
+  usecase "Oznaczenie wiadomości\njako przeczytanej" as UC55
+  usecase "Oznaczenie wszystkich\njako przeczytanych" as UC56
+  usecase "Licznik nieprzeczytanych\nwiadomości" as UC57
+
+}
+
+User --> UC52
+User --> UC53
+User --> UC54
+User --> UC55
+User --> UC56
+User --> UC57
+
+
+@enduml
