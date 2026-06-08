@@ -178,6 +178,7 @@ export const NewMaterialForm = () => {
     const [name,setName] = useState('')
     const [pageNumber,setPageNumber] = useState(0)
     const [points,setPoints] = useState(0)
+    const [materialTokens, setMaterialTokens] = useState(0)
     const [selectedDifficultyLevel,setSelectedDifficultyLevel] = useState(difficultyLevels[0].id)
     const [materialType,setMaterialType] = useState(materialTypes[0].id)
     const dispatch = useDispatch()
@@ -203,7 +204,8 @@ export const NewMaterialForm = () => {
         const createdMaterial = await coursesService.createCourseContent({
             name : name,
             type: (materialTypes.find(m => m.id==materialType)).name,
-            content:{}
+            content:{},
+            tokens: materialTokens
             
         },courseId)
 
@@ -258,6 +260,17 @@ export const NewMaterialForm = () => {
                 </div>
                
             </div>
+            </div>
+            <div>
+                <div>Cena materiału (tokeny)</div>
+                <div>
+                    <InputField
+                        type="number"
+                        min="0"
+                        value={materialTokens}
+                        onChange={(e)=>setMaterialTokens(Math.max(0, parseInt(e.target.value || '0', 10)))}
+                    />
+                </div>
             </div>
             <div className="flex justify-end">
                 <div className="flex gap-x-2">

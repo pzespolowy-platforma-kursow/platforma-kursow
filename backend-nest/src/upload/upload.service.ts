@@ -1,4 +1,4 @@
-﻿import { BadRequestException, Injectable, OnModuleInit } from '@nestjs/common';
+import { BadRequestException, Injectable, OnModuleInit } from '@nestjs/common';
 import { Client } from 'minio';
 
 @Injectable()
@@ -60,23 +60,23 @@ export class UploadService implements OnModuleInit {
 			throw new BadRequestException('Brak pliku.');
 		}
 		if (!/^(image|video)\//.test(file.mimetype)) {
-			throw new BadRequestException('Niedozwolony typ pliku. Dozwolone s─ů obrazy i filmy.');
+			throw new BadRequestException('Niedozwolony typ pliku. Dozwolone są obrazy i filmy.');
 		}
 		const maxSize = 50 * 1024 * 1024;
 		if (file.size > maxSize) {
-			throw new BadRequestException('Plik jest za du┼╝y. Maksymalny rozmiar to 50 MB.');
+			throw new BadRequestException('Plik jest za duży. Maksymalny rozmiar to 50 MB.');
 		}
 		return this._put(this.bucket, file);
 	}
 
-	/** Upload dowolnego pliku (za┼é─ůczniki od uczestnik├│w kursu) */
+	/** Upload dowolnego pliku (załączniki od uczestników kursu) */
 	async uploadAny(file: Express.Multer.File): Promise<string> {
 		if (!file) {
 			throw new BadRequestException('Brak pliku.');
 		}
 		const maxSize = 100 * 1024 * 1024;
 		if (file.size > maxSize) {
-			throw new BadRequestException('Plik jest za du┼╝y. Maksymalny rozmiar to 100 MB.');
+			throw new BadRequestException('Plik jest za duży. Maksymalny rozmiar to 100 MB.');
 		}
 		return this._put('submissions', file);
 	}
@@ -88,7 +88,7 @@ export class UploadService implements OnModuleInit {
 		}
 		const maxSize = 100 * 1024 * 1024;
 		if (file.size > maxSize) {
-			throw new BadRequestException('Plik jest za du┼╝y. Maksymalny rozmiar to 100 MB.');
+			throw new BadRequestException('Plik jest za duży. Maksymalny rozmiar to 100 MB.');
 		}
 		return this._put(this.certsBucket, file);
 	}

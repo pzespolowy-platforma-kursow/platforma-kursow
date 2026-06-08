@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import usersService from '../service/users';
 import { setNewUser } from '../reducers/userReducer';
 import { displayLoginError } from '../reducers/errorMessageReducer';
+import { PrimaryButtonSubmit } from './PrimaryButton';
 
 const ProfilePage = () => {
   const loggedInUser = useSelector(state => state.user);
@@ -168,9 +169,9 @@ const ProfilePage = () => {
 
             <div className="mt-8 flex justify-center">
               <button
+                type="button"
                 onClick={handleEditClick}
-                className="px-6 py-2 bg-open-know-primary text-white text-base font-medium rounded-md hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors"
-                style={{ backgroundColor: '#20516E' /* fallback if tailwind class missing */ }}
+                className="bg-open-know-primary text-white rounded-md px-3 py-2 text-sm font-medium"
               >
                 Edytuj profil
               </button>
@@ -239,13 +240,7 @@ const ProfilePage = () => {
               >
                 Anuluj
               </button>
-              <button
-                type="submit"
-                className="px-6 py-2 bg-open-know-primary text-white text-base font-medium rounded-md hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors"
-                style={{ backgroundColor: '#20516E' }}
-              >
-                Zapisz zmiany
-              </button>
+              <PrimaryButtonSubmit>Zapisz zmiany</PrimaryButtonSubmit>
             </div>
           </form>
         )}

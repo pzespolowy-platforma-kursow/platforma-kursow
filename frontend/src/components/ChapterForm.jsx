@@ -8,9 +8,7 @@ import { addSection, initPage, setEditedSectionId, setPageBullets, setPageLead, 
 import { MaterialContent } from "./CourseMaterialPage"
 import { useNavigate } from "react-router-dom"
 import { SelectField } from "./atoms/SelectField"
-// Froala Editor
-import 'froala-editor/css/froala_style.min.css'
-import 'froala-editor/css/froala_editor.pkgd.min.css'
+
 import 'froala-editor/js/languages/pl'
 import 'froala-editor/js/plugins/video.min.js'
 import 'froala-editor/css/plugins/video.min.css'
@@ -34,6 +32,9 @@ import 'froala-editor/js/plugins/image.min.js'
 import 'froala-editor/css/plugins/image.min.css'
 import 'font-awesome/css/font-awesome.min.css'
 import FroalaEditorComponent from 'react-froala-wysiwyg'
+import 'froala-editor/css/froala_style.min.css'
+import 'froala-editor/css/froala_editor.pkgd.min.css'
+import { DocumentCheckIcon } from "@heroicons/react/24/outline"
 const EDITION = {
         GENERAL:1,
         SECTION:2,
@@ -124,12 +125,17 @@ const ExtrasForm = () => {
 const OptionBar = ({selected,handleOptionSelected,handleSave}) => {
     const dispatch = useDispatch()
     const navigate = useNavigate()
+    const [isSaveShown, setSaveShown] = useState(false)
     const handleNewPage = () => {
         dispatch(initPage())
     }
     const handleAbort = () => {
         dispatch(initPage())
         navigate('../../')
+    }
+    const displaySaved = () =>{
+        setSaveShown(true)
+        setTimeout(() => setSaveShown(false),1000)
     }
     return (
         <div className="flex 
@@ -141,10 +147,21 @@ const OptionBar = ({selected,handleOptionSelected,handleSave}) => {
                 <div className={`cursor-pointer ${selected==EDITION.EXTRAS && 'font-semibold text-open-know-secondary'}`} onClick={() => handleOptionSelected(EDITION.EXTRAS)}>Dodatki</div>
                 <div className={`cursor-pointer ${selected==EDITION.PREVIEW && 'font-semibold text-open-know-secondary'}`} onClick={() => handleOptionSelected(EDITION.PREVIEW)}>Podgląd</div>
             </div>
+            
+            {
+                isSaveShown && (
+                    <div className="flex items-center gap-x-2">
+                        <div><DocumentCheckIcon className="w-6 h-6 text-open-know-primary"/></div>
+                        <div>Zapisano</div>
+                    </div>
+                )
+            }
+                
+            
             <div className="flex gap-x-2">
                  <SecondaryButtonSubmit clickHandler={()=>handleAbort()}>Wróć</SecondaryButtonSubmit>
                 <SecondaryButtonSubmit clickHandler={()=>handleNewPage()}>Nowa strona</SecondaryButtonSubmit>
-                <SecondaryButtonSubmit clickHandler={()=>handleSave()}>Utwórz stronę</SecondaryButtonSubmit>
+                <SecondaryButtonSubmit clickHandler={()=>handleSave(() => displaySaved())}>Utwórz stronę</SecondaryButtonSubmit>
             </div>
         </div>
     )

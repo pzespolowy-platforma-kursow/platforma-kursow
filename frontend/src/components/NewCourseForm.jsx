@@ -24,7 +24,8 @@ const NewCourseDescriptionForm = () => {
             name : newCourse.name,
             access : newCourse.access.name,
             description:newCourse.description,
-            tags: Array.isArray(newCourse.tags) ? newCourse.tags.filter(t => t.trim() !== '') : []
+            tags: Array.isArray(newCourse.tags) ? newCourse.tags.filter(t => t.trim() !== '') : [],
+            tokens: Number(newCourse.tokens ?? 0)
         })
         dispatch(addUserAuthoredCourse(createdCourse))
         navigate(`../../${createdCourse.id}/edit`)
@@ -62,15 +63,19 @@ export const NewMaterial = () =>{
     const dispatch = useDispatch()
     if(!draftPage)
         return <Navigate to="../" />
-    const handleSave = async () => {
+    const handleSave = async (callback) => {
         try{
             const createdPage = await coursesService.createMaterialPage(draftPage.content,courseId,materialId);
             dispatch(initPage())
+            if(callback){
+                callback()
+            }
+                
         }
         catch(error) {
             alert("Nie można zapisać strony")
         }
-
+        
     }
     return (
            // <NewMaterialChapterForm handleSave={()=>handleSave()}/>

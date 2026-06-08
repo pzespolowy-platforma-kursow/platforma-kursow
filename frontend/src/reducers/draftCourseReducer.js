@@ -3,7 +3,8 @@ import { createSlice } from "@reduxjs/toolkit";
 const initialCourse = {
     name:'',
     access:'public',
-    tags:''
+    tags:'',
+    tokens: 0
 }
 const newCourseSlice = createSlice({
     name:'draftCourse',
@@ -45,6 +46,12 @@ const newCourseSlice = createSlice({
                 tags: action.payload
             }
         },
+        setCourseTokens(state, action) {
+            return {
+                ...state,
+                tokens: action.payload
+            }
+        },
         setCourseAccess(state,action){
             return {
                 ...state,
@@ -63,7 +70,8 @@ export const {
     addDescription,
     setCourseName,
     setCourseAccess,
-    setCourseTags
+    setCourseTags,
+    setCourseTokens
 } = newCourseSlice.actions
 export const setDraftCourse = (newCourse) =>{
     return (dispatch) => {
@@ -105,6 +113,11 @@ export const setDraftCourseAccess = (access) => {
 export const setDraftCourseTags = (tags) => {
     return dispatch => {
         dispatch(setCourseTags(tags))
+    }
+}
+export const setDraftCourseTokens = (tokens) => {
+    return dispatch => {
+        dispatch(setCourseTokens(tokens))
     }
 }
 export const initDraftCourse = () =>{

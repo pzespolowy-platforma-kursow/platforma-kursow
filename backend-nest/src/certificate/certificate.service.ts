@@ -1,4 +1,4 @@
-﻿import { ForbiddenException, Injectable, InternalServerErrorException } from '@nestjs/common';
+import { ForbiddenException, Injectable, InternalServerErrorException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { CoursesService } from '../courses/courses.service'
 import { HttpService } from '@nestjs/axios';

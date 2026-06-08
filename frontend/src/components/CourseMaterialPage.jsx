@@ -1,8 +1,16 @@
 import { useEffect, useState, useRef } from "react";
 import { Link, useParams } from "react-router-dom";
+import { useDispatch, useSelector } from "react-redux";
 import DOMPurify from "dompurify";
-import "froala-editor/css/froala_style.min.css";
 import coursesService from "../service/courses";
+import { BookmarkIcon, ChevronDownIcon, XMarkIcon } from "@heroicons/react/24/outline";
+import { InputField } from "./atoms/InputField";
+import { PrimaryButtonSubmit } from "./PrimaryButton";
+import { TextArea } from "./atoms/TextArea";
+import materialsService from "../service/materials";
+import usersService from "../service/users";
+import { setNewUser } from "../reducers/userReducer";
+import "froala-editor/css/froala_style.min.css";
 
 function renderQuestionBlock(question) {
   if (!question) {
@@ -180,6 +188,42 @@ export function MaterialContent({content, courseId, materialId, page}) {
     </div>
   );
 }
+const BookmarksList = ({bookmarks, itemClicked}) => {
+
+  return (
+     <div className="absolute z-2 flex w-max flex-col p-2.5 outline outline-open-know-tertiary rounded-md">
+        <div className="flex w-full justify-center">Zakładki</div>
+        <div className="p-1">
+            {
+              bookmarks.length ==0 ?
+              'Brak zakładek dla tego materiału'
+              : (
+                <ul className="flex flex-col gap-y-1">
+                    {bookmarks.map(b=>(
+                      <li key={b.pageId} className="text-sm">
+                        <Link 
+                          className="hover:text-open-know-secondary"
+                          onClick={() => itemClicked(b.pageNumber)}>
+                          {b.note !==''? b.note: <span className="italic">Zakładka</span>}
+                        </Link>
+                      </li>
+                    ))}
+                
+                </ul>
+              )
+            }
+        </div>
+     </div>
+  )
+}
+
+const getStoredToken = () => {
+  try {
+    return JSON.parse(window.localStorage.getItem("OpenKnowUser"))?.accessToken ?? null;
+  } catch {
+    return null;
+  }
+};
 function CourseMaterialPage() {
   const { id, materialId } = useParams();
   const [courseName, setCourseName] = useState("Materiał kursu");
@@ -190,7 +234,16 @@ function CourseMaterialPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [navigationLoading, setNavigationLoading] = useState(false);
-
+  const [bookmarkWindowDisplayed,setBookmarkWindowDisplayed] = useState(false)
+  const [bookmarkNote,setBookmarkNote] = useState('') 
+  const [bookmarksList,setBookmarksList] = useState(false)
+  const [bookmarks,setBookmarks] = useState([])
+  const [accessDenied, setAccessDenied] = useState(false);
+  const [materialPrice, setMaterialPrice] = useState(null);
+  const [showPurchaseConfirm, setShowPurchaseConfirm] = useState(false);
+  const [purchasing, setPurchasing] = useState(false);
+  const dispatch = useDispatch();
+  const user = useSelector((state) => state.user);
   useEffect(() => {
     let cancelled = false;
 
@@ -198,10 +251,13 @@ function CourseMaterialPage() {
       try {
         setLoading(true);
         setError(null);
+        setAccessDenied(false);
+        setMaterialPrice(null);
 
-        const [courseData, page] = await Promise.all([
+        const [courseData, materials, bookmarksData] = await Promise.all([
           coursesService.getCourseDescription(id),
-          coursesService.getMaterialPage(id, materialId, 1),
+          coursesService.getMaterials(id),
+          coursesService.getBookmarksForMaterial(materialId),
         ]);
 
         if (cancelled) {
@@ -211,27 +267,44 @@ function CourseMaterialPage() {
         const selectedMaterial = courseData?.materials?.find(
           (material) => String(material.id) === String(materialId)
         );
+        const detailedMaterial = materials.find(
+          (material) => String(material.uniqueid) === String(materialId)
+        );
 
         setCourseName(courseData?.name || "Materiał kursu");
-        setMaterialName(selectedMaterial?.title || page?.title || "Materiał");
-        setPageData(page);
-        setCurrentPage(page?.page_number || 1);
+        setMaterialName(detailedMaterial?.name || selectedMaterial?.title || "Materiał");
+        setTotalPages(detailedMaterial?.pages_count || null);
+        setBookmarks(bookmarksData);
 
-        try {
-          const materials = await coursesService.getMaterials(id);
-
-          if (!cancelled) {
-            const detailedMaterial = materials.find(
-              (material) => String(material.uniqueid) === String(materialId)
-            );
-            setTotalPages(detailedMaterial?.pages_count || null);
+        const price = detailedMaterial?.tokens ?? 0;
+        if (price > 0) {
+          const token = getStoredToken();
+          if (!token) {
+            // Not logged in — show payment UI immediately, no API call
+            if (!cancelled) {
+              setAccessDenied(true);
+              setMaterialPrice(price);
+              setPageData(null);
+              setCurrentPage(1);
+            }
+            return;
           }
-        } catch (materialError) {
-          if (!cancelled) {
-            setTotalPages(null);
+          const { hasAccess } = await materialsService.checkAccess(materialId);
+          if (!hasAccess) {
+            if (!cancelled) {
+              setAccessDenied(true);
+              setMaterialPrice(price);
+              setPageData(null);
+              setCurrentPage(1);
+            }
+            return;
           }
         }
 
+        const page = await coursesService.getMaterialPage(id, materialId, 1);
+
+        setPageData(page);
+        setCurrentPage(page?.page_number || 1);
         await coursesService.viewMaterialPage(id, materialId, page?.page_number || 1);
       } catch (err) {
         if (!cancelled) {
@@ -268,8 +341,110 @@ function CourseMaterialPage() {
     }
   }
 
+  const handlePurchase = async () => {
+    try {
+      setPurchasing(true);
+      setError(null);
+      await materialsService.purchaseMaterial(materialId);
+
+      // Update token balance (non-critical — do not block on failure)
+      usersService.getProfile().then((updatedProfile) => {
+        const stored = JSON.parse(window.localStorage.getItem("OpenKnowUser")) || {};
+        const newAuthData = { ...stored, tokens: updatedProfile.tokens };
+        window.localStorage.setItem("OpenKnowUser", JSON.stringify(newAuthData));
+        dispatch(setNewUser(newAuthData));
+      }).catch(() => {});
+
+      // Purchase succeeded — clear access denied regardless of page load outcome
+      setAccessDenied(false);
+      setMaterialPrice(null);
+
+      let page;
+      try {
+        page = await coursesService.getMaterialPage(id, materialId, 1);
+      } catch {
+        setError("Materiał zakupiony. Odśwież stronę, aby wyświetlić treść.");
+        return;
+      }
+
+      setPageData(page);
+      setCurrentPage(page?.page_number || 1);
+      await coursesService.viewMaterialPage(id, materialId, page?.page_number || 1);
+    } catch (purchaseError) {
+      setError("Nie udało się zakupić materiału. Sprawdź czy masz wystarczającą liczbę tokenów.");
+    } finally {
+      setShowPurchaseConfirm(false);
+      setPurchasing(false);
+    }
+  };
+
   if (loading) {
     return <div className="px-6 py-6">Ładowanie materiału...</div>;
+  }
+
+  if (accessDenied) {
+    return (
+      <div className="mx-auto max-w-3xl px-6 py-6">
+        <Link
+          to={`/course/${id}/materials`}
+          className="text-sm font-medium text-open-know-secondary"
+        >
+          Powrót do listy materiałów
+        </Link>
+        <h1 className="mt-3 text-2xl font-semibold text-open-know-secondary">
+          {materialName}
+        </h1>
+        <p className="mt-2 text-sm text-gray-600">{courseName}</p>
+        <div className="mt-6 rounded-2xl bg-white px-6 py-6 shadow-sm ring-1 ring-gray-200">
+          <p className="text-base text-gray-700">
+            Ten materiał jest płatny. Koszt: {materialPrice} tokenów.
+          </p>
+          {user ? (
+            <button
+              type="button"
+              onClick={() => setShowPurchaseConfirm(true)}
+              className="mt-4 rounded-md bg-open-know-primary px-4 py-2 text-sm font-medium text-white"
+            >
+              Kup dostęp
+            </button>
+          ) : (
+            <p className="mt-4 text-sm text-gray-600">Zaloguj się, aby kupić dostęp.</p>
+          )}
+          {error ? (
+            <div className="mt-4 rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">
+              {error}
+            </div>
+          ) : null}
+        </div>
+        {showPurchaseConfirm ? (
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4">
+            <div className="w-full max-w-md rounded-2xl bg-white px-6 py-5 shadow-lg">
+              <h2 className="text-lg font-semibold text-gray-900">Potwierdź zakup</h2>
+              <p className="mt-3 text-sm text-gray-700">
+                Czy na pewno chcesz kupić ten materiał za {materialPrice} tokenów?
+              </p>
+              <div className="mt-6 flex justify-end gap-3">
+                <button
+                  type="button"
+                  onClick={() => setShowPurchaseConfirm(false)}
+                  className="rounded-md border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700"
+                >
+                  Anuluj
+                </button>
+                <button
+                  type="button"
+                  onClick={handlePurchase}
+                  disabled={purchasing}
+                  className="rounded-md bg-open-know-primary px-4 py-2 text-sm font-medium text-white disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  {purchasing ? "Przetwarzanie..." : "Potwierdź"}
+                </button>
+              </div>
+            </div>
+          </div>
+        ) : null}
+      </div>
+    );
   }
 
   if (error && !pageData) {
@@ -279,6 +454,42 @@ function CourseMaterialPage() {
   const isFirstPage = currentPage <= 1;
   const isLastPage = totalPages ? currentPage >= totalPages : false;
 
+  const handleBookmarkCreate = async () => {
+      try{
+        const result = await coursesService.createBookmark(pageData.uniqueid,bookmarkNote)
+        if(result.data){
+          setPageData({...pageData,bookmarks:[result.data]})
+          setBookmarks([...bookmarks,{pageId:result.data.pageId,note:result.data.note}])
+        }
+        setBookmarkWindowDisplayed(false)
+      }
+      catch(error){
+        alert("Nie można utworzyć zakładki")
+      }
+  }
+
+  const handleBookmarkClick = async ()  =>{
+      if(pageData?.bookmarks?.[0]){
+        try{
+          const result = await coursesService.removeBookmark(pageData.uniqueid)
+          if(result.data){
+            setPageData({...pageData,bookmarks:[]})
+            setBookmarks(bookmarks.filter(b=>b.pageId!=pageData.uniqueid))
+          }
+        }
+          catch(error){
+            alert("Nie można usunąć")
+          }
+       }
+          
+      else{
+        setBookmarkWindowDisplayed(true)
+      }
+  }
+  const hideBookmarkWindow = () => {
+      setBookmarkWindowDisplayed(false)
+      setBookmarkNote('')
+  }
   return (
     <div className="mx-auto max-w-4xl px-6 py-6">
       <div className="mb-6 flex items-center justify-between gap-4">
@@ -294,8 +505,43 @@ function CourseMaterialPage() {
           </h1>
           <p className="mt-2 text-sm text-gray-600">{courseName}</p>
         </div>
-        <div className="rounded-full bg-gray-100 px-4 py-2 text-sm text-gray-700">
-          Strona {currentPage}{totalPages ? ` z ${totalPages}` : ""}
+        <div className="flex gap-x-4 items-center">
+          <div className="relative">
+            <div className="flex gap-x-1 items-center">
+                <BookmarkIcon 
+                  className={`h-6 w-6 
+                  ${pageData?.bookmarks?.[0] ? 
+                  `text-open-know-secondary` : 
+                  `text-open-know-tertiary hover:text-open-know-primary`
+                  } 
+                  `} 
+                  onClick={() => handleBookmarkClick()}
+                  />
+                  <ChevronDownIcon className="w-3 h-3" 
+                    onClick={() => setBookmarksList((displayed) => !displayed)}
+                  />
+              </div>
+                  {
+                    bookmarkWindowDisplayed && (
+                      <div className="absolute z-2 w-max bg-white flex flex-col gap-y-2 outline outline-open-know-tertiary rounded-md p-2.5">
+                        <div className="flex justify-between">
+                          <div>Zakładka</div>
+                          <XMarkIcon className="h-6 w-6" onClick={() => hideBookmarkWindow()}/>
+                          </div>
+                        <TextArea value={bookmarkNote} onChange={(e) => setBookmarkNote(e.target.value)} placeholder={'notatka'} maxLength={40}/>
+                        <PrimaryButtonSubmit clickHandler={() =>handleBookmarkCreate()}>Utwórz</PrimaryButtonSubmit>
+                      </div>
+                  )
+
+                }
+                {
+                  bookmarksList && <BookmarksList bookmarks={bookmarks} itemClicked = {changePage}/>
+                }
+                  
+          </div>
+          <div className="rounded-full bg-gray-100 px-4 py-2 text-sm text-gray-700">
+            Strona {currentPage}{totalPages ? ` z ${totalPages}` : ""}
+          </div>
         </div>
       </div>
 

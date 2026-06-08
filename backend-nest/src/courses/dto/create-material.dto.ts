@@ -1,5 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsString, IsObject } from 'class-validator';
+import { IsString, IsObject, IsOptional, IsNumber } from 'class-validator';
 
 export class CreateMaterialDto {
   @ApiProperty()
@@ -13,4 +13,9 @@ export class CreateMaterialDto {
   @ApiProperty()
   @IsObject()
   content: Record<string, any>;
+
+  @ApiProperty()
+  @IsOptional()
+  @IsNumber()
+  tokens?: number;
 }
