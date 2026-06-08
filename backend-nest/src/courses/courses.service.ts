@@ -654,6 +654,10 @@ export class CoursesService {
             materialid: materialId,
             last_page: page,
         };
+        if (page >= totalPages && totalPages > 0) {
+            createData.completed = true;
+            createData.completed_at = new Date();
+        }
         let created = await this.prisma.usersmaterialprogress.create({ data: createData });
         if (createData.completed) {
             const total = await this.prisma.coursematerials.count({ where: { courseid: courseId } });

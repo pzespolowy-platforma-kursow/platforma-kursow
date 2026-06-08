@@ -1,4 +1,11 @@
-import { IsBoolean, IsNumber, IsOptional, ValidateNested, IsArray, IsString } from 'class-validator';
+import {
+    IsBoolean,
+    IsNumber,
+    IsOptional,
+    ValidateNested,
+    IsArray,
+    IsString,
+} from 'class-validator';
 import { Type } from 'class-transformer';
 import { ApiProperty } from '@nestjs/swagger';
 
@@ -13,6 +20,11 @@ export class CreateQuizAnswerDto {
 }
 
 export class CreateQuizQuestionDto {
+    @ApiProperty()
+    @IsString()
+    @IsOptional()
+    text?: string;
+
     @ApiProperty()
     @IsNumber()
     awardedPoints!: number;

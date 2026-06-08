@@ -40,6 +40,8 @@ function CourseMaterials() {
   const [materials, setMaterials] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [certLoading, setCertLoading] = useState(false);
+  const [certError, setCertError] = useState(null);
   const dispatch = useDispatch();
   const user = useSelector(state => state.user);
 
@@ -54,9 +56,7 @@ function CourseMaterials() {
           coursesService.getCourseDescription(id),
         ]);
 
-        const materialsWithAccess = await buildMaterialsWithAccess(materialsData);
-
-        setMaterials(materialsWithAccess);
+        setMaterials(await buildMaterialsWithAccess(materialsData));
         setCourseName(courseData?.name || "Materiały kursu");
       } catch (err) {
         setError("Nie udało się pobrać materiałów kursu.");
@@ -77,10 +77,26 @@ function CourseMaterials() {
       window.localStorage.setItem("OpenKnowUser", JSON.stringify(newAuthData));
       dispatch(setNewUser(newAuthData));
       const materialsData = await coursesService.getMaterials(id);
-      const materialsWithAccess = await buildMaterialsWithAccess(materialsData);
-      setMaterials(materialsWithAccess);
+      setMaterials(await buildMaterialsWithAccess(materialsData));
     } catch (error) {
       setError("Nie udało się zakupić materiału. Sprawdź czy masz wystarczającą liczbę tokenów.");
+    }
+  };
+
+  const handleDownloadCertificate = async () => {
+    setCertLoading(true);
+    setCertError(null);
+    try {
+      const url = await coursesService.getCertificate(id);
+      window.open(url, '_blank');
+    } catch (err) {
+      if (err.response?.status === 403) {
+        setCertError('Aby pobrać certyfikat, musisz ukończyć wszystkie materiały kursu.');
+      } else {
+        setCertError('Nie udało się pobrać certyfikatu. Spróbuj ponownie.');
+      }
+    } finally {
+      setCertLoading(false);
     }
   };
 
@@ -111,12 +127,14 @@ function CourseMaterials() {
             >
               {material.hasAccess ? (
                 <Link
-                  to={`/course/${id}/materials/${material.uniqueid}`}
+                  to={material.type === 'quiz'
+                    ? `/course/${id}/materials/${material.uniqueid}/quiz`
+                    : `/course/${id}/materials/${material.uniqueid}`}
                   className="block px-5 py-4"
                 >
                   <h2 className="font-medium text-black">{material.name}</h2>
                   <p className="mt-2 text-sm text-gray-600">
-                    Otwórz osobną stronę materiału
+                    {material.type === 'quiz' ? 'Przejdź do quizu' : 'Otwórz osobną stronę materiału'}
                   </p>
                 </Link>
               ) : (
@@ -140,6 +158,22 @@ function CourseMaterials() {
           ))}
         </ul>
       )}
+
+      <div className="mt-8 flex flex-col items-center gap-2">
+        {user && (
+          <button
+            type="button"
+            onClick={handleDownloadCertificate}
+            disabled={certLoading}
+            className="rounded-lg bg-open-know-secondary px-6 py-2 text-white transition-colors hover:bg-open-know-primary disabled:opacity-50"
+          >
+            {certLoading ? 'Generowanie certyfikatu...' : 'Pobierz certyfikat'}
+          </button>
+        )}
+        {certError && (
+          <p className="text-sm text-red-600">{certError}</p>
+        )}
+      </div>
     </div>
   );
 }

@@ -5,6 +5,7 @@ import {
     Get,
     HttpCode,
     Param,
+    ParseIntPipe,
     Patch,
     Post,
     Req,
@@ -23,48 +24,60 @@ import { QuizService } from './quiz.service';
 export class QuizController {
     constructor(private readonly quizService: QuizService) {}
 
-    @Post('material/:materialId')
+    @Post(':materialId')
     createQuiz(
-        @Param('materialId') materialId: string,
+        @Param('materialId', ParseIntPipe) materialId: number,
         @Body() dto: CreateQuizDto,
         @Req() req: any,
     ) {
-        return this.quizService.createQuiz(Number(materialId), dto, req.user.userId);
+        return this.quizService.createQuiz(materialId, dto, req.user.userId);
     }
 
-    @Get('material/:materialId/admin')
-    getQuizByMaterialIdForAdmin(@Param('materialId') materialId: string, @Req() req: any) {
-        return this.quizService.getQuizByParentMaterialIdForAdmin(Number(materialId), req.user.userId);
+    @Get(':materialId/:pageNumber/admin')
+    getQuizByMaterialIdForAdmin(
+        @Param('materialId', ParseIntPipe) materialId: number,
+        @Param('pageNumber', ParseIntPipe) pageNumber: number,
+        @Req() req: any,
+    ) {
+        return this.quizService.getQuizByParentMaterialIdForAdmin(
+            materialId,
+            pageNumber,
+            req.user.userId,
+        );
     }
 
-    @Get('material/:materialId')
-    getQuizByMaterialId(@Param('materialId') materialId: string, @Req() req: any) {
-        return this.quizService.getQuizByParentMaterialIdForUser(Number(materialId), req.user.userId);
+    @Get(':materialId/:pageNumber')
+    getQuizByMaterialId(
+        @Param('materialId', ParseIntPipe) materialId: number,
+        @Param('pageNumber', ParseIntPipe) pageNumber: number,
+        @Req() req: any,
+    ) {
+        return this.quizService.getQuizByParentMaterialIdForUser(
+            materialId,
+            pageNumber,
+            req.user.userId,
+        );
     }
 
-    @Get(':quizId')
-    getQuiz(@Param('quizId') quizId: string, @Req() req: any) {
-        return this.quizService.getQuiz(Number(quizId), req.user.userId);
+    @Patch(':materialId/:pageNumber')
+    updateQuiz(
+        @Param('materialId', ParseIntPipe) materialId: number,
+        @Param('pageNumber', ParseIntPipe) pageNumber: number,
+        @Body() dto: UpdateQuizDto,
+        @Req() req: any,
+    ) {
+        const userId = req.user.userId;
+        return this.quizService.updateQuiz(materialId, pageNumber, dto, userId);
     }
 
-    @Get(':quizId/admin')
-    getQuizForAdmin(@Param('quizId') quizId: string, @Req() req: any) {
-        return this.quizService.getQuizForAdmin(Number(quizId), req.user.userId);
-    }
-
-
-    //@Patch(':quizId')
-    //updateQuiz(
-    //    @Param('quizId') quizId: string,
-    //    @Body() dto: UpdateQuizDto,
-    //    @Req() req: any,
-    //) {
-    //    return this.quizService.updateQuiz(Number(quizId), dto, req.user.userId);
-    //}
-
-    @Delete(':quizId')
+    @Delete(':materialId/:pageNumber')
     @HttpCode(204)
-    deleteQuiz(@Param('quizId') quizId: string, @Req() req: any) {
-        return this.quizService.deleteQuiz(Number(quizId), req.user.userId);
+    async deleteQuiz(
+        @Param('materialId', ParseIntPipe) materialId: number,
+        @Param('pageNumber', ParseIntPipe) pageNumber: number,
+        @Req() req: any,
+    ) {
+        const userId = req.user.userId;
+        await this.quizService.deleteQuiz(materialId, pageNumber, userId);
     }
 }
