@@ -164,6 +164,37 @@ const submitAttachment = async (courseId, materialId, page, file) => {
     )).data
     return result
 }
+
+const createBookmark = async (pageId, note) => {
+    const result = (await axios.post(`${baseUrl}/courses/bookmarks`, { pageId, note }, getAuthConfig(true)))
+    return result
+}
+
+const removeBookmark = async (pageId) => {
+    const result = (await axios.delete(`${baseUrl}/courses/bookmarks`, { ...getAuthConfig(true), data: { pageId } }))
+    return result
+}
+
+const getBookmarksForMaterial = async (materialId) => {
+    const result = (await axios.get(`${baseUrl}/courses/bookmarks/${materialId}`, getAuthConfig(true))).data
+    return result
+}
+
+const saveCourse = async (courseId, type) => {
+    const result = (await axios.post(`${baseUrl}/courses/${courseId}/save`, { type }, getAuthConfig(true))).data
+    return result
+}
+
+const unsaveCourse = async (courseId) => {
+    const result = (await axios.delete(`${baseUrl}/courses/${courseId}/save`, getAuthConfig(true))).data
+    return result
+}
+
+const getSavedCourses = async () => {
+    const result = (await axios.get(`${baseUrl}/courses/saved`, getAuthConfig(true))).data
+    return result
+}
+
 export default {
     getAllCourses,
     getMyCourses,
@@ -189,11 +220,17 @@ export default {
     rateCourse,
     getReviews,
     addReview,
+    getCertificate,
     submitAttachment,
     getQuizForAdmin,
     getQuizForUser,
     createQuiz,
     updateQuiz,
     deleteQuiz,
-    getCertificate,
+    createBookmark,
+    removeBookmark,
+    getBookmarksForMaterial,
+    saveCourse,
+    unsaveCourse,
+    getSavedCourses,
 }
