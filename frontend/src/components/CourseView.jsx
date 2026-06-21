@@ -242,6 +242,25 @@ export const CourseView = () => {
                 confirmHandler={courseLeaveHandler}
                 message='Czy na pewno chcesz opuścić kurs ?'
                 /> }
+
+            {enrollModalVisible && (
+                <div className="h-screen w-screen top-0 fixed z-10 bg-[rgb(0,0,0)]/40 items-center flex absolute">
+                    <div className="w-[40%] m-auto bg-white rounded-md p-6">
+                        <div className="text-lg font-semibold mb-4">Potwierdź zapis</div>
+                        {!insufficientTokens ? (
+                            <div className="mb-6">Czy na pewno chcesz zapisać się na ten kurs za <span className="font-bold">{description.tokens}</span> tokenów?</div>
+                        ) : (
+                            <div className="mb-6 text-red-600 font-semibold">Nie masz wystarczająco tokenów.</div>
+                        )}
+                        <div className="flex justify-end gap-x-2">
+                            <button className="px-3 py-1 border rounded" onClick={() => { setEnrollModalVisible(false); setInsufficientTokens(false); }}>Anuluj</button>
+                            {!insufficientTokens && (
+                                <button className="px-3 py-1 bg-open-know-primary text-white rounded" onClick={confirmEnroll} disabled={enrollBusy}>{enrollBusy ? 'Trwa...' : 'Potwierdź'}</button>
+                            )}
+                        </div>
+                    </div>
+                </div>
+            )}
             <div className="flex-col p-3 w-[70%]">
                 <div className="flex justify-between">
                     <div className="text-2xl text-open-know-secondary">{description.name}</div>
@@ -331,24 +350,6 @@ export const CourseView = () => {
                                                     Zobacz materiały
                                                 </PrimaryButton>
                                             </div>
-                                        )}
-                                        {enrollModalVisible && (
-                                                <div className="h-screen w-screen top-0 fixed z-10 bg-[rgb(0,0,0)]/40 items-center flex">
-                                                        <div className="w-[40%] m-auto bg-white rounded-md p-6">
-                                                                <div className="text-lg font-semibold mb-4">Potwierdź zapis</div>
-                                                                {!insufficientTokens ? (
-                                                                        <div className="mb-6">Czy na pewno chcesz zapisać się na ten kurs za <span className="font-bold">{description.tokens}</span> tokenów?</div>
-                                                                ) : (
-                                                                        <div className="mb-6 text-red-600 font-semibold">Nie masz wystarczająco tokenów.</div>
-                                                                )}
-                                                                <div className="flex justify-end gap-x-2">
-                                                                        <button className="px-3 py-1 border rounded" onClick={() => { setEnrollModalVisible(false); setInsufficientTokens(false); }}>Anuluj</button>
-                                                                        {!insufficientTokens && (
-                                                                                <button className="px-3 py-1 bg-open-know-primary text-white rounded" onClick={confirmEnroll} disabled={enrollBusy}>{enrollBusy ? 'Trwa...' : 'Potwierdź'}</button>
-                                                                        )}
-                                                                </div>
-                                                        </div>
-                                                </div>
                                         )}
                 <div id="reviews" className="mt-8">
                     <div className="text-lg text-open-know-secondary mb-4">Opinie</div>
